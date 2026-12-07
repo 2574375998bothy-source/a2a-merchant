@@ -1,0 +1,14 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Local tooling and generated files
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db

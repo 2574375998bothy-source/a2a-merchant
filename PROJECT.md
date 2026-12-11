@@ -6,19 +6,13 @@
 
 比赛原型聚焦三个能力。第一，两个 Agent 能围绕同一笔业务开展多轮沟通。第二，商家 Agent 能在价格、库存和履约约束下主动提出方案。第三，商家能批准、拒绝或要求重新报价，并看到审批如何影响业务结果。商家接入、模型运营和用量计费支撑长期服务。个人 Agent 的使用意愿、商家付费意愿和相对人工处理的效率增益都需要验证。
 
-## 五层架构
+## 后端架构
 
-| 层 | 职责 | 首版拟验证 |
-| --- | --- | --- |
-| 01 Agent Communication 智能体通信 | 发布 Agent Card，接收 Agent 请求，维护多轮会话与任务状态，返回报价及进度。 | 一个测试用个人 Agent 客户端和一个商家 Agent 端点，同一任务可查询状态并继续对话。 |
-| 02 Business Intelligence 商业决策 | 结合经营目标、库存、价格、优惠和履约条件生成报价或替代方案。价格底线、折扣权限和库存由业务规则校验。 | 生成标准报价，并判断替代方案、可自动执行的优惠，以及必须升级审批的优惠。 |
-| 03 Human Oversight 人类监管 | 主动上报异常和经营反馈，通知商家审批，记录申请、决定和理由。 | 商家可以批准、拒绝或要求重新报价。任务保留上下文，审批结果能驱动流程继续。 |
-| 04 Business Integration 商业系统连接 | 对接商品、库存、订单、预订和售后。执行业务写入前重新检查相关授权和资源状态。 | 查询模拟业务数据并执行操作，重复请求只产生一次业务写入。 |
-| 05 Agent Operations 智能体运营 | 通过商家看板汇总任务、审批、执行结果、模型与 Token 用量、成本及运行质量，并支持长期维护和权限管理。 | 看板显示待审批任务、执行结果、审计记录及按任务统计的 Token 用量。估算费用单独标注。 |
+后端由接入、发现、协同、执行和资源五层组成，身份及权限检查贯穿各层。标准操作由 Capability Engine 处理，复杂请求由 Task Manager 分派给 Merchant Agent，按需进入人工审批。Session Room 组织一次业务交互，异步任务拥有独立的状态和生命周期。
 
-通信设计参考 A2A 的 Agent Card、消息、任务生命周期及中途输入和授权机制。商家侧审批由内部工作流处理，消费者侧的补充输入与授权请求按所选协议版本映射。向个人 Agent 返回可公开的任务进度、报价与结果，内部利润、审批备注和经营策略只对有权限的商家角色可见。[A2A 规范](https://a2a-protocol.org/latest/specification/) · [任务生命周期](https://a2a-protocol.org/latest/topics/life-of-a-task/)
+[后端架构](docs/backend-architecture.md)涵盖模块职责、MCP 与 A2A 执行路径、会话与数据归属、身份与授权边界。商家工作台面向任务、审批、执行和审计。运营视图按任务汇总模型与 Token 用量，估算费用单独标注。
 
-UCP 用于参考商业能力发现和结账数据约定。其购物结账规范提供 A2A 绑定，具体采用范围在实现前根据场景与互操作需求确定。[UCP 概览](https://ucp.dev/) · [UCP 购物结账的 A2A 绑定](https://ucp.dev/specification/shopping/checkout/a2a/)
+协议参考包括 [A2A 规范](https://a2a-protocol.org/latest/specification/)、[A2A 任务生命周期](https://a2a-protocol.org/latest/topics/life-of-a-task/)、[UCP](https://ucp.dev/)和 [UCP 购物结账的 A2A 绑定](https://ucp.dev/specification/shopping/checkout/a2a/)。具体采用范围和版本在原型实现前确定。
 
 ## 商家授权边界
 

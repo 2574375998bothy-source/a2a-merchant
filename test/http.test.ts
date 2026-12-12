@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { test, type TestContext } from 'node:test'
-import { openDatabase } from '../src/database.ts'
-import { gateway } from '../src/gateway.ts'
-import { Merchant } from '../src/service.ts'
+import { openDatabase } from '../src/resource/memory-logs/index.ts'
+import { gateway } from '../src/access/agent-gateway/index.ts'
+import { createMerchant } from '../src/main.ts'
 
 const tokens = { buyer: 'test-buyer', merchant: 'test-merchant' }
 const demand = { quantity: 10, budget: 900, maxDays: 3 }
@@ -12,7 +12,7 @@ const approver = { Authorization: 'Bearer ' + tokens.merchant }
 
 async function serve(t: TestContext, demo = false) {
   const db = openDatabase(':memory:')
-  const server = gateway(new Merchant(db), demo ? undefined : tokens)
+  const server = gateway(createMerchant(db), demo ? undefined : tokens)
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(async () => {

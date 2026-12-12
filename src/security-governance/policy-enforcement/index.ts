@@ -1,9 +1,4 @@
-import { Fault, type Actor } from './commands.ts'
-import type { Plan } from './planner.ts'
-
-export type Status = Plan['status'] | 'expired' | 'completed' | 'cancelled' | 'declined'
-export type Review = 'approve' | 'reject' | 'request-revision'
-export type Action = 'delegate' | 'revise' | 'confirm' | 'cancel' | Review
+import { Fault, type Action, type Actor, type Status } from '../../contracts.ts'
 
 function actionsFor(role: Actor['role'], status: Status): Action[] {
   if (role === 'merchant') {

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import { openDatabase } from '../src/database.ts';
-import { Merchant, Fault, type Actor } from '../src/service.ts';
+import { openDatabase } from '../src/resource/memory-logs/index.ts';
+import { Fault, type Actor } from '../src/contracts.ts';
+import { createMerchant } from '../src/main.ts';
 
 const buyer: Actor = { id: 'buyer-a', role: 'buyer' };
 const other: Actor = { id: 'buyer-b', role: 'buyer' };
@@ -12,7 +13,7 @@ function fixture(t: TestContext) {
   const db = openDatabase(':memory:');
   t.after(() => db.close());
   let now = Date.UTC(2026, 11, 12);
-  const merchant = new Merchant(db, () => now);
+  const merchant = createMerchant(db, () => now);
   const roomId = merchant.open(buyer, { requestId: 'open' }).id;
   return {
     merchant,

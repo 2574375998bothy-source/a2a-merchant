@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
-import { Fault, fields, type Actor } from './commands.ts'
+import { Fault } from '../../contracts.ts'
+import type { Merchant } from '../../coordination/task-manager/index.ts'
+import { authenticate, assertCredentials, type Credentials } from '../../security-governance/authn-authz/index.ts'
 import { protocol } from './protocols.ts'
-import type { Merchant } from './service.ts'
+import { api } from './rest.ts'
+import type { ProtocolResponse } from './wire.ts'
 
-type Credentials = { buyer: string; merchant: string }
-type Result = { status: number; body?: unknown; headers?: Record<string, string> }
+export { protocol }
 
 const files = new Map([
   ['/', ['index.html', 'text/html']],
@@ -34,65 +36,14 @@ async function parseBody(req: IncomingMessage) {
   }
 }
 
-function authenticate(req: IncomingMessage, credentials?: Credentials): Actor {
-  const token = req.headers.authorization
-  if (credentials) {
-    if (token === 'Bearer ' + credentials.buyer) return { role: 'buyer', id: 'api-buyer' }
-    if (token === 'Bearer ' + credentials.merchant) return { role: 'merchant', id: 'api-approver' }
-  } else {
-    // Only the local simulator permits switching roles without credentials.
-    const role = req.headers['x-demo-role']
-    if (!token && role === 'merchant') return { role: 'merchant', id: 'demo-approver' }
-    if ((!token && role === 'buyer') || token === 'Bearer demo-buyer') {
-      return { role: 'buyer', id: 'demo-buyer' }
-    }
-  }
-  throw new Fault(401, 'UNAUTHENTICATED', '请提供有效的身份凭证')
-}
-
-function api(merchant: Merchant, actor: Actor, method: string, path: string, body: unknown) {
-  if (method === 'GET' && path === '/api/tasks') return merchant.list(actor)
-  if (method === 'POST' && path === '/api/rooms') return merchant.open(actor, body)
-  if (method === 'POST' && path === '/api/tasks') {
-    const { path: flow } = fields(body)
-    if (flow !== 'standard' && flow !== 'delegated') throw new Fault(400, 'INVALID_PATH', '请选择办理方式')
-    return merchant.start(actor, body, flow)
-  }
-  const room = path.match(/^\/api\/rooms\/([^/]+)$/)
-  if (method === 'GET' && room) return merchant.room(actor, room[1])
-  const task = path.match(/^\/api\/tasks\/([^/]+)(?:\/([^/]+))?$/)
-  if (task) {
-    const [, id, action] = task
-    if (method === 'GET' && !action) return merchant.get(actor, id)
-    if (method === 'POST') {
-      switch (action) {
-        case 'approve':
-        case 'reject':
-        case 'request-revision':
-          return merchant.review(actor, id, body, action)
-        case 'cancel':
-        case 'delegate':
-        case 'revise':
-        case 'confirm':
-          return merchant[action](actor, id, body)
-      }
-    }
-  }
-  throw new Fault(404, 'NOT_FOUND', '未找到请求的操作')
-}
-
-function json(res: ServerResponse, result: Result) {
+function json(res: ServerResponse, result: ProtocolResponse) {
   const body = result.body === undefined ? undefined : JSON.stringify(result.body)
   res.writeHead(result.status, { 'Content-Type': 'application/json; charset=utf-8', ...result.headers })
   res.end(body)
 }
 
 export function gateway(merchant: Merchant, credentials?: Credentials) {
-  if (credentials && (!credentials.buyer.trim() || !credentials.merchant.trim() ||
-      credentials.buyer === credentials.merchant)) {
-    throw new Error('请同时设置两个不同的 A2A_BUYER_TOKEN 和 A2A_MERCHANT_TOKEN')
-  }
-
+  assertCredentials(credentials)
   return createServer({ requestTimeout: 15_000 }, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -107,7 +58,7 @@ export function gateway(merchant: Merchant, credentials?: Credentials) {
       const method = req.method!
       const file = files.get(path)
       if (method === 'GET' && file && !credentials) {
-        const data = readFileSync(new URL('../web/' + file[0], import.meta.url))
+        const data = readFileSync(new URL('../../../web/' + file[0], import.meta.url))
         res.writeHead(200, { 'Content-Type': file[1] + '; charset=utf-8' })
         res.end(data)
         return
@@ -116,14 +67,14 @@ export function gateway(merchant: Merchant, credentials?: Credentials) {
       const body = await parseBody(req)
       const result = protocol({
         method, path, body, baseUrl, merchant, headers: req.headers,
-        authenticate: () => authenticate(req, credentials)
+        authenticate: () => authenticate(req.headers, credentials)
       })
       if (result) return json(res, result)
       if (method === 'GET' && path === '/api/catalog') {
         return json(res, { status: 200, body: merchant.catalog() })
       }
       if (path.startsWith('/api/')) {
-        return json(res, { status: 200, body: api(merchant, authenticate(req, credentials), method, path, body) })
+        return json(res, { status: 200, body: api(merchant, authenticate(req.headers, credentials), method, path, body) })
       }
       throw new Fault(404, 'NOT_FOUND', '未找到请求的资源')
     } catch (error) {

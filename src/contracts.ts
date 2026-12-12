@@ -1,0 +1,110 @@
+export class Fault extends Error {
+  readonly status: number
+  readonly code: string
+
+  constructor(status: number, code: string, message: string) {
+    super(message)
+    this.status = status
+    this.code = code
+  }
+}
+
+export type Actor = {
+  id: string
+  role: 'buyer' | 'merchant'
+  maxTotal?: number
+}
+
+export type Demand = { quantity: number; budget: number; maxDays: number }
+export type Path = 'standard' | 'delegated'
+
+export type Plan = {
+  status: 'unavailable' | 'needs_revision' | 'awaiting_approval' | 'escalation_suggested' | 'awaiting_confirmation'
+  reason: string
+  offer?: { total: number; days: number }
+  internal: {
+    listTotal: number
+    discountPercent: number
+    rationale: string
+    modelCalls: number
+    tokens: number
+  }
+}
+
+export type Status = Plan['status'] | 'expired' | 'completed' | 'cancelled' | 'declined'
+export type Review = 'approve' | 'reject' | 'request-revision'
+export type Action = 'delegate' | 'revise' | 'confirm' | 'cancel' | Review
+
+export type Proposal = {
+  demand: Demand
+  path: Path
+  plan: Plan
+  expiresAt: string
+}
+
+export type RecordState = {
+  id: string
+  roomId: string
+  version: number
+  status: Status
+  reason: string
+  updatedAt: string
+  orderId: string | null
+  proposal: Proposal
+}
+
+export type TaskEvent = {
+  type: string
+  label: string
+  actor: string
+  at: string
+  version: number
+  note?: string
+  previousTerms?: { demand: Demand; offer?: Plan['offer'] }
+}
+
+export type Task = Omit<RecordState, 'proposal' | 'orderId'> & {
+  path: Path
+  demand: Demand
+  offer?: { total: number; days: number; expiresAt: string }
+  events: TaskEvent[]
+  availableActions: Action[]
+  orderId?: string
+  internal?: Plan['internal']
+}
+
+export type AuditEntry = {
+  type: string
+  label: string
+  actor: string
+  at: string
+  version: number
+  note: string | null
+  previous: Proposal | null
+}
+
+export type AuditWrite = {
+  type: string
+  label: string
+  actor: string
+  principal: string
+  requestId: string
+  at: string
+  note: string | null
+}
+
+export type Room = { id: string; expiresAt: string }
+
+export function fields(input: unknown): Record<string, unknown> {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+    throw new Fault(400, 'INVALID_INPUT', '请求内容应为 JSON 对象')
+  }
+  return input as Record<string, unknown>
+}
+
+export function identifier(value: unknown, key: string): string {
+  if (typeof value !== 'string' || value.length > 96 || !value.trim() || /[\x00-\x1f]/.test(value)) {
+    throw new Fault(400, 'INVALID_INPUT', key + ' 必须是 1 至 96 个字符的有效标识')
+  }
+  return value
+}

@@ -1,5 +1,7 @@
 # Architecture v0.1 · 2026-12-12
 
+本页记录首版决策，以下源码链接指向重构后的对应模块。[Architecture v0.2](architecture-v0.2.md) 记录当前工程结构。
+
 [产品目标](../PROJECT.md) · [五层职责](backend-architecture.md) · [协议接入](protocols.md) · [运行入口](../README.md)
 
 当前实验要回答一个问题。个人代理从标准询价转入例外协商，等待商家决定，再换一个入口确认时，系统能否保证双方看到的条款、商家批准的版本和最终生效的订单一致？
@@ -21,11 +23,11 @@ flowchart LR
 
 | 概念 | 本轮落点 | 约束 |
 | --- | --- | --- |
-| Gateway / System Card / Skills | [HTTP 网关](../src/gateway.ts)、[协议适配器](../src/protocols.ts)、目录和工具说明 | 公开发现，操作按身份进入同一应用服务。 |
+| Gateway / System Card / Skills | [HTTP 网关](../src/access/agent-gateway/index.ts)、[协议适配器](../src/access/agent-gateway/protocols.ts)、目录和工具说明 | 公开发现，操作按身份进入同一应用服务。 |
 | Session Room / Shared Context | rooms、按权限投影的任务集合和带版本事件 | 会话组织多笔业务。买家只能访问自己的任务。审批备注和商家推理依据只对商家可见。 |
-| Task Manager | [Merchant](../src/service.ts) 持有命令和状态规则 | 以数据库记录跨请求等待。调用者按任务查询进度，审批和确认可在重启后继续。 |
-| Capability Engine / Merchant Agent | [订单写入](../src/ledger.ts) 与[报价规划](../src/planner.ts) | 两种入口共用报价校验和提交操作。商家代理目前可比较选项、提议调整需求和请求例外审批。 |
-| 受保护资源 / 审计 | [数据库](../src/database.ts) 中的库存、订单、版本快照、事件、请求回执 | 订单记录是成交依据。用任务、版本、请求和操作者定位历史。 |
+| Task Manager | [Merchant](../src/coordination/task-manager/index.ts) 持有命令和状态规则 | 以数据库记录跨请求等待。调用者按任务查询进度，审批和确认可在重启后继续。 |
+| Capability Engine / Merchant Agent | [订单写入](../src/resource/protected-business-resources/index.ts) 与[报价规划](../src/coordination/task-manager/quotes.ts) | 两种入口共用报价校验和提交操作。商家代理目前可比较选项、提议调整需求和请求例外审批。 |
+| 受保护资源 / 审计 | [数据库](../src/resource/memory-logs/database.ts) 中的库存、订单、版本快照、事件、请求回执 | 订单记录是成交依据。用任务、版本、请求和操作者定位历史。 |
 
 ## 生命周期
 
@@ -101,13 +103,13 @@ stateDiagram-v2
 
 ### ADR 007 · 后端决定当前角色可执行的业务动作
 
-**采用** REST、MCP 和 A2A 复用同一任务视图。业务动作由[后端规则](../src/actions.ts)结合当前状态、角色和金额上限生成。前端负责显示名称、表单和模拟身份切换。服务器重新读取任务并在写事务内校验，保留已成功请求的回执重放语义。
+**采用** REST、MCP 和 A2A 复用同一任务视图。业务动作由[后端规则](../src/security-governance/policy-enforcement/index.ts)结合当前状态、角色和金额上限生成。前端负责显示名称、表单和模拟身份切换。服务器重新读取任务并在写事务内校验，保留已成功请求的回执重放语义。
 
 **原因** 同一版本的方案在审批前后可以开放不同动作。把状态规则复制到每种客户端会导致更新不同步。后续替换工作台只需遵循[工作台 HTTP 接口](protocols.md#工作台-http-接口)。这也是测试个人代理之外其他客户端的入口。
 
 ## 验证方式
 
-运行 `npm run check`。测试使用内存库或独立临时目录。主要证据见[规划器边界](../test/planner.test.ts)、[业务生命周期](../test/service.test.ts)、[持久化与并发](../test/persistence.test.ts)、[HTTP 接力](../test/http.test.ts)。双连接实验用两个独立 Worker 同时各确认 60 件，初始库存 100，预期一笔订单、一次缺货和 40 件余量。故障注入实验令订单写入中断，验证扣减和确认同步回滚后可重试。
+运行 `npm run check`。测试使用内存库或独立临时目录。主要证据见[规划器边界](../src/coordination/task-manager/quotes.test.ts)、[业务生命周期](../test/service.test.ts)、[持久化与并发](../test/persistence.test.ts)、[HTTP 接力](../test/http.test.ts)。双连接实验用两个独立 Worker 同时各确认 60 件，初始库存 100，预期一笔订单、一次缺货和 40 件余量。故障注入实验令订单写入中断，验证扣减和确认同步回滚后可重试。
 
 ### 2026-12-12 首轮实测
 

@@ -2,9 +2,9 @@
 
 本设计面向通过 Personal Agent 接收业务的商家。外部 Agent 可以发现服务、办理标准业务，也可以委派需要商家判断的请求。一次交互由 Session Room 组织，异步工作由 Task Manager 独立跟踪。
 
-本文记录长期概念设计。首轮实现、协议范围和暂定的实验参数见 [Architecture v0.1](architecture-v0.1.md)。
+本文记录长期概念设计。当前六层工程目录和模块入口见 [Architecture v0.2](architecture-v0.2.md)，首版实验参数见 [Architecture v0.1](architecture-v0.1.md)。
 
-## 五层结构
+## 六层结构
 
 | 层级 | 模块 | 职责 |
 | --- | --- | --- |
@@ -13,7 +13,7 @@
 | 协同层 | Session Room、Shared Context、Task Manager | 分别管理会话及参与资格、按权限共享的业务信息、异步任务的分派与状态。 |
 | 执行层 | Capability Engine、Merchant Agent、Human Approver | Capability Engine 处理标准业务。Merchant Agent 处理复杂委派并执行已获授权的方案。Human Approver 对需要人工判断的具体方案作决定。 |
 | 资源层 | Open Resources、Protected Business Resources、Memory & Logs | 分别提供公开资料、受保护的业务数据与接口、业务交互的持久化和审计记录。 |
-| 贯穿各层 | Security & Governance | 对接入、会话、操作和结果交付施加身份、授权、访问策略、隐私、审计和响应校验要求。 |
+| 安全与治理层（贯穿各层） | AuthN / AuthZ、Policy Enforcement、Privacy Protection、Audit、Response Validation | 对接入、会话、操作和结果交付施加身份、授权、访问策略、隐私、审计和响应校验要求。 |
 
 ## 从发现到执行
 

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { protocol } from '../src/protocols.ts'
-import { Fault, type Actor, type Merchant } from '../src/service.ts'
+import { Fault, type Actor } from '../../contracts.ts'
+import type { Merchant } from '../../coordination/task-manager/index.ts'
+import { protocol } from './index.ts'
 
 function request(path: string, body: unknown, handlers: object = {}, headers = {}) {
   return protocol({

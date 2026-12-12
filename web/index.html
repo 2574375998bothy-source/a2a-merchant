@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A2A Merchant · 商家工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap masthead">
+      <div class="brand" lang="en"><span class="mark" aria-hidden="true"></span>A2A Merchant</div>
+      <nav aria-label="模拟身份">
+        <button type="button" id="merchant" aria-pressed="true">商家工作台</button>
+        <button type="button" id="personal" aria-pressed="false">个人 Agent</button>
+      </nav>
+      <span class="environment">本地模拟</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1 id="title">业务收件箱</h1>
+      <div class="actions">
+        <button type="button" id="refresh">刷新</button>
+        <button type="button" class="primary" id="new" hidden>新建需求</button>
+      </div>
+    </div>
+    <div role="alert" id="error" hidden></div>
+    <div role="status" id="notice">正在读取业务数据…</div>
+    <div class="workspace" hidden>
+      <aside aria-label="业务列表">
+        <div class="list-bar">
+          <h2 id="list-title">全部任务</h2>
+          <select id="filter" aria-label="筛选业务状态">
+            <option value="">全部状态</option>
+          </select>
+        </div>
+        <div id="queue"></div>
+      </aside>
+      <section id="detail" tabindex="-1" aria-label="业务详情"></section>
+    </div>
+    <noscript>启用 JavaScript 后即可使用本地工作台。</noscript>
+  </main>
+</body>
+</html>

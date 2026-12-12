@@ -1,0 +1,21 @@
+# Open Resources · 公开商品和交期
+
+[模块手册](../README.md) / [资源层](README.md) · [公开入口](../../../src/resource/open-resources/index.ts) · [模块测试](../../../src/resource/open-resources/index.test.ts)
+
+## 调用与结果
+
+`catalog(stock)` 将调用者提供的库存数与模拟商品的 `name`、`options` 组合。每项 `DeliveryOption` 含天数与单价。当前按交付速度排列，1 天 110 元、3 天 100 元、5 天 95 元。公开 GET 和 MCP 的 `catalog` 工具都通过 Task Manager 取数。
+
+## 边界与异常
+
+每次调用新建选项数组，调用方修改返回值不影响后续结果。当前库存来自[受保护业务资源](protected-business-resources.md)，目录查询不预留库存。目录不含内部折扣阈值、审批记录或客户数据。
+
+## 验证
+
+核对传入的库存和返回价格，修改一次返回的选项后重新查询。更改目录顺序还需复核[算价逻辑](../execution/capability-engine.md)，其同档选择依赖最快优先的排列。
+
+```sh
+node --test "src/resource/open-resources/*.test.ts"
+```
+
+**待讨论**　增加商品或交期时，如何表示目录版本、适用时间和可公开的库存精度。

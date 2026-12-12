@@ -2,7 +2,7 @@
 
 本设计面向通过 Personal Agent 接收业务的商家。外部 Agent 可以发现服务、办理标准业务，也可以委派需要商家判断的请求。一次交互由 Session Room 组织，异步工作由 Task Manager 独立跟踪。
 
-本文记录长期概念设计。当前六层工程目录和模块入口见 [Architecture v0.2](architecture-v0.2.md)，首版实验参数见 [Architecture v0.1](architecture-v0.1.md)。
+本文记录长期概念设计。当前六层工程目录和模块入口见 [Architecture v0.2](v0.2.md)，各模块的实际接口见[模块手册](../modules/README.md)，首版实验参数见 [ADR 004](../decisions/v0.1.md#adr-004)。
 
 ## 六层结构
 

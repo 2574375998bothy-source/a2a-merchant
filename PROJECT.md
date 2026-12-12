@@ -1,6 +1,6 @@
 # A2A Merchant 项目设计
 
-本文件保留产品目标和验收标准。当前模块边界和技术决策见 [Architecture v0.2](docs/architecture-v0.2.md)，业务试验参数见 [Architecture v0.1](docs/architecture-v0.1.md)。
+本文件保留产品目标和验收标准。实现范围见 [Architecture v0.2](docs/architecture/v0.2.md)，具体接口见[模块手册](docs/modules/README.md)，试验参数和设计依据见[架构决策](docs/decisions/README.md)。
 
 ## 定位
 
@@ -12,9 +12,9 @@
 
 后端按接入、发现、协同、执行、资源、安全与治理六层组织。安全与治理贯穿前五层。标准操作由 Capability Engine 处理，复杂请求由 Task Manager 分派给 Merchant Agent，按需进入人工审批。Session Room 组织一次业务交互，异步任务拥有独立的状态和生命周期。
 
-[后端架构](docs/backend-architecture.md)涵盖模块职责、MCP 与 A2A 执行路径、会话与数据归属、身份与授权边界。商家工作台面向任务、审批、执行和审计。运营视图按任务汇总模型与 Token 用量，估算费用单独标注。
+[后端架构](docs/architecture/backend-architecture.md)涵盖模块职责、MCP 与 A2A 执行路径、会话与数据归属、身份与授权边界。商家工作台面向任务、审批、执行和审计。运营视图按任务汇总模型与 Token 用量，估算费用单独标注。
 
-协议参考包括 [A2A 规范](https://a2a-protocol.org/latest/specification/)、[A2A 任务生命周期](https://a2a-protocol.org/latest/topics/life-of-a-task/)、[UCP](https://ucp.dev/)和 [UCP 购物结账的 A2A 绑定](https://ucp.dev/specification/shopping/checkout/a2a/)。已实现的 A2A 和 MCP 子集见[协议接入](docs/protocols.md)。
+协议参考包括 [A2A 规范](https://a2a-protocol.org/latest/specification/)、[A2A 任务生命周期](https://a2a-protocol.org/latest/topics/life-of-a-task/)、[UCP](https://ucp.dev/)和 [UCP 购物结账的 A2A 绑定](https://ucp.dev/specification/shopping/checkout/a2a/)。已实现的 A2A 和 MCP 子集见[协议接入](docs/protocols/README.md)。
 
 ## 商家授权边界
 

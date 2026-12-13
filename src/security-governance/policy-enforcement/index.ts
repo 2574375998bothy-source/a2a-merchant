@@ -1,11 +1,4 @@
-import { Fault, type Action, type Actor, type Status, type FreshRecord, type FreshTask } from '../../contracts.ts'
-
-// Preview-only. A valid standard quote may still exceed an undisclosed local budget.
-export function freshActions(actor: Actor, record: FreshRecord): FreshTask['availableActions'] {
-  if (actor.role !== 'buyer' || record.status === 'cancelled' || record.status === 'expired') return []
-  if (record.proposal.path === 'standard') return ['delegate', 'cancel']
-  return ['revise', 'cancel']
-}
+import { Fault, type Action, type Actor, type Status } from '../../contracts.ts'
 
 function actionsFor(role: Actor['role'], status: Status): Action[] {
   if (role === 'merchant') {

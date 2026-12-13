@@ -1,7 +1,5 @@
 # 协议接入
 
-[FreshLink 独立接口](freshlink.md)位于 4311 端口，使用门店身份、MYR sen、六个 MCP 工具及 A2A 协商，不支持下单。下文为原工作台协议。
-
 [文档导航](../README.md) · [接入层](../modules/access/README.md) · [兼容约定](../decisions/v0.2.md#adr-010)
 
 本地服务默认位于 `http://127.0.0.1:4310`。公开发现用 `GET /.well-known/agent-card.json`。MCP 和 A2A 客户端使用 `Authorization: Bearer <buyer token>`，商家审批走独立入口。MCP 和 A2A 适配器只返回买方可见的业务记录。公开目录位于 `GET /api/catalog`。两个公开 GET 均无需令牌，MCP 工具调用需要买家身份。

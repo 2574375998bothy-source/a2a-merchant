@@ -1,18 +1,13 @@
 import type { DatabaseSync } from 'node:sqlite'
 import {
   Fault, type Actor, type AuditEntry, type AuditWrite, type Proposal, type RecordState,
-  type Room, type Status, type FreshProposal, type FreshStatus
+  type Room, type Status
 } from '../../contracts.ts'
 import { transaction } from './database.ts'
 
-export { openDatabase, transaction, resetFreshHistory } from './database.ts'
+export { openDatabase } from './database.ts'
 
-type Stored<P> = Omit<RecordState, 'orderId' | 'proposal' | 'status'> & {
-  proposal: P
-  status: P extends FreshProposal ? FreshStatus : Status
-}
-
-export class MemoryLogs<P extends Proposal | FreshProposal = Proposal> {
+export class MemoryLogs {
   readonly #db: DatabaseSync
   readonly #clock: () => number
 
@@ -68,21 +63,20 @@ export class MemoryLogs<P extends Proposal | FreshProposal = Proposal> {
     return rows.map(row => String(row.id))
   }
 
-  task(actor: Actor, id: string): Stored<P> {
+  task(actor: Actor, id: string): Omit<RecordState, 'orderId'> {
     const row = this.#db.prepare(`
       SELECT t.id, t.room_id AS roomId, t.version, t.status, t.reason,
              t.updated_at AS updatedAt, p.snapshot
       FROM tasks t JOIN rooms r ON r.id=t.room_id
       JOIN proposals p ON p.task_id=t.id AND p.version=t.version
       WHERE t.id=? AND (?='merchant' OR r.buyer=?)
-    `).get(id, actor.role, actor.id) as (Omit<Stored<P>, 'proposal'> & {snapshot: string}) | undefined
+    `).get(id, actor.role, actor.id) as (Omit<RecordState, 'proposal' | 'orderId'> & {snapshot: string}) | undefined
     if (!row) throw new Fault(404, 'TASK_NOT_FOUND', '任务不存在')
     const { snapshot, ...state } = row
     return { ...state, proposal: JSON.parse(snapshot) }
   }
 
-  events(actor: Actor, record: Pick<RecordState, 'id' | 'version'>):
-    (Omit<AuditEntry, 'previous'> & { previous: P | null })[] {
+  events(actor: Actor, record: RecordState): AuditEntry[] {
     return this.#db.prepare(`
       SELECT e.type, e.label, e.actor, e.at, e.version,
              CASE WHEN ?='merchant' THEN e.note END AS note, p.snapshot
@@ -98,7 +92,7 @@ export class MemoryLogs<P extends Proposal | FreshProposal = Proposal> {
     }))
   }
 
-  saveProposal(taskId: string, roomId: string, version: number, proposal: P, at: string) {
+  saveProposal(taskId: string, roomId: string, version: number, proposal: Proposal, at: string) {
     const { status, reason } = proposal.plan
     this.#db.prepare(`
       INSERT INTO tasks VALUES (?, ?, ?, ?, ?, ?)
@@ -108,25 +102,7 @@ export class MemoryLogs<P extends Proposal | FreshProposal = Proposal> {
     this.#db.prepare('INSERT INTO proposals VALUES (?, ?, ?)').run(taskId, version, JSON.stringify(proposal))
   }
 
-  // Complete only a pending version. A cancellation or a newer proposal wins the race.
-  finishNegotiation(this: MemoryLogs<FreshProposal>, id: string, version: number,
-                    proposal: FreshProposal, at: string) {
-    const { status, reason } = proposal.plan
-    const result = this.#db.prepare(`
-      UPDATE tasks SET status=?, reason=?, updated_at=?
-      WHERE id=? AND version=? AND status='negotiating'
-    `).run(status, reason, at, id, version)
-    if (!result.changes) return false
-    this.#db.prepare('UPDATE proposals SET snapshot=? WHERE task_id=? AND version=?')
-      .run(JSON.stringify(proposal), id, version)
-    return true
-  }
-
-  transaction<T>(work: (now: number) => T) {
-    return transaction(this.#db, () => work(this.#clock()))
-  }
-
-  transition(id: string, status: Stored<P>['status'], reason: string, at: string) {
+  transition(id: string, status: Status, reason: string, at: string) {
     this.#db.prepare('UPDATE tasks SET status=?, reason=?, updated_at=? WHERE id=?').run(status, reason, at, id)
   }
 

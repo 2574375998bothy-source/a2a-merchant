@@ -1,14 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { Fault } from '../../contracts.ts'
-import type { FreshMerchant, Merchant } from '../../coordination/task-manager/index.ts'
-import {
-  authenticate, assertCredentials, freshIdentity, type Credentials, type FreshTokens
-} from '../../security-governance/authn-authz/index.ts'
-import { freshProtocol } from './freshlink.ts'
+import type { Merchant } from '../../coordination/task-manager/index.ts'
+import { authenticate, assertCredentials, type Credentials } from '../../security-governance/authn-authz/index.ts'
 import { protocol } from './protocols.ts'
 import { api } from './rest.ts'
-import type { ProtocolResponse, WireRequest } from './wire.ts'
+import type { ProtocolResponse } from './wire.ts'
 
 export { protocol }
 
@@ -47,25 +44,6 @@ function json(res: ServerResponse, result: ProtocolResponse) {
 
 export function gateway(merchant: Merchant, credentials?: Credentials) {
   assertCredentials(credentials)
-  return localServer(req => {
-    const identity = () => authenticate(req.headers, credentials)
-    const result = protocol({ ...req, merchant, authenticate: identity })
-    if (result) return result
-    if (req.method === 'GET' && req.path === '/api/catalog') {
-      return { status: 200, body: merchant.catalog() }
-    }
-    if (req.path.startsWith('/api/')) {
-      return { status: 200, body: api(merchant, identity(), req.method, req.path, req.body) }
-    }
-  }, !credentials)
-}
-
-export function freshGateway(merchant: FreshMerchant, tokens: FreshTokens) {
-  const identity = freshIdentity(tokens)
-  return localServer(req => freshProtocol(req, merchant, identity), false)
-}
-
-function localServer(handle: (req: WireRequest) => ProtocolResponse | undefined, workbench: boolean) {
   return createServer({ requestTimeout: 15_000 }, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -79,7 +57,7 @@ function localServer(handle: (req: WireRequest) => ProtocolResponse | undefined,
       const path = new URL(req.url!, baseUrl).pathname
       const method = req.method!
       const file = files.get(path)
-      if (method === 'GET' && file && workbench) {
+      if (method === 'GET' && file && !credentials) {
         const data = readFileSync(new URL('../../../web/' + file[0], import.meta.url))
         res.writeHead(200, { 'Content-Type': file[1] + '; charset=utf-8' })
         res.end(data)
@@ -87,8 +65,17 @@ function localServer(handle: (req: WireRequest) => ProtocolResponse | undefined,
       }
 
       const body = await parseBody(req)
-      const result = handle({ method, path, body, baseUrl, headers: req.headers })
+      const result = protocol({
+        method, path, body, baseUrl, merchant, headers: req.headers,
+        authenticate: () => authenticate(req.headers, credentials)
+      })
       if (result) return json(res, result)
+      if (method === 'GET' && path === '/api/catalog') {
+        return json(res, { status: 200, body: merchant.catalog() })
+      }
+      if (path.startsWith('/api/')) {
+        return json(res, { status: 200, body: api(merchant, authenticate(req.headers, credentials), method, path, body) })
+      }
       throw new Fault(404, 'NOT_FOUND', '未找到请求的资源')
     } catch (error) {
       const fault = error instanceof Fault ? error : new Fault(500, 'INTERNAL', '服务暂时不可用')

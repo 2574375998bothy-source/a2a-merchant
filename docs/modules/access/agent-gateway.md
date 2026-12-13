@@ -11,12 +11,6 @@
 3. [protocol(req)](../../../src/access/agent-gateway/protocols.ts) 优先处理公开卡片、[MCP](../../../src/access/agent-gateway/mcp.ts) 和 [A2A](../../../src/access/agent-gateway/a2a.ts)。返回 `undefined` 时主入口继续匹配公开目录和 [REST](../../../src/access/agent-gateway/rest.ts)。
 4. 受保护请求通过 [AuthN / AuthZ](../security-governance/authn-authz.md) 取得身份。适配器将业务结果编码为 HTTP 响应。
 
-## FreshLink 独立入口
-
-`freshGateway(merchant, tokens)` 与现有入口共用本机 HTTP 检查、MCP 消息封装和 A2A 任务映射。[FreshLink 适配器](../../../src/access/agent-gateway/freshlink.ts)单独选择发现卡、六个 MCP 工具和允许的协商参数。服务只提供 API，目录与卡片公开，买家可发起标准询价并在同一任务上协商。买家和商家都能用 REST 读取各自可见的任务。该入口不提供工作台、审批、确认或下单操作。
-
-详见[协议示例](../../protocols/freshlink.md)和[适配器测试](../../../src/access/agent-gateway/freshlink.test.ts)。`negotiating` 和 `awaiting_approval` 都映射到 `TASK_STATE_WORKING`。自动轮询只持续到 `negotiating` 结束。
-
 ## 边界与异常
 
 同一次旧版本取消在三个入口的表现不同。客户端应重新取回任务，核对当前版本和可执行动作。

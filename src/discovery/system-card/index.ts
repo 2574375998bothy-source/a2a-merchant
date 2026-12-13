@@ -1,4 +1,4 @@
-import { freshNegotiationSkill, negotiationSkill } from '../agent-skills/index.ts'
+import { negotiationSkill } from '../agent-skills/index.ts'
 
 export function agentCard(baseUrl: string) {
   return {
@@ -10,14 +10,5 @@ export function agentCard(baseUrl: string) {
     securityRequirements: [{ schemes: { buyer: { list: [] } } }],
     defaultInputModes: ['application/json'], defaultOutputModes: ['application/json'],
     skills: [negotiationSkill],
-  }
-}
-
-export function freshCard(baseUrl: string) {
-  return {
-    ...agentCard(baseUrl),
-    name: 'FreshLink Food Supply',
-    description: 'Negotiate next-day cold-chain delivery and shelf-life terms for an existing MCP quotation.',
-    skills: [freshNegotiationSkill],
   }
 }

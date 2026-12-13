@@ -1,5 +1,3 @@
-export { getCatalog, getDeliveryTerms, getProduct, getPublicPolicies } from './freshlink.ts'
-
 export type DeliveryOption = { days: number; unitPrice: number }
 
 export function catalog(stock: number) {

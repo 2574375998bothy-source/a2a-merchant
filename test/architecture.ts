@@ -23,7 +23,7 @@ const dependencies: Record<string, string[]> = {
     'resource/open-resources', 'resource/protected-business-resources', 'resource/memory-logs',
     'security-governance/authn-authz', 'security-governance/policy-enforcement', 'security-governance/audit'
   ],
-  'execution/capability-engine': ['resource/open-resources', 'resource/protected-business-resources'],
+  'execution/capability-engine': ['resource/open-resources'],
   'execution/merchant-agent': ['execution/capability-engine'],
   'execution/human-approver': [],
   'resource/open-resources': [],

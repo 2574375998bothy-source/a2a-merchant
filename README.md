@@ -2,21 +2,6 @@
 
 A2A Merchant 是一个面向商家的智能体服务。消费者通过自己的个人 Agent 提出需求和确认交易，商家 Agent 代表商家完成询价、协商和业务执行。超出日常授权的请求由商家审批，商家也可以在管理后台查看任务、异常和运行成本。
 
-## FreshLink 区域仓 MVP
-
-[演示手册与数据字典](docs/freshlink.md) · [商家协议接入](docs/protocols/freshlink.md) · [公开目录](src/resource/open-resources/freshlink.v1.json) · [受保护模拟种子](src/resource/protected-business-resources/freshlink.v1.json)
-
-FreshLink 使用独立的 SQLite 数据库。12 个冷藏商品、8 家门店、36 个批次和 4 个班次支撑标准报价、加站审批申请和多轮协商。需要 Node.js 24.12 或更新的 24.x。PowerShell 可使用 `npm.cmd`。
-
-```sh
-npm run fresh:init
-npm run fresh:check
-npm run fresh:demo -- --merchant
-npm run fresh:variants
-```
-
-演示默认用离线规则和独立内存快照走本机 MCP、A2A。常驻服务用 `npm run fresh:start`，端口 4311。配置兼容模型接口后可单独运行 `npm run fresh:live`。本入口止于待审批、待确认或无可接受方案，不下单。
-
 ## Architecture v0.2
 
 后端按六层、17 个模块组织。下表可直接打开模块说明、公开入口和测试。[文档导航](docs/README.md) · [系统调用关系](docs/architecture/v0.2.md) · [架构决策](docs/decisions/README.md) · [协作约定](AGENTS.md)
@@ -32,7 +17,7 @@ npm run fresh:variants
 
 在仓库根目录运行 `node --test "src/coordination/task-manager/*.test.ts"` 可单独验证 Task Manager。替换目录即可验证其他模块。
 
-## 运行原有单商品工作台
+## 运行原型
 
 需要 Node.js 24.12 或更新的 24.x 版本。在仓库根目录运行以下命令，无需模型密钥或额外服务。
 

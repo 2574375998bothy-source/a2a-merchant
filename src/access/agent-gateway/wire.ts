@@ -2,17 +2,14 @@ import type { IncomingHttpHeaders } from 'node:http'
 import { Fault, type Actor } from '../../contracts.ts'
 import type { Merchant } from '../../coordination/task-manager/index.ts'
 
-export type WireRequest = {
+export type ProtocolRequest = {
   method: string
   path: string
   headers: IncomingHttpHeaders
   body: unknown
-  baseUrl: string
-}
-
-export type ProtocolRequest = WireRequest & {
   merchant: Merchant
   authenticate: () => Actor
+  baseUrl: string
 }
 export type ProtocolResponse = { status: number; headers?: Record<string, string>; body?: unknown }
 export type Fields = Record<string, unknown>

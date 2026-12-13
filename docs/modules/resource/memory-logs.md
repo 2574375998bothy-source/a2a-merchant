@@ -2,13 +2,7 @@
 
 [模块手册](../README.md) / [资源层](README.md) · [公开入口](../../../src/resource/memory-logs/index.ts) · [模块测试](../../../src/resource/memory-logs/index.test.ts)
 
-## FreshLink 区域仓
-
-`openDatabase(filename, 'freshlink')` 以独立 SQLite `application_id` 标记专用库。与原工作台共用会话、任务、方案、事件和回执表结构，省去 `inventory` 与 `orders`。`MemoryLogs<FreshProposal>` 用同一事务保存待协商版本及回执。`finishNegotiation` 只补全状态仍为 `negotiating` 的当前版本。`resetFreshHistory` 要求专用标记和外层事务，任一步导入失败则历史与仓库一起回滚。
-
-相关验证见[协议联调测试](../../../test/freshlink-http.test.ts)和[协商并发测试](../../../src/coordination/task-manager/freshlink.test.ts)。
-
-## 原工作台的调用与结果
+## 调用与结果
 
 [openDatabase(filename)](../../../src/resource/memory-logs/database.ts) 初始化 SQLite，开启外键并设置 WAL。空库创建 schema 1，初始库存 100。已有 schema 1 直接打开，其他非零版本会报错。
 

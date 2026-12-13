@@ -2,13 +2,7 @@
 
 [模块手册](../README.md) / [安全与治理层](README.md) · [公开入口](../../../src/security-governance/privacy-protection/index.ts) · [模块测试](../../../src/security-governance/privacy-protection/index.test.ts)
 
-## FreshLink 区域仓
-
-`freshTerms` 逐项选取需求与报价行字段。门店只能看到自身按版本共享的条件、估价和可见条款，审批前不显示报价。`internal` 包括门店标识、分配、履约成本和调度核算，只有商家查询可见。公开目录和模型请求各自使用独立的字段白名单。
-
-相关验证见[协议联调测试](../../../test/freshlink-http.test.ts)和[协商并发测试](../../../src/coordination/task-manager/freshlink.test.ts)。
-
-## 原工作台的调用与结果
+## 调用与结果
 
 `visibleEvent(actor, entry)` 返回事件类型、标签、显示身份、时间和版本。`visibleTerms(actor, record)` 挑选当前方案可披露的报价和内部信息。两者都由 [Shared Context](../coordination/shared-context.md) 调用。
 

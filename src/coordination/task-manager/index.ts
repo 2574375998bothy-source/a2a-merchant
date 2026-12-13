@@ -178,5 +178,3 @@ export class TaskManager {
 
 // Gateway adapters consume only the public command and query surface.
 export type Merchant = Pick<TaskManager, keyof TaskManager>
-
-export { FreshTaskManager, type FreshMerchant } from './freshlink.ts'

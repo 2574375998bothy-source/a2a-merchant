@@ -13,12 +13,6 @@
 | [05 资源层](resource/README.md) | [Open Resources](resource/open-resources.md) · [Protected Business Resources](resource/protected-business-resources.md) · [Memory & Logs](resource/memory-logs.md) | 怎样核实库存、订单和历史记录？ |
 | [06 安全与治理层](security-governance/README.md) | [AuthN / AuthZ](security-governance/authn-authz.md) · [Policy Enforcement](security-governance/policy-enforcement.md) · [Privacy Protection](security-governance/privacy-protection.md) · [Audit](security-governance/audit.md) · [Response Validation](security-governance/response-validation.md) | 谁能操作、能看什么、如何追溯？ |
 
-## FreshLink 区域仓
-
-[演示与数据字典](../freshlink.md) · [MCP 与 A2A 请求](../protocols/freshlink.md) · [资源分层决定](../decisions/v0.2.md#adr-011)
-
-公开条款由[资源层 / Open Resources](resource/open-resources.md)管理，库存、配送与让利依据由[资源层 / Protected Business Resources](resource/protected-business-resources.md)提供。标准报价与协商候选共用[执行层 / Capability Engine](execution/capability-engine.md)。只有委派后才调用[执行层 / Merchant Agent](execution/merchant-agent.md)。[协同层 / Task Manager](coordination/task-manager.md)维护同一任务的报价版本和复核流程。
-
 ## 按业务问题查找
 
 | 现象 | 先查 | 再查 |

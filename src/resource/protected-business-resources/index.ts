@@ -2,8 +2,6 @@ import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type { RecordState } from '../../contracts.ts'
 
-export { FreshResources } from './freshlink.ts'
-
 export class BusinessResources {
   readonly #db: DatabaseSync
 

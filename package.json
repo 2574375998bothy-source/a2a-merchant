@@ -6,13 +6,6 @@
   "engines": { "node": ">=24.12" },
   "scripts": {
     "start": "node src/main.ts",
-    "fresh:init": "node src/main.ts freshlink init",
-    "fresh:check": "node src/main.ts freshlink check",
-    "fresh:reset": "node src/main.ts freshlink reset",
-    "fresh:start": "node --env-file-if-exists=.env.freshlink src/main.ts freshlink start",
-    "fresh:demo": "node test/freshlink-demo.ts",
-    "fresh:variants": "node test/freshlink-demo.ts --variants",
-    "fresh:live": "node --env-file-if-exists=.env.freshlink test/freshlink-demo.ts --model",
     "test": "node --test \"src/*/*/*.test.ts\" \"test/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "check:architecture": "node --test test/architecture.ts",

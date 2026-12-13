@@ -12,17 +12,12 @@ export function transaction<T>(db: DatabaseSync, work: () => T, mode: 'read' | '
   }
 }
 
-const freshApplication = 0x46524c4b
-
-export function openDatabase(filename: string, profile: 'legacy' | 'freshlink' = 'legacy') {
+export function openDatabase(filename: string) {
   const db = new DatabaseSync(filename, { timeout: 5000 })
   try {
     db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;')
     transaction(db, () => {
       const version = db.prepare('PRAGMA user_version').get()!.user_version
-      const application = db.prepare('PRAGMA application_id').get()!.application_id
-      const expected = profile === 'freshlink' ? freshApplication : 0
-      if (version !== 0 && application !== expected) throw new Error('演示库类型与当前服务不匹配')
       if (version === 1) return
       if (version !== 0) throw new Error('不支持此版本的数据库')
       db.exec(`
@@ -52,13 +47,6 @@ export function openDatabase(filename: string, profile: 'legacy' | 'freshlink' =
           fingerprint TEXT NOT NULL, target TEXT NOT NULL,
           PRIMARY KEY(role, actor, action, request_id)
         ) STRICT;
-        PRAGMA user_version=1;
-      `)
-      if (profile === 'freshlink') {
-        db.exec('PRAGMA application_id=' + freshApplication)
-        return
-      }
-      db.exec(`
         CREATE TABLE inventory (
           id INTEGER PRIMARY KEY CHECK(id = 1), stock INTEGER NOT NULL CHECK(stock >= 0)
         ) STRICT;
@@ -69,6 +57,7 @@ export function openDatabase(filename: string, profile: 'legacy' | 'freshlink' =
           created_at TEXT NOT NULL,
           FOREIGN KEY(task_id, version) REFERENCES proposals(task_id, version)
         ) STRICT;
+        PRAGMA user_version=1;
       `)
     })
     return db
@@ -76,12 +65,4 @@ export function openDatabase(filename: string, profile: 'legacy' | 'freshlink' =
     db.close()
     throw error
   }
-}
-
-// Only callable for a dedicated, marked FreshLink database, in the same transaction as its seed reset.
-export function resetFreshHistory(db: DatabaseSync) {
-  if (!db.isTransaction || db.prepare('PRAGMA application_id').get()?.application_id !== freshApplication) {
-    throw new Error('仅允许在 FreshLink 专用数据库的重置事务中清空演示历史')
-  }
-  db.exec('DELETE FROM receipts; DELETE FROM events; DELETE FROM proposals; DELETE FROM tasks; DELETE FROM rooms;')
 }

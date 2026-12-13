@@ -95,67 +95,6 @@ export type AuditWrite = {
 
 export type Room = { id: string; expiresAt: string }
 
-// FreshLink has its own units and lifecycle. Legacy CNY quotes keep their original contract.
-export type FreshProduct = {
-  sku: string; name: string; pack: string; unit: 'case'; coldChain: string
-  unitPriceSen: number; minimumCases: number; standardDaysLeft: number
-}
-export type FreshDeliveryTerms = {
-  zone: string; service: string; from: string; until: string; minimumCases: number; feeSen: number
-}
-export type FreshCatalog = {
-  version: string; supplier: string; currency: 'MYR'; timeZone: 'Asia/Kuala_Lumpur'; deliveryDay: 'D+1'
-  products: FreshProduct[]
-  delivery: FreshDeliveryTerms[]
-  policies: {
-    scope: string; discounts: string[]; batchMix: boolean; deliveryAdjustment: boolean; exceptions: boolean
-  }
-}
-export type FreshDemand = {
-  sku: string; cases: number; requestedBy: string
-  budgetSen?: number; mixBatches?: boolean; maxShortCases?: number; minLongDays?: number; waiveFee?: boolean
-}
-export type FreshOffer = {
-  lines: { cases: number; daysLeft: number; unitPriceSen: number }[]
-  feeSen: number; totalSen: number; arriveBy: string; windowEnd?: string; explicitBatchAcceptance: boolean
-}
-export type FreshChoice = {
-  id: string; offer: FreshOffer; approvalRequired: boolean; canSuggestLater: boolean
-}
-export type FreshAdvice = {
-  id: string; suggestion: 'offer' | 'ask_later' | 'request_dispatch'; modelCalls: number; tokens: number
-}
-export type FreshAdvisor = {
-  mode: 'rules' | 'model'
-  choose: (choices: FreshChoice[]) => Promise<FreshAdvice>
-}
-export type FreshStatus = 'negotiating' | 'escalation_suggested' | 'awaiting_approval'
-  | 'awaiting_confirmation' | 'unavailable' | 'cancelled' | 'expired' | 'needs_revision'
-export type FreshInternal = {
-  storeId: string
-  allocation: { batchId: string; cases: number }[]
-  runId: string
-  route?: { direct: string; after: string; delayMin: number; slackMin: number }
-  incrementalCostSen: number
-  contributionDeltaSen?: number
-  decision?: { mode: FreshAdvisor['mode']; modelCalls: number; tokens: number }
-}
-export type FreshPlan = {
-  status: FreshStatus; reason: string; estimateSen: number; enough: boolean; meetsMin: boolean
-  offer?: FreshOffer; internal?: FreshInternal; suggestion?: FreshAdvice['suggestion']
-}
-export type FreshProposal = { demand: FreshDemand; path: Path; plan: FreshPlan; expiresAt: string }
-export type FreshRecord = {
-  id: string; roomId: string; version: number; status: FreshStatus; reason: string
-  updatedAt: string; proposal: FreshProposal
-}
-export type FreshTask = Omit<FreshRecord, 'proposal'> & {
-  path: Path; demand: FreshDemand; expiresAt: string; currency: 'MYR'; estimateSen: number
-  enough: boolean; meetsMin: boolean; offer?: FreshOffer; internal?: FreshInternal
-  suggestion?: FreshAdvice['suggestion']; availableActions: ('delegate' | 'revise' | 'cancel')[]
-  events: Pick<TaskEvent, 'type' | 'label' | 'actor' | 'at' | 'version'>[]
-}
-
 export function fields(input: unknown): Record<string, unknown> {
   if (input === null || typeof input !== 'object' || Array.isArray(input)) {
     throw new Fault(400, 'INVALID_INPUT', '请求内容应为 JSON 对象')

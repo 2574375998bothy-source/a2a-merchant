@@ -11,10 +11,6 @@
 | 本机模拟 | `X-Demo-Role`，买家也可用演示 Bearer | `demo-buyer`、`demo-approver` |
 | 双令牌 API | 两个角色分别使用配置的 Bearer | `api-buyer`、`api-approver` |
 
-## FreshLink 门店身份
-
-独立的 [FreshLink 入口](../../protocols/freshlink.md)调用 `freshIdentity(tokens)`，其中 `FreshTokens.buyers` 以门店 ID 为键、令牌为值，`merchant` 保存商家令牌。每枚令牌必须独立、非空且只含无空白的可见 ASCII 字符。启动时构建固定映射，买家 ID 对应门店，商家 ID 为 `fresh-merchant`。请求中的演示角色头不授予身份。MCP 和 A2A 要求买家身份。商家使用 REST 查询，任务归属和内部字段由业务层按角色检查。
-
 ## 边界与异常
 
 一旦设置任一令牌变量，就需要两枚不同且非空的令牌，配置不合格时网关启动失败。无效凭证返回 `401 UNAUTHENTICATED`，角色不符返回 `403 FORBIDDEN`。[会话归属](../coordination/session-room.md)和[任务查询范围](../resource/memory-logs.md)另行核对。当前认证只生成固定角色和 ID，未从令牌装载 `maxTotal`。

@@ -20,16 +20,6 @@ function call(merchant: Merchant, buyer: Actor, name: string, args: Fields) {
 }
 
 export function mcp(req: ProtocolRequest, buyer: Actor): ProtocolResponse {
-  return serveMcp(req, tools, { name: 'a2a-merchant', version: '0.1.0' },
-    (name, args) => call(req.merchant, buyer, name, args))
-}
-
-export function serveMcp(
-  req: Pick<ProtocolRequest, 'method' | 'headers' | 'body'>,
-  specs: typeof tools,
-  serverInfo: { name: string; version: string },
-  invoke: (name: string, args: Fields) => unknown
-): ProtocolResponse {
   if (req.method !== 'POST') return { status: 405, headers: { Allow: 'POST' } }
   const version = req.headers['mcp-protocol-version']
   if (version !== undefined && version !== mcpVersion) return { status: 400 }
@@ -49,21 +39,21 @@ export function serveMcp(
     if (!object(params) || typeof params.protocolVersion !== 'string') return error(-32602, 'Missing protocolVersion')
     return reply({
       protocolVersion: mcpVersion, capabilities: { tools: {} },
-      serverInfo,
+      serverInfo: { name: 'a2a-merchant', version: '0.1.0' },
     })
   }
   if (method === 'ping') return reply({})
-  if (method === 'tools/list') return reply({ tools: specs })
+  if (method === 'tools/list') return reply({ tools })
   if (method !== 'tools/call') return error(-32601, 'Method not found')
   if (!object(params)) return error(-32602, 'Expected tool call parameters')
-  const spec = specs.find(entry => entry.name === params.name)
+  const spec = tools.find(entry => entry.name === params.name)
   if (!spec) return error(-32602, 'Unknown tool')
   const args = params.arguments === undefined ? {} : params.arguments
   if (!object(args) || Object.keys(args).some(key => !Object.hasOwn(spec.inputSchema.properties, key))) {
     return error(-32602, 'Invalid tool arguments')
   }
   try {
-    const value = invoke(spec.name, args)
+    const value = call(req.merchant, buyer, spec.name, args)
     const structuredContent = object(value) ? value : { items: value }
     const content = [{ type: 'text', text: JSON.stringify(structuredContent) }]
     return reply({ content, structuredContent })

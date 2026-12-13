@@ -2,7 +2,13 @@
 
 [模块手册](../README.md) / [协同层](README.md) · [公开入口](../../../src/coordination/task-manager/index.ts) · [模块测试](../../../src/coordination/task-manager/index.test.ts)
 
-## 调用与结果
+## FreshLink 区域仓
+
+`FreshTaskManager` 使用门店身份查询资源，`quote` 接受 SKU、箱数和次日收货时限。`delegate`、`revise` 沿用任务、保存当前轮获准条件并增加版本。模型在事务外运行。可见状态 `negotiating` 需轮询，`awaiting_approval` 等待调度，`awaiting_confirmation` 等待店主，`unavailable` 表示当前条件无方案。资源失效或模型失败返回 `needs_revision`。有效期 15 分钟，过期后须重新询价。取消、旧版本和超时均阻止回写。演示没有后台持久队列，进程意外中断时可对仍有效的待协商任务提交新修订。
+
+相关验证见[协议联调测试](../../../test/freshlink-http.test.ts)和[协商并发测试](../../../src/coordination/task-manager/freshlink.test.ts)。
+
+## 原工作台的调用与结果
 
 三个协议适配器通过 `Merchant` 调用 `TaskManager`。构造时注入共用一个数据库连接的 MemoryLogs 和 BusinessResources。
 

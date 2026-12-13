@@ -14,6 +14,10 @@
 | `get_task` | `taskId` |
 | `confirm`、`cancel` | `taskId`、`requestId`、`version` |
 
+## FreshLink 独立声明
+
+[FreshLink](../../protocols/freshlink.md) 使用 `freshTools` 和 `freshNegotiationSkill`。六个工具包括 `catalog`、`open_room`、`get_room`、`quote`、`get_task` 和 `cancel`。其中 `quote` 只接受 `requestId`、`roomId`、`sku`、`cases`、`requestedBy`。门店身份来自 Bearer 令牌，个人代理在本地判断预算是否足够。取得买方授权后，可通过 A2A 在同一任务调整临期数量、保质期和配送时间，或传递获准共享的预算。
+
 ## 边界与异常
 
 工具定义是静态声明，不存储身份与业务状态。[MCP 适配器](../../../src/access/agent-gateway/mcp.ts)按名称分发并拒绝未声明参数。需求数值和版本由[协同层输入检查](../../../src/coordination/task-manager/inputs.ts)再次校验。标准询价提示升级时，仍需买家明确委派。

@@ -29,3 +29,24 @@ export const negotiationSkill = {
     'For an existing task send taskId and action=delegate, revise or confirm with version. ' +
     'Revise requires all three constraints. Confirm places an order after buyer acceptance.',
 }
+
+export const freshTools = [
+  tool('catalog', 'List FreshLink public case prices in MYR sen and standard delivery rules.', {}),
+  tool('open_room', 'Open a session for the authenticated store.', { requestId: id }),
+  tool('get_room', 'Resume a session for this store.', { roomId: id }),
+  tool('quote', 'Check standard terms for delivery tomorrow in Kuala Lumpur local time. ' +
+    'Use A2A to negotiate on this task only with the buyer’s permission.', {
+    requestId: id, roomId: id, sku: id, cases: { type: 'integer', minimum: 1, maximum: 100 },
+    requestedBy: { type: 'string', pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' },
+  }),
+  tool('get_task', 'Read the current visible terms, version and available actions.', { taskId: id }),
+  tool('cancel', 'Cancel this version of an open task.', update),
+]
+
+export const freshNegotiationSkill = {
+  id: 'freshlink-negotiation', name: 'Negotiate a FreshLink quotation', tags: ['quote', 'delivery', 'shelf-life'],
+  description: 'Start with an MCP quote. Send one JSON data part with action=delegate or revise and version ' +
+    'on the same taskId and contextId. Optional terms: cases, requestedBy, mixBatches, maxShortCases, ' +
+    'minLongDays, waiveFee and explicitly authorized budgetSen. Set returnImmediately=true and poll GetTask. ' +
+    'Quotes only. No approval or order placement.',
+}

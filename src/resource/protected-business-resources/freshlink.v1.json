@@ -1,0 +1,97 @@
+{
+  "version": "1.0.0",
+  "catalogVersion": "1.0.0",
+  "stores": [
+    {"id":"CAFE", "name":"晨光咖啡店", "zone":"Z1", "unloadMinutes":10},
+    {"id":"BREAKFAST", "name":"街角早餐店", "zone":"Z1", "unloadMinutes":5},
+    {"id":"MINIMART", "name":"邻里小卖部", "zone":"Z1", "unloadMinutes":7},
+    {"id":"BAKERY", "name":"麦香烘焙坊", "zone":"Z2", "unloadMinutes":8},
+    {"id":"DELI", "name":"南街熟食店", "zone":"Z2", "unloadMinutes":4},
+    {"id":"BISTRO", "name":"河畔小餐馆", "zone":"Z2", "unloadMinutes":6},
+    {"id":"GROCER", "name":"绿园杂货铺", "zone":"Z2", "unloadMinutes":7},
+    {"id":"JUICE", "name":"新鲜果汁吧", "zone":"Z2", "unloadMinutes":5}
+  ],
+  "inventory_batches": [
+    {"id":"O1", "sku":"OAT-001", "onHand":18, "reserved":6, "daysLeftOnArrival":12},
+    {"id":"M1", "sku":"MILK-001", "onHand":10, "reserved":2, "daysLeftOnArrival":1},
+    {"id":"M2", "sku":"MILK-001", "onHand":14, "reserved":2, "daysLeftOnArrival":5},
+    {"id":"Y1", "sku":"YOG-001", "onHand":5, "reserved":1, "daysLeftOnArrival":3},
+    {"id":"Y2", "sku":"YOG-001", "onHand":12, "reserved":2, "daysLeftOnArrival":10},
+    {"id":"S1", "sku":"SOY-001", "onHand":6, "reserved":2, "daysLeftOnArrival":2},
+    {"id":"S2", "sku":"SOY-001", "onHand":10, "reserved":4, "daysLeftOnArrival":5},
+    {"id":"S3", "sku":"SOY-001", "onHand":12, "reserved":3, "daysLeftOnArrival":8},
+    {"id":"S4", "sku":"SOY-001", "onHand":9, "reserved":1, "daysLeftOnArrival":10},
+    {"id":"A1", "sku":"ALM-001", "onHand":5, "reserved":5, "daysLeftOnArrival":6},
+    {"id":"A2", "sku":"ALM-001", "onHand":8, "reserved":0, "daysLeftOnArrival":7},
+    {"id":"A3", "sku":"ALM-001", "onHand":11, "reserved":2, "daysLeftOnArrival":12},
+    {"id":"A4", "sku":"ALM-001", "onHand":16, "reserved":3, "daysLeftOnArrival":15},
+    {"id":"L1", "sku":"LAC-001", "onHand":5, "reserved":1, "daysLeftOnArrival":2},
+    {"id":"L2", "sku":"LAC-001", "onHand":7, "reserved":2, "daysLeftOnArrival":3},
+    {"id":"L3", "sku":"LAC-001", "onHand":16, "reserved":2, "daysLeftOnArrival":4},
+    {"id":"L4", "sku":"LAC-001", "onHand":10, "reserved":4, "daysLeftOnArrival":6},
+    {"id":"K1", "sku":"KEF-001", "onHand":4, "reserved":2, "daysLeftOnArrival":4},
+    {"id":"K2", "sku":"KEF-001", "onHand":9, "reserved":3, "daysLeftOnArrival":7},
+    {"id":"K3", "sku":"KEF-001", "onHand":6, "reserved":3, "daysLeftOnArrival":9},
+    {"id":"K4", "sku":"KEF-001", "onHand":15, "reserved":0, "daysLeftOnArrival":11},
+    {"id":"G1", "sku":"GRE-001", "onHand":6, "reserved":1, "daysLeftOnArrival":3},
+    {"id":"G2", "sku":"GRE-001", "onHand":9, "reserved":0, "daysLeftOnArrival":8},
+    {"id":"G3", "sku":"GRE-001", "onHand":12, "reserved":2, "daysLeftOnArrival":11},
+    {"id":"C1", "sku":"CRE-001", "onHand":3, "reserved":2, "daysLeftOnArrival":9},
+    {"id":"C2", "sku":"CRE-001", "onHand":11, "reserved":3, "daysLeftOnArrival":12},
+    {"id":"C3", "sku":"CRE-001", "onHand":13, "reserved":1, "daysLeftOnArrival":18},
+    {"id":"H1", "sku":"CHE-001", "onHand":4, "reserved":1, "daysLeftOnArrival":10},
+    {"id":"H2", "sku":"CHE-001", "onHand":10, "reserved":2, "daysLeftOnArrival":14},
+    {"id":"H3", "sku":"CHE-001", "onHand":8, "reserved":4, "daysLeftOnArrival":22},
+    {"id":"T1", "sku":"TOF-001", "onHand":4, "reserved":4, "daysLeftOnArrival":1},
+    {"id":"T2", "sku":"TOF-001", "onHand":16, "reserved":4, "daysLeftOnArrival":3},
+    {"id":"T3", "sku":"TOF-001", "onHand":10, "reserved":2, "daysLeftOnArrival":4},
+    {"id":"R1", "sku":"ORA-001", "onHand":6, "reserved":2, "daysLeftOnArrival":3},
+    {"id":"R2", "sku":"ORA-001", "onHand":12, "reserved":4, "daysLeftOnArrival":6},
+    {"id":"R3", "sku":"ORA-001", "onHand":9, "reserved":0, "daysLeftOnArrival":8}
+  ],
+  "delivery_runs": [
+    {"id":"AM-01", "zone":"Z1", "period":"early", "chilled":true, "capacityCases":32, "loadedCases":22},
+    {"id":"NOON-02", "zone":"Z1", "period":"noon", "chilled":true, "capacityCases":24, "loadedCases":14},
+    {"id":"AM-03", "zone":"Z2", "period":"early", "chilled":true, "capacityCases":36, "loadedCases":24},
+    {"id":"NOON-04", "zone":"Z2", "period":"noon", "chilled":true, "capacityCases":28, "loadedCases":18}
+  ],
+  "delivery_stops": [
+    {"runId":"AM-01", "position":1, "storeId":"CAFE", "arrival":"06:05", "depart":"06:15", "latestArrival":"06:20"},
+    {"runId":"AM-01", "position":2, "storeId":"MINIMART", "arrival":"06:35", "depart":"06:42", "latestArrival":"06:45"},
+    {"runId":"NOON-02", "position":1, "storeId":"MINIMART", "arrival":"13:15", "depart":"13:22", "latestArrival":"13:30"},
+    {"runId":"AM-03", "position":1, "storeId":"BAKERY", "arrival":"05:40", "depart":"05:48", "latestArrival":"05:55"},
+    {"runId":"AM-03", "position":2, "storeId":"BISTRO", "arrival":"06:02", "depart":"06:08", "latestArrival":"06:12"},
+    {"runId":"AM-03", "position":3, "storeId":"GROCER", "arrival":"06:24", "depart":"06:31", "latestArrival":"06:35"},
+    {"runId":"AM-03", "position":4, "storeId":"JUICE", "arrival":"06:43", "depart":"06:48", "latestArrival":"06:55"},
+    {"runId":"NOON-04", "position":1, "storeId":"DELI", "arrival":"12:15", "depart":"12:19", "latestArrival":"12:25"},
+    {"runId":"NOON-04", "position":2, "storeId":"GROCER", "arrival":"12:38", "depart":"12:45", "latestArrival":"12:50"}
+  ],
+  "travel_times": [
+    {"runId":"AM-01", "fromStore":"CAFE", "toStore":"MINIMART", "minutes":20},
+    {"runId":"AM-01", "fromStore":"CAFE", "toStore":"BREAKFAST", "minutes":10},
+    {"runId":"AM-01", "fromStore":"BREAKFAST", "toStore":"MINIMART", "minutes":11},
+    {"runId":"AM-03", "fromStore":"BAKERY", "toStore":"BISTRO", "minutes":14},
+    {"runId":"AM-03", "fromStore":"BAKERY", "toStore":"DELI", "minutes":7},
+    {"runId":"AM-03", "fromStore":"DELI", "toStore":"BISTRO", "minutes":8},
+    {"runId":"AM-03", "fromStore":"BISTRO", "toStore":"GROCER", "minutes":16},
+    {"runId":"AM-03", "fromStore":"GROCER", "toStore":"JUICE", "minutes":12},
+    {"runId":"NOON-04", "fromStore":"DELI", "toStore":"GROCER", "minutes":19}
+  ],
+  "pricing_rules": [
+    {"batchId":"Y1", "unitPriceSen":2800, "floorSen":2800, "needsExplicitBatchAcceptance":true},
+    {"batchId":"S1", "unitPriceSen":2500, "floorSen":2300, "needsExplicitBatchAcceptance":true},
+    {"batchId":"G1", "unitPriceSen":4200, "floorSen":4200, "needsExplicitBatchAcceptance":true}
+  ],
+  "fulfillment_costs": [
+    {"runId":"AM-01", "incrementalCostSen":1400},
+    {"runId":"NOON-02", "incrementalCostSen":200},
+    {"runId":"AM-03", "incrementalCostSen":1200},
+    {"runId":"NOON-04", "incrementalCostSen":400}
+  ],
+  "approval_rules": [
+    {"runId":"AM-01", "extraStopApproval":"dispatcher", "waiverRequiresCostSavingAtLeastFee":true},
+    {"runId":"NOON-02", "extraStopApproval":null, "waiverRequiresCostSavingAtLeastFee":true},
+    {"runId":"AM-03", "extraStopApproval":"dispatcher", "waiverRequiresCostSavingAtLeastFee":true},
+    {"runId":"NOON-04", "extraStopApproval":null, "waiverRequiresCostSavingAtLeastFee":true}
+  ]
+}

@@ -2,6 +2,7 @@ import { Fault, type RecordState } from '../../contracts.ts'
 import { assess } from './pricing.ts'
 
 export { assess, type Assessment } from './pricing.ts'
+export { assessFresh, type FreshAssessment, type FreshFacts } from './freshlink.ts'
 
 type OrderResources = {
   stock(): number

@@ -2,7 +2,13 @@
 
 [模块手册](../README.md) / [安全与治理层](README.md) · [公开入口](../../../src/security-governance/policy-enforcement/index.ts) · [模块测试](../../../src/security-governance/policy-enforcement/index.test.ts)
 
-## 调用与结果
+## FreshLink 区域仓
+
+`freshActions` 为有效的标准任务提供委派和取消，即使标准报价可行，买家也可因尚未共享的约束主动协商。委派后仅能修订和取消。商家查询方、已取消或过期任务无操作。此服务不提供批准、确认或下单动作。
+
+相关验证见[协议联调测试](../../../test/freshlink-http.test.ts)和[协商并发测试](../../../src/coordination/task-manager/freshlink.test.ts)。
+
+## 原工作台的调用与结果
 
 `availableActions(actor, status, total?)` 为任务视图计算可用动作。`assertAction(actor, status, action, total?)` 在新写操作前使用相同规则检查权限。
 

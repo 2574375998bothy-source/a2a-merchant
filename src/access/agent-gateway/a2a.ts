@@ -1,9 +1,10 @@
-import { Fault, type Actor } from '../../contracts.ts'
+import { Fault, type Actor, type FreshTask } from '../../contracts.ts'
 import type { Merchant } from '../../coordination/task-manager/index.ts'
 import { identifier, object, type ProtocolRequest } from './wire.ts'
 
 type Task = ReturnType<Merchant['get']>
 const states = {
+  negotiating: 'TASK_STATE_WORKING',
   escalation_suggested: 'TASK_STATE_INPUT_REQUIRED',
   awaiting_approval: 'TASK_STATE_WORKING',
   awaiting_confirmation: 'TASK_STATE_INPUT_REQUIRED',
@@ -15,7 +16,7 @@ const states = {
   unavailable: 'TASK_STATE_INPUT_REQUIRED',
 }
 
-function asTask(task: Task) {
+export function asTask(task: Task | FreshTask) {
   return {
     id: task.id, contextId: task.roomId, status: { state: states[task.status] },
     artifacts: [{

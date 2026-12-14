@@ -3,10 +3,10 @@ import {
   Fault, fields, identifier, type Action, type Actor, type Demand, type Path,
   type Review, type Task
 } from '../../contracts.ts'
-import { commitOrder } from '../../execution/capability-engine/index.ts'
+import { commitOrder, validateApproval } from '../../execution/capability-engine/index.ts'
 import { reviewNote, reviewOutcomes } from '../../execution/human-approver/index.ts'
 import type { MemoryLogs } from '../../resource/memory-logs/index.ts'
-import { catalog } from '../../resource/open-resources/index.ts'
+import { catalog, deliveryOptions, type ServiceOption } from '../../resource/open-resources/index.ts'
 import type { BusinessResources } from '../../resource/protected-business-resources/index.ts'
 import { auditEntry } from '../../security-governance/audit/index.ts'
 import { assertRole } from '../../security-governance/authn-authz/index.ts'
@@ -25,15 +25,18 @@ const finalStates = new Set(['cancelled', 'completed', 'declined'])
 export class TaskManager {
   readonly #memory: MemoryLogs
   readonly #business: BusinessResources
+  readonly #services: () => readonly ServiceOption[]
   readonly #rooms: SessionRoom
   readonly #planner?: Planner
 
-  constructor(memory: MemoryLogs, business: BusinessResources, options?: PlanningOptions) {
+  constructor(memory: MemoryLogs, business: BusinessResources, options?: PlanningOptions,
+              services: () => readonly ServiceOption[] = deliveryOptions) {
     this.#memory = memory
     this.#business = business
+    this.#services = services
     this.#rooms = new SessionRoom(memory)
     if (options) {
-      this.#planner = new Planner(memory, this.#rooms, business, options)
+      this.#planner = new Planner(memory, this.#rooms, business, options, services)
       this.#planner.wake()
     }
   }
@@ -43,7 +46,7 @@ export class TaskManager {
   stop() { this.#planner?.stop() }
 
   catalog() {
-    return catalog(this.#business.stock())
+    return catalog(this.#business.stock(), this.#services())
   }
 
   #record(actor: Actor, id: string, now: number) {
@@ -139,7 +142,7 @@ export class TaskManager {
 
   #propose(id: string, roomId: string, version: number, terms: Demand, path: Path, now: number) {
     // Queue only delegated exceptions. Standard results need no external choice.
-    const quote = plan(terms, this.#planner ? 'standard' : path, this.#business.stock())
+    const quote = plan(terms, this.#planner ? 'standard' : path, this.#business.stock(), this.#services())
     const at = new Date(now).toISOString()
     this.#memory.jobs.remove(id)
     this.#memory.saveProposal(id, roomId, version, {
@@ -192,6 +195,12 @@ export class TaskManager {
         throw new Fault(410, state === 'closed' ? 'ROOM_CLOSED' : 'ROOM_EXPIRED', '会话已结束，请新建会话')
       }
       assertAction(actor, status, action, proposal.plan.offer?.total)
+      if (action === 'approve' || action === 'confirm') {
+        const candidateId = proposal.plan.selection?.candidateId ?? null
+        if (!this.#memory.matchesSelection(id, version, candidateId)) {
+          throw new Fault(409, 'INVALID_STATE', '方案与原报价不一致，请重新询价')
+        }
+      }
 
       const at = new Date(now).toISOString()
       switch (action) {
@@ -221,7 +230,8 @@ export class TaskManager {
           this.#memory.event(id, version, auditEntry(action, '确认本版报价', actor, requestId, at))
           const outcome = commitOrder(current, at, {
             stock: () => this.#business.stock(),
-            hasApproval: (taskId, revision) => this.#memory.hasApproval(taskId, revision),
+            options: this.#services(),
+            hasApproval: (taskId, revision, candidateId) => this.#memory.hasApproval(taskId, revision, candidateId),
             placeOrder: (record, time) => this.#business.placeOrder(record, time)
           })
           this.#memory.transition(id, outcome.status, outcome.reason, at)
@@ -229,6 +239,7 @@ export class TaskManager {
           break
         }
         default: {
+          if (action === 'approve') validateApproval(proposal, this.#business.stock(), this.#services())
           const [next, reason, label] = reviewOutcomes[action]
           this.#memory.transition(id, next, reason, at)
           this.#memory.event(id, version, auditEntry(action, label, actor, requestId, at, note))

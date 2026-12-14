@@ -19,6 +19,7 @@
 | --- | --- | --- |
 | 能读卡片，调用工具却失败 | [公开发现和认证范围](access/agent-gateway.md) | [身份映射](security-governance/authn-authz.md) |
 | 有例外方案却没进入审批 | [标准询价与委派](coordination/task-manager.md) | [候选选择](execution/merchant-agent.md) |
+| 同价同交期的服务变更后无法批准或下单 | [候选标识与条件复核](execution/capability-engine.md) | [核对报价和审批事件](resource/memory-logs.md) |
 | 商家已批准，买家看不到确认按钮 | [任务版本与有效期](coordination/task-manager.md) | [角色与金额上限](security-governance/policy-enforcement.md) |
 | 买家视图里出现商家备注 | [事件字段过滤](security-governance/privacy-protection.md) | [响应校验](security-governance/response-validation.md) |
 | 重试后看到的状态变了 | [请求回执](resource/memory-logs.md) | [当前任务视图](coordination/shared-context.md) |

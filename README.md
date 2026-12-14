@@ -29,7 +29,9 @@ npm start
 
 ### 协同层联调
 
-用 `npm start -- --async-planning` 启动异步样例。直接委派下方示例时，首次响应为 `planning`，稍后查询同一任务进入待审批。该模式使用本地候选选择器，无需模型密钥。默认 `npm start` 保留同步选择。首次打开旧版库会自动升级到 schema 2，旧版程序不能直接打开升级后的库。
+用 `npm start -- --async-planning` 启动异步样例。直接委派下方示例时，首次响应为 `planning`，稍后查询同一任务进入待审批。该模式使用本地候选选择器，无需模型密钥。默认 `npm start` 保留同步选择。
+
+**数据库升级**　首次打开 schema 1 或 2 的模拟商品库时，程序会自动升级到 schema 3，在事件中记录候选标识。旧程序无法直接打开升级后的库。如需回退，请在停服后先备份数据库。旧报价仅在能唯一匹配原模拟商品选项时可继续办理。详见[候选复核](docs/modules/execution/capability-engine.md)和[迁移说明](docs/modules/resource/memory-logs.md)。
 
 - 断线后可用 `list_rooms` 找回自己的房间。关闭房间会取消该房间内全部未结束任务，已完成订单保留。
 - 修订可以只提交变化的条件，也可以恢复早期需求。两种方式都生成新版并重新核验。操作示例见 [A2A](docs/protocols/a2a.md)。

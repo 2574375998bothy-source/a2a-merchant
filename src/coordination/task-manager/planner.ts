@@ -1,15 +1,16 @@
-import { assess } from '../../execution/capability-engine/index.ts'
+import type { Demand } from '../../contracts.ts'
+import { assess, findException, InvalidCandidate } from '../../execution/capability-engine/index.ts'
 import { proposeTerms } from '../../execution/merchant-agent/index.ts'
 import type { Claim, MemoryLogs } from '../../resource/memory-logs/index.ts'
-import { catalog } from '../../resource/open-resources/index.ts'
+import { catalog, type ServiceOption } from '../../resource/open-resources/index.ts'
 import type { BusinessResources } from '../../resource/protected-business-resources/index.ts'
 import { auditEntry } from '../../security-governance/audit/index.ts'
 import type { SessionRoom } from '../session-room/index.ts'
 import { buildContext, type DecisionContext } from '../shared-context/index.ts'
 
-type Option = { total: number; days: number }
+type Option = { candidateId: string; service: string; total: number; days: number }
 export type PlanningOptions = {
-  decide?: (context: DecisionContext, options: readonly Option[], signal: AbortSignal) => Promise<number>
+  decide?: (context: DecisionContext, options: readonly Option[], signal: AbortSignal) => Promise<number | string>
   timeoutMs?: number
   maxAttempts?: number
 }
@@ -20,11 +21,12 @@ const worker = { role: 'merchant', id: 'planner' } as const
 const parallelism = 4
 
 // Snapshot and claim in one transaction, run the selector outside SQLite, then
-// re-evaluate against live facts. Selectors can only return a candidate index.
+// re-evaluate against live facts. Accept only an ID or index from the claim snapshot.
 export class Planner {
   readonly #memory: MemoryLogs
   readonly #rooms: SessionRoom
   readonly #business: BusinessResources
+  readonly #services: () => readonly ServiceOption[]
   readonly #decide: PlanningOptions['decide']
   readonly #timeout: number
   readonly #limit: number
@@ -32,10 +34,12 @@ export class Planner {
   #stopped = false
   #timer?: NodeJS.Timeout
 
-  constructor(memory: MemoryLogs, rooms: SessionRoom, business: BusinessResources, options: PlanningOptions) {
+  constructor(memory: MemoryLogs, rooms: SessionRoom, business: BusinessResources, options: PlanningOptions,
+              services: () => readonly ServiceOption[]) {
     this.#memory = memory
     this.#rooms = rooms
     this.#business = business
+    this.#services = services
     this.#decide = options.decide
     this.#timeout = options.timeoutMs ?? 30_000
     this.#limit = options.maxAttempts ?? 2
@@ -67,6 +71,18 @@ export class Planner {
     return { ...task, orderId: null }
   }
 
+  #evaluate(job: Claim, demand: Demand, at: string) {
+    const stock = this.#business.stock()
+    const services = this.#services()
+    try {
+      return { stock, services, assessment: assess(demand, stock, services) }
+    } catch (error) {
+      // A malformed catalog must not keep rolling back the claim at the head of the queue.
+      if (!(error instanceof InvalidCandidate)) throw error
+      this.#failed(job, 'invalid_catalog', at)
+    }
+  }
+
   #take(now: number): Work | number | undefined {
     const store = this.#memory
     for (;;) {
@@ -81,9 +97,13 @@ export class Planner {
         this.#failed(job, 'interrupted', at)
         continue
       }
-      const stock = this.#business.stock()
-      const choices = assess(task.proposal.demand, stock).exceptions.map(({ days, total }) => ({ days, total }))
-      const context = buildContext(task, store.events(worker, task), catalog(stock))
+      const live = this.#evaluate(job, task.proposal.demand, at)
+      if (!live) continue
+      const { stock, services, assessment } = live
+      const choices = assessment.exceptions.map(({ days, total, selection }) => ({
+        days, total, candidateId: selection.candidateId, service: selection.attributes.service
+      }))
+      const context = buildContext(task, store.events(worker, task), catalog(stock, services))
       this.#log(job, at, 'started', '开始评估方案 · 第 ' + job.attempts + ' 次')
       const deadline = Math.min(now + this.#timeout, Date.parse(task.proposal.expiresAt))
       return { job, context, choices, timeout: deadline - now, deadline }
@@ -101,8 +121,11 @@ export class Planner {
     if (!task) return
     const at = new Date(now).toISOString()
     const { proposal } = task
-    const current = assess(proposal.demand, this.#business.stock())
+    const current = this.#evaluate(job, proposal.demand, at)?.assessment
+    if (!current) return
     let plan = current.standard
+    // A change of tier cannot implicitly replace a delegated exception with a different offer.
+    if (plan.offer) return this.#failed(job, 'stale', at)
     if (current.exceptions.length) {
       if (typeof result === 'string') {
         if (result !== 'invalid' && job.attempts < this.#limit) {
@@ -111,9 +134,9 @@ export class Planner {
         } else this.#failed(job, result, at)
         return
       }
-      const selected = current.exceptions.find(o => o.total === result.total && o.days === result.days)
+      const selected = findException(current, result.candidateId)
       if (!selected) return this.#failed(job, 'stale', at)
-      plan = proposeTerms({ standard: plan, exceptions: [selected] })
+      plan = proposeTerms({ ...current, exceptions: [selected] })
     }
     this.#memory.jobs.publish(job.id, job.version, JSON.stringify({ ...proposal, plan }))
     this.#memory.transition(job.id, plan.status, plan.reason, at)
@@ -128,13 +151,17 @@ export class Planner {
     const deadline = setTimeout(() => controller.abort(), timeout)
     let result: Result
     try {
-      const aborted = new Promise<never>((_, reject) => {
-        signal.addEventListener('abort', () => reject(signal.reason), { once: true })
-      })
-      const index = this.#decide && choices.length
-        ? await Promise.race([this.#decide(context, structuredClone(choices), signal), aborted])
-        : 0
-      result = Number.isInteger(index) && choices[index] ? choices[index] : 'invalid'
+      if (this.#decide && choices.length) {
+        const aborted = new Promise<undefined>(resolve => {
+          signal.addEventListener('abort', () => resolve(undefined), { once: true })
+        })
+        const choice = await Promise.race([this.#decide(context, structuredClone(choices), signal), aborted])
+        const selected = typeof choice === 'string' ? choices.find(c => c.candidateId === choice)
+          : typeof choice === 'number' && Number.isInteger(choice) ? choices[choice] : undefined
+        result = signal.aborted ? 'timeout' : selected ?? 'invalid'
+      } else {
+        result = choices[0] ?? 'invalid'
+      }
     } catch {
       result = signal.aborted ? 'timeout' : 'error'
     } finally {

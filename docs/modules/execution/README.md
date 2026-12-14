@@ -7,7 +7,7 @@
 | 模块 | 公开入口与职责 |
 | --- | --- |
 | [Capability Engine](capability-engine.md) | `assess` 计算标准报价及例外候选。`commitOrder` 复核成交条件并调用受保护业务接口。 |
-| [Merchant Agent](merchant-agent.md) | `proposeTerms` 在显式委派后选择可行的例外方案。当前策略优先更快的可行交期。 |
+| [Merchant Agent](merchant-agent.md) | `proposeTerms` 在显式委派后生成待审批方案。默认选择最快交期，异步选择器也可指定其他可行候选。 |
 | [Human Approver](human-approver.md) | `reviewOutcomes`、`reviewNote` 定义审批决定、后续状态及内部备注约束。 |
 
 ## 用同一笔需求区分三种决定

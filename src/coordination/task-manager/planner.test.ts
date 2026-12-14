@@ -17,6 +17,29 @@ function fixture(t: TestContext, options: PlanningOptions) {
   return { db, manager, advance(ms: number) { now += ms } }
 }
 
+test('async approval explains the selected delivery even when a faster quote exists', async t => {
+  let deliveryDays: number[] = []
+  const { manager } = fixture(t, {
+    decide: async (_, choices) => {
+      deliveryDays = choices.map(choice => choice.days)
+      return deliveryDays.indexOf(3)
+    }
+  })
+  const { id } = manager.start(buyer, { ...input, budget: 940 }, 'delegated')
+  await manager.settle()
+  assert.deepEqual(deliveryDays, [1, 3])
+  const task = manager.get(approver, id)
+  assert.equal(task.status, 'awaiting_approval')
+  assert.equal(task.offer?.days, 3)
+  assert.equal(task.offer?.total, 940)
+  assert.equal(task.internal?.discountPercent, 6)
+  const explanation = task.internal!.rationale
+  assert.doesNotMatch(explanation, /最快/)
+  assert.match(explanation, /940 元，3 天交付/)
+  assert.match(explanation, /人工审批/)
+  assert.equal(manager.get(buyer, id).internal, undefined)
+})
+
 test('async choice sees only this task outside the transaction, needs fresh approval after restoration', async t => {
   let calls = 0
   const { db, manager, advance } = fixture(t, { decide: async (context, choices) => {

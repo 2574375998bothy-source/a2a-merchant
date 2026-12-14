@@ -11,6 +11,8 @@ test('delegation uses the fastest eligible exception and preserves the price app
   assert.equal(proposed.status, 'awaiting_approval')
   assert.deepEqual(proposed.offer, { days: 3, total: 900 })
   assert.equal(proposed.internal.discountPercent, 10)
+  assert.match(proposed.internal.rationale, /900 元，3 天交付/)
+  assert.doesNotMatch(options.standard.internal.rationale, /拟报价|最快/)
   assert.equal(options.standard.status, 'escalation_suggested')
   assert.equal(options.standard.offer, undefined)
 })

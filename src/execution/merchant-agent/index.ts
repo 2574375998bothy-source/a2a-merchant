@@ -9,7 +9,7 @@ export function proposeTerms({ standard, exceptions }: Assessment): Plan {
   return {
     status: 'awaiting_approval',
     reason: '商家正在审核特殊报价。',
-    internal,
+    internal: { ...internal, rationale: `拟报价 ${total} 元，${days} 天交付。${internal.rationale}` },
     offer: { total, days }
   }
 }

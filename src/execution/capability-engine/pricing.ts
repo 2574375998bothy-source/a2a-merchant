@@ -4,7 +4,7 @@ import { catalog } from '../../resource/open-resources/index.ts'
 const rationale = {
   list: '按目录价满足预算，选用其中最快的交付方式。',
   automatic: '目录价超出预算，选用降幅不超过 5% 的最快方案。',
-  manual: '常规报价均超预算，选用降幅在 5% 以上且不超过 15% 的最快方案，需人工审批。',
+  manual: '相对目录价的降幅超过 5% 且不超过 15%，需人工审批。',
   blocked: '期限内各方案所需降幅均超过 15%，建议调整需求。'
 }
 

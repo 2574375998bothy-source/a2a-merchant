@@ -18,10 +18,18 @@ export type Actor = {
 export type Demand = { quantity: number; budget: number; maxDays: number }
 export type Path = 'standard' | 'delegated'
 
+// Internal proposal identity. Never include it in the public offer or merchant diagnostics.
+export type Selection = {
+  candidateId: string
+  resourceId: string
+  attributes: Readonly<Record<string, string>>
+}
+
 export type Plan = {
   status: 'unavailable' | 'needs_revision' | 'awaiting_approval' | 'escalation_suggested' | 'awaiting_confirmation'
   reason: string
   offer?: { total: number; days: number }
+  selection?: Selection
   internal: {
     listTotal: number
     discountPercent: number

@@ -69,6 +69,35 @@ test('concurrent approvals do not reserve capacity, one transaction wins the run
   assert.match(failure?.reason.message, /RUN_TAKEN/)
 })
 
+test('schema 2 backhaul approvals survive migration without a product candidate', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'backhaul-migration-'))
+  const path = join(dir, 'run.sqlite')
+  let db = openDatabase(path, 'backhaul')
+  t.after(() => {
+    if (db.isOpen) db.close()
+    rmSync(dir, { recursive: true, force: true })
+  })
+  const service = createBackhaul(db, {}, () => 0)
+  const task = service.execute(buyer, { ...start, requestId: 'quote' })
+  const approval = { action: 'approve', requestId: 'approval', version: 1 }
+  const approved = service.execute(merchant, approval, task.id)
+  // Reproduce the previous event layout only in this test's disposable database.
+  db.exec('ALTER TABLE events DROP COLUMN candidate_id; PRAGMA user_version=2')
+  db.close()
+  assert.throws(() => openDatabase(path), /类型/)
+  db = openDatabase(path, 'backhaul')
+  assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 3)
+  const restored = createBackhaul(db, {}, () => 1)
+  assert.deepEqual(restored.execute(merchant, approval, task.id), approved)
+  const command = { ...confirm, version: 1, requestId: 'book' }
+  const done = restored.execute(buyer, command, task.id)
+  assert.equal(done.status, 'completed')
+  assert.deepEqual(restored.execute(buyer, command, task.id).booking, done.booking)
+  assert.equal(db.prepare('SELECT count(*) n FROM bookings').get()!.n, 1)
+  assert.equal(db.prepare('SELECT count(candidate_id) n FROM events').get()!.n, 0)
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
+})
+
 test('reopening a dedicated DB preserves the exact booking and expired quotes cannot be accepted', t => {
   const dir = mkdtempSync(join(tmpdir(), 'backhaul-'))
   const path = join(dir, 'run.sqlite')

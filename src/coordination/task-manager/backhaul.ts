@@ -112,7 +112,8 @@ export class BackhaulManager {
           throw new Fault(409, 'REQUOTE_REQUIRED', '运力或计价条件已更新，请重新询价')
         }
         if (action === 'confirm') {
-          if (!this.#memory.hasApproval(taskId, version)) {
+          // This profile verifies the run and the full offer above, without a product candidate.
+          if (!this.#memory.hasApproval(taskId, version, null)) {
             throw new Fault(409, 'MISSING_APPROVAL', '当前版本未批准')
           }
           this.#bookings.book(taskId, version, offer.runId, at)

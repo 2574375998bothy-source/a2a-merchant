@@ -4,7 +4,9 @@
 
 ## 调用与结果
 
-`catalog(stock)` 将调用者提供的库存数与模拟商品的 `name`、`options` 组合。每项 `DeliveryOption` 含天数与单价。当前按交付速度排列，1 天 110 元、3 天 100 元、5 天 95 元。公开 GET 和 MCP 的 `catalog` 工具都通过 Task Manager 取数。
+`deliveryOptions()` 提供模拟商品服务选项，每项有稳定的 `resourceId`、服务名称 `service`、天数和单价。默认仍为 1 天 110 元、3 天 100 元、5 天 95 元。
+
+`catalog(stock, services?)` 将库存数与模拟商品的 `name`、`options` 组合。公开 GET 和 MCP 的 `catalog` 工具都通过 Task Manager 取数，选项只显示天数与单价。
 
 ## 边界与异常
 
@@ -12,7 +14,7 @@
 
 ## 验证
 
-核对传入的库存和返回价格，修改一次返回的选项后重新查询。更改目录顺序还需复核[算价逻辑](../execution/capability-engine.md)，其同档选择依赖最快优先的排列。
+核对库存、价格和返回字段，修改一次返回的选项后重新查询。[算价逻辑](../execution/capability-engine.md)独立排序。调整目录顺序不改变候选标识。
 
 ```sh
 node --test "src/resource/open-resources/*.test.ts"

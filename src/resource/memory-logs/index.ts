@@ -144,14 +144,25 @@ export class MemoryLogs<P extends Proposal | BackhaulProposal = Proposal> {
   event(id: string, version: number, entry: AuditWrite) {
     const { type, label, actor, principal, requestId, at, note } = entry
     this.#db.prepare(`
-      INSERT INTO events(task_id, version, type, label, actor, principal, request_id, at, note, task_status)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT status FROM tasks WHERE id=?))
-    `).run(id, version, type, label, actor, principal, requestId, at, note, id)
+      INSERT INTO events(task_id, version, type, label, actor, principal, request_id, at, note, task_status, candidate_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT status FROM tasks WHERE id=?),
+        (SELECT json_extract(snapshot, '$.plan.selection.candidateId') FROM proposals WHERE task_id=? AND version=?))
+    `).run(id, version, type, label, actor, principal, requestId, at, note, id, id, version)
   }
 
-  hasApproval(id: string, version: number) {
-    return !!this.#db.prepare(`
-      SELECT 1 FROM events WHERE task_id=? AND version=? AND type='approve'
+  matchesSelection(id: string, version: number, candidateId: string | null): boolean {
+    // Async planning finalizes the choice after the initial, unpriced event.
+    const event = this.#db.prepare(`
+      SELECT candidate_id FROM events WHERE task_id=? AND version=?
+        AND type IN ('start', 'delegate', 'revise', 'planning_finished')
+      ORDER BY seq DESC LIMIT 1
     `).get(id, version)
+    return event?.candidate_id === candidateId
+  }
+
+  hasApproval(id: string, version: number, candidateId: string | null): boolean {
+    return !!this.#db.prepare(`
+      SELECT 1 FROM events WHERE task_id=? AND version=? AND type='approve' AND candidate_id IS ?
+    `).get(id, version, candidateId)
   }
 }

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test, type TestContext } from 'node:test'
-import { createV1 } from './database.ts'
+import { createV1, migrateV2 } from './database.ts'
 import { MemoryLogs, openDatabase } from './index.ts'
 
 const createdAt = '2026-12-12T00:00:00.321Z'
@@ -35,7 +35,7 @@ test('v1 upgrade restores creation and activity; new tasks and updates change on
   const updatedAt = '2026-12-12T00:03:00.000Z'
   try {
     const store = new MemoryLogs(db)
-    assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 2)
+    assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 3)
     assert.deepEqual(store.listRooms('buyer').map(room => ({ ...room })), [
       { id: 'r1', createdAt, expiresAt, closedAt: null, lastActiveAt: firstTaskAt, taskCount: 1 },
       { id: 'r2', createdAt, expiresAt, closedAt: null, lastActiveAt: createdAt, taskCount: 0 }
@@ -59,9 +59,42 @@ test('v1 upgrade restores creation and activity; new tasks and updates change on
   }
 })
 
-test('a failed migration leaves the previous schema and user version intact', t => {
-  const path = previousDatabase(t, 'CREATE TABLE planning_jobs (id TEXT)')
-  assert.throws(() => openDatabase(path), /planning_jobs already exists/)
+test('v2 approvals survive the upgrade without acquiring a candidate identity', t => {
+  const path = previousDatabase(t)
+  const previous = new DatabaseSync(path)
+  try {
+    migrateV2(previous)
+    previous.exec(`
+      INSERT INTO proposals VALUES ('t1', 1, '{"plan":{"offer":{"total":900,"days":3}}}');
+      INSERT INTO events(task_id, version, type, label, actor, principal, request_id, at, task_status)
+      VALUES ('t1', 1, 'start', '', 'buyer', 'b', 'new', '2026-12-12T00:01:00Z', 'awaiting_approval'),
+             ('t1', 1, 'approve', '', 'merchant', 'm', 'yes', '2026-12-12T00:02:00Z', 'awaiting_confirmation');
+      INSERT INTO receipts VALUES ('merchant', 'm', 'approve', 'yes', '{}', 't1');
+    `)
+  } finally {
+    previous.close()
+  }
+  const db = openDatabase(path)
+  try {
+    const store = new MemoryLogs(db)
+    assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 3)
+    assert.equal(store.matchesSelection('t1', 1, null), true)
+    assert.equal(store.hasApproval('t1', 1, null), true)
+    assert.equal(store.matchesSelection('t1', 1, 'new'), false)
+    assert.equal(store.hasApproval('t1', 1, 'new'), false)
+    assert.equal(db.prepare("SELECT task_status FROM events WHERE type='approve'").get()!.task_status,
+      'awaiting_confirmation')
+    assert.equal(store.write({ role: 'merchant', id: 'm' }, 'approve', 'yes', {},
+      () => assert.fail('old receipt should replay'), id => id), 't1')
+    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
+  } finally {
+    db.close()
+  }
+})
+
+function expectRollback(t: TestContext, extra: string, error: RegExp) {
+  const path = previousDatabase(t, extra)
+  assert.throws(() => openDatabase(path), error)
   const db = new DatabaseSync(path)
   try {
     assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 1)
@@ -71,4 +104,12 @@ test('a failed migration leaves the previous schema and user version intact', t 
   } finally {
     db.close()
   }
+}
+
+test('a failed migration leaves the previous schema and user version intact', t => {
+  expectRollback(t, 'CREATE TABLE planning_jobs (id TEXT)', /planning_jobs already exists/)
+})
+
+test('a failure at the v3 step rolls the entire migration back to v1', t => {
+  expectRollback(t, 'ALTER TABLE events ADD COLUMN candidate_id TEXT', /duplicate column name: candidate_id/)
 })

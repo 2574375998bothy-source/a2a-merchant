@@ -58,6 +58,13 @@ export function createV1(db: DatabaseSync) {
 
 const backhaulApplication = 0x4241434b
 
+export function migrateV2(db: DatabaseSync) {
+  migrateRooms(db)
+  createJobs(db)
+  db.exec('ALTER TABLE events ADD COLUMN task_status TEXT')
+  db.exec('PRAGMA user_version=2')
+}
+
 export function openDatabase(filename: string, profile: 'legacy' | 'backhaul' = 'legacy') {
   const db = new DatabaseSync(filename, { timeout: 5000 })
   try {
@@ -73,8 +80,8 @@ export function openDatabase(filename: string, profile: 'legacy' | 'backhaul' = 
     transaction(db, () => {
       const version = db.prepare('PRAGMA user_version').get()!.user_version
       checkProfile(version)
-      if (version === 2) return
-      if (version !== 0 && version !== 1) throw new Error('不支持此版本的数据库')
+      if (version === 3) return
+      if (version !== 0 && version !== 1 && version !== 2) throw new Error('不支持此版本的数据库')
       if (version === 0) {
         createV1(db)
         if (profile === 'backhaul') {
@@ -88,10 +95,10 @@ export function openDatabase(filename: string, profile: 'legacy' | 'backhaul' = 
           `)
         }
       }
-      migrateRooms(db)
-      createJobs(db)
-      db.exec('ALTER TABLE events ADD COLUMN task_status TEXT')
-      db.exec('PRAGMA user_version=2')
+      if (version < 2) migrateV2(db)
+      // Historical approvals and independent backhaul bookings have no product candidate.
+      db.exec('ALTER TABLE events ADD COLUMN candidate_id TEXT')
+      db.exec('PRAGMA user_version=3')
     })
     return db
   } catch (error) {

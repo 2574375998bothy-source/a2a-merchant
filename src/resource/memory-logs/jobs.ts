@@ -63,7 +63,12 @@ export class PlanningJobs {
   }
 
   publish(id: string, version: number, snapshot: string) {
-    this.#db.prepare('UPDATE proposals SET snapshot=? WHERE task_id=? AND version=?')
-      .run(snapshot, id, version)
+    const result = this.#db.prepare(`
+      UPDATE proposals SET snapshot=?
+      WHERE task_id=? AND version=? AND json_type(snapshot, '$.plan.offer') IS NULL
+        AND EXISTS (SELECT 1 FROM tasks WHERE id=proposals.task_id
+          AND version=proposals.version AND status='planning')
+    `).run(snapshot, id, version)
+    if (result.changes !== 1) throw new Error('Planning proposal is no longer writable')
   }
 }

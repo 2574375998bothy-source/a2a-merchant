@@ -12,10 +12,10 @@
 | 跟踪一笔询价如何变成订单 | [v0.2 调用图](architecture/v0.2.md) · [任务状态与示例](architecture/v0.1.md#生命周期) |
 | 设计或修改单个模块 | [六层、17 个模块手册](modules/README.md) |
 | 接入工作台或个人 Agent | [协议总览](protocols/README.md) · [REST](protocols/rest.md) · [MCP](protocols/mcp.md) · [A2A](protocols/a2a.md) |
-| 查找设计依据和兼容范围 | [架构决策 ADR 001–010](decisions/README.md) |
+| 查找设计依据和兼容范围 | [架构决策索引](decisions/README.md) · [候选标识与审批](decisions/v0.2.md#adr-016) |
 
 ## 阅读当前实现
 
-工程版本为 v0.2。对外接口保留首版兼容约定，Agent Card 和 MCP 服务仍声明 `0.1.0`。协议版本和数据库版本独立管理，详见 [ADR 010](decisions/v0.2.md#adr-010)。
+工程版本为 v0.2。对外接口保留首版兼容约定，Agent Card 和 MCP 服务仍声明 `0.1.0`。当前模拟商品库使用 schema 3。协议和存储的变更见 [v0.2 决策记录](decisions/v0.2.md)。
 
 概念架构描述长期目标。模块页说明当前实现，单独列出尚未实现或需要讨论的部分。现阶段使用本机模拟身份、单商家库存和确定性报价，尚未接入真实支付或外部模型。

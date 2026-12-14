@@ -48,6 +48,13 @@ test('each architecture module has a public entry and directly runnable tests', 
   }
 })
 
+test('candidate evaluation is independent of product pricing, storage and task coordination', () => {
+  const source = readFileSync('src/execution/capability-engine/evaluation.ts', 'utf8')
+  for (const { fileName } of ts.preProcessFile(source, true, true).importedFiles) {
+    assert.ok(['node:crypto', '../../contracts.ts'].includes(fileName), 'Evaluation depends on ' + fileName)
+  }
+})
+
 test('modules use declared dependencies through public entries, with no circular imports', () => {
   const edges = new Map<string, Set<string>>()
   for (const file of files) {

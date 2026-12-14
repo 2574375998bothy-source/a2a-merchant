@@ -9,8 +9,10 @@
 | 接口 | 调用方和入参 | 返回 |
 | --- | --- | --- |
 | GET /api/catalog | 公开 | name、stock、options，每个选项含 days、unitPrice |
-| POST /api/rooms | 买家提供 requestId | id、expiresAt |
-| GET /api/rooms/{id} | 会话所属买家 | id、expiresAt、tasks |
+| POST /api/rooms | 买家提供 requestId | id、createdAt、lastActiveAt、expiresAt、closedAt |
+| GET /api/rooms | 买家查看自己的会话 | 会话摘要数组，含 status 和 taskCount |
+| GET /api/rooms/{id} | 会话所属买家 | 会话及其 tasks |
+| POST /api/rooms/{id}/close | 会话所属买家提供 requestId | 关闭后的会话，未完成的任务一并取消 |
 | POST /api/tasks | 买家提供 requestId、roomId、path、quantity、budget、maxDays。path 为 standard 或 delegated，后者可省略 roomId | 任务 |
 | GET /api/tasks | 买家查看本人任务，商家查看本店任务 | 任务数组，最近更新在前 |
 | GET /api/tasks/{id} | 具备读取权限的角色 | 任务 |
@@ -20,10 +22,11 @@
 
 **按钮依据当前响应中的 availableActions 渲染。** 例如同一笔待审批的任务，商家可能收到 `["approve","request-revision","reject"]`，买家收到 `["revise","cancel"]`。审批通过后，买家重新读取任务即可看到 confirm。空数组表示当前角色无可执行动作，是否成交仍看 status 与 orderId。
 
-- 买家操作有 delegate、revise、confirm 和 cancel。revise 还需完整提交 quantity、budget 和 maxDays。
+- 买家操作有 delegate、revise、confirm 和 cancel。revise 可提交 quantity、budget、maxDays 中的一项或多项。例如 `{"requestId":"revise-1","version":1,"budget":1000}` 只更新预算，沿用版本 1 的数量与交期。修订事件的 `changes` 给出发生变化的条件及原值和新值。
+- 也可用 `{"requestId":"restore-1","version":2,"restoreVersion":1}` 调用 revise，恢复同一任务的旧版需求并生成版本 3。此时不能再传需求字段。旧版报价与审批不继承，修订事件会标明来源版本。
 - 商家操作有 approve、request-revision 和 reject，可附内部 note，最多 500 个字符。
 - 操作请求只提交相应参数。服务器在事务中核验身份、版本、状态和额度。提交订单时另核验报价、授权及库存。多个客户端可能同时操作同一任务。
-- 失败返回 `{"error":{"code":"STALE_VERSION","message":"方案已更新，请刷新后核对新版本"}}` 这类结构。按 code 处理，message 用于提示。400 表示输入有误，401/403 涉及身份或权限，404 表示资源不可见，409 表示冲突，410 表示会话过期。版本冲突时重新读取详情并让用户核对条款。
+- 失败返回 `{"error":{"code":"STALE_VERSION","message":"方案已更新，请刷新后核对新版本"}}` 这类结构。按 code 处理，message 用于提示。400 表示输入有误，401/403 涉及身份或权限，404 表示资源不可见，409 表示冲突，410 表示会话过期或已关闭。版本冲突时重新读取详情并让用户核对条款。
 
 ## 商家审批入口
 

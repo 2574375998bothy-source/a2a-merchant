@@ -8,8 +8,9 @@
 
 | 工具 | 必填参数 |
 | --- | --- |
-| `catalog` | 无 |
+| `catalog`、`list_rooms` | 无 |
 | `open_room`、`get_room` | 分别为 `requestId`、`roomId` |
+| `close_room` | `roomId`、`requestId`，仅在买家同意取消该会话全部未完成任务时使用 |
 | `quote` | `requestId`、`roomId`、`quantity`、`budget`、`maxDays` |
 | `get_task` | `taskId` |
 | `confirm`、`cancel` | `taskId`、`requestId`、`version` |
@@ -20,7 +21,7 @@
 
 ## 验证
 
-核对七个工具的参数和确认操作的版本要求。联调时对照 [MCP 调用示例](../../protocols/mcp.md)，确保每项声明都能找到处理方法。
+核对九个工具的参数、[A2A 局部修订与恢复旧版需求](../../protocols/a2a.md)说明和确认操作的版本要求。联调时对照 [MCP 调用示例](../../protocols/mcp.md)，确保每项声明都能找到处理方法。
 
 ```sh
 node --test "src/discovery/agent-skills/*.test.ts"

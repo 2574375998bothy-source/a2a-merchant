@@ -78,4 +78,10 @@ test('modules use declared dependencies through public entries, with no circular
     visited.add(name)
   }
   for (const name of edges.keys()) visit(name, [])
+  // Protocol handlers must not bypass the task transaction or project their own
+  // decision context. Keep the coordinator as the only runtime caller of both.
+  for (const module of ['coordination/session-room', 'coordination/shared-context']) {
+    const callers = [...edges].filter(([, deps]) => deps.has(module)).map(([name]) => name)
+    assert.deepEqual(callers, ['coordination/task-manager'], module)
+  }
 })

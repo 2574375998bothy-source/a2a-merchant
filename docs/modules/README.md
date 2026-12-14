@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [01 接入层](access/README.md) | [Agent Gateway](access/agent-gateway.md) | 客户端如何把请求交给后端？ |
 | [02 发现层](discovery/README.md) | [System Card](discovery/system-card.md) · [Agent Skills](discovery/agent-skills.md) | 外部 Agent 能发现哪些能力？ |
-| [03 协同层](coordination/README.md) | [Session Room](coordination/session-room.md) · [Shared Context](coordination/shared-context.md) · [Task Manager](coordination/task-manager.md) | 如何恢复会话、续办和查看任务？ |
+| [03 协同层](coordination/README.md) | [Session Room](coordination/session-room.md) · [Shared Context](coordination/shared-context.md) · [Task Manager](coordination/task-manager.md) | 如何找回或关闭会话、恢复历史需求、跨协议续办及处理异步任务？ |
 | [04 执行层](execution/README.md) | [Capability Engine](execution/capability-engine.md) · [Merchant Agent](execution/merchant-agent.md) · [Human Approver](execution/human-approver.md) | 谁算价、谁选方案、谁批准？ |
 | [05 资源层](resource/README.md) | [Open Resources](resource/open-resources.md) · [Protected Business Resources](resource/protected-business-resources.md) · [Memory & Logs](resource/memory-logs.md) | 怎样核实库存、订单和历史记录？ |
 | [06 安全与治理层](security-governance/README.md) | [AuthN / AuthZ](security-governance/authn-authz.md) · [Policy Enforcement](security-governance/policy-enforcement.md) · [Privacy Protection](security-governance/privacy-protection.md) · [Audit](security-governance/audit.md) · [Response Validation](security-governance/response-validation.md) | 谁能操作、能看什么、如何追溯？ |

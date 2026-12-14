@@ -27,6 +27,14 @@ npm start
 
 打开 [本地模拟工作台](http://127.0.0.1:4310/)。如果 PowerShell 拦截 npm.ps1，可使用 `npm.cmd start`。按 Ctrl+C 停止。数据保存在本机 `.local/demo.sqlite`。Node 24.14.0 启动时会显示内置 SQLite 的实验性提示。
 
+### 协同层联调
+
+用 `npm start -- --async-planning` 启动异步样例。直接委派下方示例时，首次响应为 `planning`，稍后查询同一任务进入待审批。该模式使用本地候选选择器，无需模型密钥。默认 `npm start` 保留同步选择。首次打开旧版库会自动升级到 schema 2，旧版程序不能直接打开升级后的库。
+
+- 断线后可用 `list_rooms` 找回自己的房间。关闭房间会取消该房间内全部未结束任务，已完成订单保留。
+- 修订可以只提交变化的条件，也可以恢复早期需求。两种方式都生成新版并重新核验。操作示例见 [A2A](docs/protocols/a2a.md)。
+- 运行 `node --test "src/coordination/*/*.test.ts" "test/coordination*.test.ts"` 验证跨协议续办、审批隔离、取消与重启恢复。测试使用独立临时库。详见[协同层手册](docs/modules/coordination/README.md)。
+
 ### 试办一笔业务
 
 1. 以测试买家提交 10 件、总预算 900 元、最迟 3 天交付的需求。选择标准询价后主动委派，或直接委派商家。

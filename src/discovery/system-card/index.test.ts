@@ -9,5 +9,6 @@ test('system card publishes the local A2A endpoint, authentication scheme and ne
   ])
   assert.equal(card.securitySchemes.buyer.httpAuthSecurityScheme.scheme, 'Bearer')
   assert.deepEqual(card.skills.map(skill => skill.id), ['negotiate'])
+  assert.match(card.description, /list_rooms.*close_room.*cancel/)
   assert.equal(card.version, '0.1.0')
 })

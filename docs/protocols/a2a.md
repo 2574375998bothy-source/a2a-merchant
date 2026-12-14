@@ -22,12 +22,17 @@
 | data | 作用 |
 | --- | --- |
 | `{"action":"delegate","version":1}` | 将标准路径返回的任务委派给商家 |
-| `{"action":"revise","version":1,"quantity":10,"budget":1000,"maxDays":3}` | 提交完整的新约束 |
+| `{"action":"revise","version":1,"budget":1000}` | 只调整预算，沿用版本 1 的数量与交期 |
+| `{"action":"revise","version":2,"restoreVersion":1}` | 将版本 1 的需求作为版本 3 重新评估 |
 | `{"action":"confirm","version":2}` | 用户接受指定版本后下单 |
+
+`revise` 可以提交 `quantity`、`budget`、`maxDays` 中的一项或多项，也可以单独提供 `restoreVersion` 恢复同一任务某一旧版的全部需求。两种方式不能混用，不能用 `null` 清空必填条件。恢复时 `version` 仍须为当前版本，旧报价和审批均不沿用。版本冲突时重新获取任务，核对最新条款后再提交。
 
 取消请求用 `POST /a2a/tasks/{id}:cancel`，请求体为 `{"metadata":{"requestId":"cancel-1","version":2}}`。
 
-商家审批中返回 `TASK_STATE_WORKING`。需要用户确认、补充、重新协商或决定是否委派时返回 `TASK_STATE_INPUT_REQUIRED`，过期和资源不足同样允许修订。完成、拒绝、取消分别对应 `TASK_STATE_COMPLETED`、`TASK_STATE_REJECTED`、`TASK_STATE_CANCELED`。业务结果以任务内的订单记录为准。
+异步规划中（`planning`）和等待商家审批（`awaiting_approval`）均返回 `TASK_STATE_WORKING`。规划失败（`planning_failed`）、需要确认、需要修订或需要委派时返回 `TASK_STATE_INPUT_REQUIRED`。以任务内的 `availableActions` 为准。会话有效期内可修订过期报价，会话过期后仅可查看历史。完成、拒绝、取消分别对应 `TASK_STATE_COMPLETED`、`TASK_STATE_REJECTED`、`TASK_STATE_CANCELED`。业务结果以任务内的订单记录为准。
+
+本地运行 `npm start -- --async-planning` 后，可用本页的 `start` 示例验证异步协商，正常情况下先返回 `planning` 再进入 `awaiting_approval`。直接启动默认服务会同步计算方案。自动化示例见[跨协议协同测试](../../test/coordination-http.test.ts)。
 
 ## 取消冲突
 

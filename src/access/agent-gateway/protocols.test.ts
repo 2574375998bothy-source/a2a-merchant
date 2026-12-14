@@ -33,8 +33,12 @@ test('MCP distinguishes unknown tools from tool execution errors', () => {
 })
 
 test('A2A keeps merchant approval distinct from buyer input and task completion', () => {
-  const task = { id: 't', roomId: 'r', version: 1, status: 'awaiting_approval' }
+  const task = { id: 't', roomId: 'r', version: 1, status: 'planning' }
   const get = () => request('/a2a/tasks/t', undefined, { get: () => task })?.body as { status: { state: string } }
+  assert.equal(get().status.state, 'TASK_STATE_WORKING')
+  task.status = 'planning_failed'
+  assert.equal(get().status.state, 'TASK_STATE_INPUT_REQUIRED')
+  task.status = 'awaiting_approval'
   assert.equal(get().status.state, 'TASK_STATE_WORKING')
   task.status = 'awaiting_confirmation'
   assert.equal(get().status.state, 'TASK_STATE_INPUT_REQUIRED')

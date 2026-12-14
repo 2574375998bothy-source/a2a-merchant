@@ -4,6 +4,8 @@ import { identifier, object, type ProtocolRequest } from './wire.ts'
 
 type Task = ReturnType<Merchant['get']>
 const states = {
+  planning: 'TASK_STATE_WORKING',
+  planning_failed: 'TASK_STATE_INPUT_REQUIRED',
   escalation_suggested: 'TASK_STATE_INPUT_REQUIRED',
   awaiting_approval: 'TASK_STATE_WORKING',
   awaiting_confirmation: 'TASK_STATE_INPUT_REQUIRED',
@@ -43,15 +45,16 @@ function send(merchant: Merchant, buyer: Actor, body: unknown) {
   const requestId = identifier(messageId)
   const roomId = contextId === undefined ? undefined : identifier(contextId)
   const data = parts[0].data
-  const { action, version, quantity, budget, maxDays } = data
+  const { action, version, ...terms } = data
   const fields = ['action']
   if (action !== 'start') fields.push('version')
   if (action === 'revise' || action === 'start') fields.push('quantity', 'budget', 'maxDays')
+  if (action === 'revise') fields.push('restoreVersion')
   if (Object.keys(data).some(key => !fields.includes(key))) {
     throw new Fault(400, 'INVALID_ARGUMENT', 'Unexpected field for this action')
   }
   if (action === 'start' && taskId === undefined) {
-    return merchant.start(buyer, { roomId, requestId, quantity, budget, maxDays }, 'delegated')
+    return merchant.start(buyer, { roomId, requestId, ...terms }, 'delegated')
   }
   const task = identifier(taskId)
   if (roomId !== undefined && merchant.get(buyer, task).roomId !== roomId) {
@@ -59,7 +62,7 @@ function send(merchant: Merchant, buyer: Actor, body: unknown) {
   }
   switch (action) {
     case 'delegate': return merchant.delegate(buyer, task, { requestId, version })
-    case 'revise': return merchant.revise(buyer, task, { requestId, version, quantity, budget, maxDays })
+    case 'revise': return merchant.revise(buyer, task, { requestId, version, ...terms })
     case 'confirm': return merchant.confirm(buyer, task, { requestId, version })
     default: throw new Fault(400, 'INVALID_ARGUMENT', 'Expected delegate, revise or confirm for an existing task')
   }

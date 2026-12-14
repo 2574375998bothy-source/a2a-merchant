@@ -10,7 +10,9 @@ function call(merchant: Merchant, buyer: Actor, name: string, args: Fields) {
   switch (name) {
     case 'catalog': return merchant.catalog()
     case 'open_room': return merchant.open(buyer, { requestId })
+    case 'list_rooms': return merchant.rooms(buyer)
     case 'get_room': return merchant.room(buyer, identifier(args.roomId))
+    case 'close_room': return merchant.closeRoom(buyer, identifier(args.roomId), { requestId })
     case 'quote': return merchant.start(buyer, args, 'standard')
     case 'get_task': return merchant.get(buyer, identifier(taskId))
     case 'confirm': return merchant.confirm(buyer, identifier(taskId), { requestId, version })

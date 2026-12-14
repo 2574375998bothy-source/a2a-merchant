@@ -7,14 +7,14 @@
 | 调用者 | 入口 | 适用操作 |
 | --- | --- | --- |
 | 工作台、商家和测试买家 | [REST](rest.md) | 管理会话、提交需求、查看任务、审批、确认与取消 |
-| 个人 Agent | [MCP](mcp.md) | 初始化、列出七个工具、标准询价、确认或取消 |
+| 个人 Agent | [MCP](mcp.md) | 初始化、列出九个工具、管理会话、标准询价、确认或取消 |
 | 个人 Agent | [A2A](a2a.md) | 直接委派、接手已有任务、修订、确认、查询和取消 |
 
 ## 跨协议办理示例
 
 1. 按 [MCP 示例](mcp.md)创建房间并提交 10 件、900 元、3 天的标准询价。记录任务的 `id`、`roomId` 和 `version`。
 2. 看到 `escalation_suggested` 后，取得买家委派许可。按 [A2A 示例](a2a.md)发送 `delegate`，把原任务 ID 放入 `message.taskId`，用当前版本构造 data。委派后读取新版本。
-3. 商家走 [REST 审批入口](rest.md#商家审批入口)批准该版本。买家查询任务，核对 `offer` 和 `availableActions`。
+3. 若任务为 `planning`，买家先轮询任务。进入 `awaiting_approval` 后，商家走 [REST 审批入口](rest.md#商家审批入口)批准该版本。买家查询任务，核对 `offer` 和 `availableActions`。
 4. 买家接受条款后用 MCP 的 `confirm` 提交当前版本。查询同一任务，核对 `completed` 和 `orderId`。可执行示例见 [HTTP 集成测试](../../test/http.test.ts)。
 
 ## 请求标识与重试

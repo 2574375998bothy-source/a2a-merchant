@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import {
   Fault, fields, identifier, type Action, type Actor, type Demand, type Path,
-  type RecordState, type Review, type Task
+  type Review, type Task
 } from '../../contracts.ts'
 import { commitOrder } from '../../execution/capability-engine/index.ts'
 import { reviewNote, reviewOutcomes } from '../../execution/human-approver/index.ts'
@@ -12,40 +12,57 @@ import { auditEntry } from '../../security-governance/audit/index.ts'
 import { assertRole } from '../../security-governance/authn-authz/index.ts'
 import { assertAction } from '../../security-governance/policy-enforcement/index.ts'
 import { SessionRoom } from '../session-room/index.ts'
-import { taskView } from '../shared-context/index.ts'
-import { change, demand } from './inputs.ts'
+import { mergeDemand, taskView } from '../shared-context/index.ts'
+import { change, demand, revision } from './inputs.ts'
 import { plan } from './quotes.ts'
+import { Planner, type PlanningOptions } from './planner.ts'
+
+export type { PlanningOptions } from './planner.ts'
 
 const quoteLifetime = 15 * 60_000
+const finalStates = new Set(['cancelled', 'completed', 'declined'])
 
 export class TaskManager {
   readonly #memory: MemoryLogs
   readonly #business: BusinessResources
   readonly #rooms: SessionRoom
+  readonly #planner?: Planner
 
-  constructor(memory: MemoryLogs, business: BusinessResources) {
+  constructor(memory: MemoryLogs, business: BusinessResources, options?: PlanningOptions) {
     this.#memory = memory
     this.#business = business
     this.#rooms = new SessionRoom(memory)
+    if (options) {
+      this.#planner = new Planner(memory, this.#rooms, business, options)
+      this.#planner.wake()
+    }
   }
+
+  async settle() { await this.#planner?.settle() }
+
+  stop() { this.#planner?.stop() }
 
   catalog() {
     return catalog(this.#business.stock())
   }
 
-  #record(actor: Actor, id: string, now: number): RecordState {
+  #record(actor: Actor, id: string, now: number) {
     const task = this.#memory.task(actor, id)
-    if ((task.status === 'awaiting_approval' || task.status === 'awaiting_confirmation')
+    const state = this.#rooms.state(task.roomId, now)
+    if (state !== 'active' && !finalStates.has(task.status)) {
+      task.status = 'expired'
+      task.reason = '会话已结束，历史记录仅供查阅。'
+    } else if (['awaiting_approval', 'awaiting_confirmation', 'planning'].includes(task.status)
         && Date.parse(task.proposal.expiresAt) <= now) {
       task.status = 'expired'
       task.reason = '报价已过期，请重新询价。'
     }
-    return { ...task, orderId: this.#business.orderId(id) }
+    return { record: { ...task, orderId: this.#business.orderId(id) }, state }
   }
 
   #view(actor: Actor, id: string, now: number) {
-    const record = this.#record(actor, id, now)
-    return taskView(actor, record, this.#memory.events(actor, record))
+    const { record, state } = this.#record(actor, id, now)
+    return taskView(actor, record, this.#memory.events(actor, record), state !== 'active')
   }
 
   #list(actor: Actor, now: number, roomId?: string) {
@@ -57,6 +74,29 @@ export class TaskManager {
       const room = this.#rooms.resume(actor, roomId, now)
       return { ...room, tasks: this.#list(actor, now, roomId) }
     })
+  }
+
+  rooms(actor: Actor) {
+    return this.#memory.read(now => this.#rooms.list(actor, now))
+  }
+
+  closeRoom(actor: Actor, roomId: string, input: unknown) {
+    assertRole(actor, 'buyer')
+    const requestId = identifier(fields(input).requestId, 'requestId')
+    const result = this.#memory.write(actor, 'close_room', requestId, { roomId }, now => {
+      this.#rooms.close(actor, roomId, now)
+      const at = new Date(now).toISOString()
+      for (const id of this.#memory.taskIds(actor, roomId)) {
+        const task = this.#memory.task(actor, id)
+        if (finalStates.has(task.status)) continue
+        this.#memory.jobs.remove(id)
+        this.#memory.transition(id, 'cancelled', '会话已关闭，任务已取消。', at)
+        this.#memory.event(id, task.version, auditEntry('close_room', '关闭会话并取消任务', actor, requestId, at))
+      }
+      return roomId
+    }, id => this.#rooms.inspect(actor, id))
+    this.#planner?.wake()
+    return result
   }
 
   list(actor: Actor) {
@@ -85,7 +125,7 @@ export class TaskManager {
     const roomId = data.roomId === undefined && path === 'delegated'
       ? undefined : identifier(data.roomId, 'roomId')
     const terms = demand(data)
-    return this.#memory.write(actor, 'start', requestId, { path, roomId, terms }, now => {
+    const result = this.#memory.write(actor, 'start', requestId, { path, roomId, terms }, now => {
       const room = roomId ? this.#rooms.resume(actor, roomId, now) : this.#rooms.create(actor, now)
       const id = randomUUID()
       this.#propose(id, room.id, 1, terms, path, now)
@@ -93,13 +133,23 @@ export class TaskManager {
       this.#memory.event(id, 1, auditEntry('start', label, actor, requestId, new Date(now).toISOString()))
       return id
     }, (id, now) => this.#view(actor, id, now))
+    this.#planner?.wake()
+    return result
   }
 
   #propose(id: string, roomId: string, version: number, terms: Demand, path: Path, now: number) {
+    // Queue only delegated exceptions. Standard results need no external choice.
+    const quote = plan(terms, this.#planner ? 'standard' : path, this.#business.stock())
+    const at = new Date(now).toISOString()
+    this.#memory.jobs.remove(id)
     this.#memory.saveProposal(id, roomId, version, {
-      demand: terms, path, plan: plan(terms, path, this.#business.stock()),
+      demand: terms, path, plan: quote,
       expiresAt: new Date(now + quoteLifetime).toISOString()
-    }, new Date(now).toISOString())
+    }, at)
+    if (this.#planner && path === 'delegated' && quote.status === 'escalation_suggested') {
+      this.#memory.transition(id, 'planning', '商家正在评估可行方案。', at)
+      this.#memory.jobs.enqueue(id, version, now)
+    }
   }
 
   delegate(actor: Actor, id: string, input: unknown) {
@@ -128,16 +178,19 @@ export class TaskManager {
     assertRole(actor, review ? 'merchant' : 'buyer')
     const data = fields(input)
     const { requestId, version } = change(data)
-    const terms = action === 'revise' ? demand(data) : undefined
+    const terms = action === 'revise' ? revision(data) : undefined
     const note = review ? reviewNote(data.note) : undefined
 
-    return this.#memory.write(actor, action, requestId, { id, version, terms, note }, now => {
-      const current = this.#record(actor, id, now)
+    const result = this.#memory.write(actor, action, requestId, { id, version, terms, note }, now => {
+      const { record: current, state } = this.#record(actor, id, now)
       if (version !== current.version) {
         throw new Fault(409, 'STALE_VERSION', '方案已更新，请刷新后核对新版本')
       }
       const { status, proposal } = current
       if (status === 'completed' && action === 'confirm') return id
+      if (state !== 'active') {
+        throw new Fault(410, state === 'closed' ? 'ROOM_CLOSED' : 'ROOM_EXPIRED', '会话已结束，请新建会话')
+      }
       assertAction(actor, status, action, proposal.plan.offer?.total)
 
       const at = new Date(now).toISOString()
@@ -145,12 +198,22 @@ export class TaskManager {
         case 'delegate':
         case 'revise': {
           const path = action === 'delegate' ? 'delegated' : proposal.path
-          this.#propose(id, current.roomId, version + 1, terms ?? proposal.demand, path, now)
-          const label = action === 'delegate' ? '委派商家协商' : '更新需求并重新询价'
+          let next = proposal.demand
+          let label = action === 'delegate' ? '委派商家协商' : '更新需求并重新询价'
+          if (terms && 'restoreVersion' in terms) {
+            const source = terms.restoreVersion
+            if (source >= version) throw new Fault(400, 'INVALID_INPUT', '请选择当前任务的历史版本')
+            const prior = this.#memory.events(actor, current).find(e => e.version === source && e.demand)
+            if (!prior?.demand) throw new Fault(400, 'INVALID_INPUT', '未找到该版需求')
+            next = demand(prior.demand)
+            label = '恢复第 ' + source + ' 版需求并重新询价'
+          } else if (terms) next = mergeDemand(proposal.demand, terms)
+          this.#propose(id, current.roomId, version + 1, next, path, now)
           this.#memory.event(id, version + 1, auditEntry(action, label, actor, requestId, at))
           break
         }
         case 'cancel':
+          this.#memory.jobs.remove(id)
           this.#memory.transition(id, 'cancelled', '用户已取消任务。', at)
           this.#memory.event(id, version, auditEntry(action, '取消任务', actor, requestId, at))
           break
@@ -173,8 +236,10 @@ export class TaskManager {
       }
       return id
     }, (taskId, now) => this.#view(actor, taskId, now))
+    this.#planner?.wake()
+    return result
   }
 }
 
 // Gateway adapters consume only the public command and query surface.
-export type Merchant = Pick<TaskManager, keyof TaskManager>
+export type Merchant = Omit<TaskManager, 'settle' | 'stop'>

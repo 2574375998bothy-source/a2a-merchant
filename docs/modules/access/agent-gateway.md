@@ -21,7 +21,7 @@
 | MCP | HTTP 200，`result.isError = true`，文本包含 `STALE_VERSION` |
 | A2A | HTTP 400，`error.details[0].reason = TASK_NOT_CANCELABLE`。取消路径将所有 409 合并处理 |
 
-[协议示例](../../protocols/README.md)说明如何在不同入口间复用任务和请求标识。
+[协议示例](../../protocols/README.md)说明如何在不同入口间复用任务和请求标识。买家可以通过 REST 和 MCP 列出、恢复、关闭自己的会话。REST 和 A2A 修订时传入本次修改的条件或 `restoreVersion`。Task Manager 核对当前版本后合并条件或恢复旧版需求。A2A 的 `TASK_STATE_WORKING` 覆盖规划和等待商家审批两个阶段，客户端通过任务中的业务状态区分。
 
 ## 验证
 
@@ -29,6 +29,7 @@
 
 ```sh
 node --test "src/access/agent-gateway/*.test.ts"
+node --test test/coordination-http.test.ts
 ```
 
 **待讨论**　是否区分用户、Agent、客户端与委托身份，如何统一错误恢复提示和请求追踪。当前三个适配器直接调用业务方法。

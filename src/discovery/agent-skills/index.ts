@@ -11,7 +11,11 @@ function tool(name: string, description: string, properties: Record<string, unkn
 export const tools = [
   tool('catalog', 'Inspect public pricing and fulfillment options.', {}),
   tool('open_room', 'Open a buyer session. Reuse requestId only for retries.', { requestId: id }),
+  tool('list_rooms', 'Find your sessions by status and last activity. Resume an active session with get_room.', {}),
   tool('get_room', 'Resume a session and inspect its visible tasks.', { roomId: id }),
+  tool('close_room', 'Close this session and cancel all unfinished tasks only after buyer consent.', {
+    roomId: id, requestId: id
+  }),
   tool('quote', 'Request standard terms. For escalation_suggested, obtain permission before delegating via A2A.', {
     requestId: id, roomId: id,
     quantity: { type: 'integer', minimum: 1, maximum: 100 },
@@ -27,5 +31,8 @@ export const negotiationSkill = {
   id: 'negotiate', name: 'Negotiate terms', tags: ['quote', 'order'],
   description: 'Send one data part with action=start, quantity, budget (total CNY), maxDays. ' +
     'For an existing task send taskId and action=delegate, revise or confirm with version. ' +
-    'Revise requires all three constraints. Confirm places an order after buyer acceptance.',
+    'Revise at least one of quantity, budget or maxDays. Omitted terms retain their current values. ' +
+    'Alternatively, revise with restoreVersion alone to reuse earlier terms from this task. ' +
+    'The new version receives a fresh assessment without prior approvals. ' +
+    'Confirm places an order after buyer acceptance.',
 }

@@ -4,11 +4,17 @@ function actionsFor(role: Actor['role'], status: Status): Action[] {
   if (role === 'merchant') {
     return status === 'awaiting_approval' ? ['approve', 'request-revision', 'reject'] : []
   }
-  if (status === 'completed' || status === 'declined' || status === 'cancelled') return []
-  const actions: Action[] = ['revise', 'cancel']
-  if (status === 'escalation_suggested') actions.unshift('delegate')
-  if (status === 'awaiting_confirmation') actions.unshift('confirm')
-  return actions
+  switch (status) {
+    case 'escalation_suggested': return ['delegate', 'revise', 'cancel']
+    case 'awaiting_confirmation': return ['confirm', 'revise', 'cancel']
+    case 'planning':
+    case 'planning_failed':
+    case 'unavailable':
+    case 'needs_revision':
+    case 'expired':
+    case 'awaiting_approval': return ['revise', 'cancel']
+    default: return []
+  }
 }
 
 function withinLimit(actor: Actor, action: Action, total?: number) {

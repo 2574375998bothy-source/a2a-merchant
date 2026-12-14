@@ -9,6 +9,7 @@ const date = value => new Date(value).toLocaleString("zh-CN", {
 });
 const labels = {
   awaiting_approval: "待商家审批", awaiting_confirmation: "待用户确认",
+  planning: "商家评估中", planning_failed: "评估失败",
   escalation_suggested: "可发起协商", needs_revision: "待修改需求", completed: "已成交",
   cancelled: "已取消", declined: "已拒绝", expired: "已过期", unavailable: "暂不可用"
 };

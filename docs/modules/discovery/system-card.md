@@ -6,6 +6,8 @@
 
 网关收到公开 GET 后把当前本机服务地址传给 `agentCard(baseUrl)`。返回值包含 `supportedInterfaces`、`securitySchemes`、`securityRequirements`、输入输出类型和 `skills`。唯一的服务绑定是 `baseUrl + "/a2a"`，使用 HTTP+JSON 和 A2A 1.0。协商技能由 [Agent Skills](agent-skills.md) 提供。
 
+卡片提示客户端在规划或审批期间轮询任务。协商技能说明如何只修订部分条件。若需找回或关闭会话，卡片指向 [MCP](../../protocols/mcp.md) 的 `list_rooms` 和 `close_room`。
+
 ## 边界与异常
 
 卡片是按请求构造的公开元数据。它声明买家 Bearer 认证方式，不携带令牌或私人任务。`baseUrl` 取自网关检查过的主机和端口。工程升级到 v0.2 后卡片版本仍为 `0.1.0`，见 [ADR 010](../../decisions/v0.2.md#adr-010)。

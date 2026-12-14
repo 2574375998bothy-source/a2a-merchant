@@ -24,7 +24,9 @@ test('stock and order references reflect the exact persisted version', t => {
   }
   assert.equal(business.orderId('t'), null)
   const id = memory.write(buyer, 'confirm', 'request', {}, () => {
-    memory.createRoom(buyer.id, { id: 'r', expiresAt: order.proposal.expiresAt })
+    memory.createRoom(buyer.id, {
+      id: 'r', expiresAt: order.proposal.expiresAt, createdAt: at, lastActiveAt: at, closedAt: null
+    })
     memory.saveProposal('t', 'r', 1, order.proposal, at)
     assert.ok(business.placeOrder(order, at))
     return 't'

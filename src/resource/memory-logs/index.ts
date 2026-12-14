@@ -4,20 +4,30 @@ import {
   type Room, type Status
 } from '../../contracts.ts'
 import { transaction } from './database.ts'
+import { PlanningJobs } from './jobs.ts'
+import { roomColumns } from './rooms.ts'
 
 export { openDatabase } from './database.ts'
+export type { Claim } from './jobs.ts'
 
 export class MemoryLogs {
+  readonly jobs: PlanningJobs
   readonly #db: DatabaseSync
   readonly #clock: () => number
 
   constructor(db: DatabaseSync, clock: () => number = Date.now) {
+    this.jobs = new PlanningJobs(db)
     this.#db = db
     this.#clock = clock
   }
 
   read<T>(work: (now: number) => T) {
     return transaction(this.#db, () => work(this.#clock()), 'read')
+  }
+
+  // Internal scheduler transitions use claims instead of external request receipts.
+  atomic<T>(work: (now: number) => T) {
+    return transaction(this.#db, () => work(this.#clock()))
   }
 
   // Receipts point to the business record. A retry gets its current authorized view,
@@ -45,13 +55,34 @@ export class MemoryLogs {
   }
 
   createRoom(buyer: string, room: Room) {
-    this.#db.prepare('INSERT INTO rooms VALUES (?, ?, ?)').run(room.id, buyer, room.expiresAt)
+    this.#db.prepare(`
+      INSERT INTO rooms(id, buyer, created_at, expires_at, last_active_at) VALUES (?, ?, ?, ?, ?)
+    `).run(room.id, buyer, room.createdAt, room.expiresAt, room.lastActiveAt)
   }
 
   room(buyer: string, id: string) {
-    const row = this.#db.prepare('SELECT id, expires_at AS expiresAt FROM rooms WHERE id=? AND buyer=?')
-      .get(id, buyer)
-    return row && { id: String(row.id), expiresAt: String(row.expiresAt) }
+    const row = this.#db.prepare(`SELECT ${roomColumns} FROM rooms WHERE id=? AND buyer=?`)
+      .get(id, buyer) as Room | undefined
+    return row && { ...row }
+  }
+
+  listRooms(buyer: string) {
+    return this.#db.prepare(`
+      SELECT ${roomColumns}, (SELECT count(*) FROM tasks WHERE room_id=rooms.id) AS taskCount
+      FROM rooms WHERE buyer=? ORDER BY last_active_at DESC, rowid DESC
+    `).all(buyer) as (Room & { taskCount: number })[]
+  }
+
+  roomWindow(id: string) {
+    return this.#db.prepare('SELECT expires_at AS expiresAt, closed_at AS closedAt FROM rooms WHERE id=?')
+      .get(id) as Pick<Room, 'expiresAt' | 'closedAt'> | undefined
+  }
+
+  closeRoom(buyer: string, id: string, at: string) {
+    this.#db.prepare(`
+      UPDATE rooms SET closed_at=?, last_active_at=max(last_active_at, ?)
+      WHERE id=? AND buyer=? AND closed_at IS NULL
+    `).run(at, at, id, buyer)
   }
 
   taskIds(actor: Actor, roomId?: string) {
@@ -78,16 +109,20 @@ export class MemoryLogs {
 
   events(actor: Actor, record: RecordState): AuditEntry[] {
     return this.#db.prepare(`
-      SELECT e.type, e.label, e.actor, e.at, e.version,
-             CASE WHEN ?='merchant' THEN e.note END AS note, p.snapshot
+      SELECT e.type, e.label, e.actor, e.at, e.version, e.task_status,
+             CASE WHEN ?='merchant' THEN e.note END AS note,
+             CASE WHEN e.version < ? AND ?='merchant' THEN p.snapshot END AS snapshot,
+             json_extract(p.snapshot, '$.demand') AS demand
       FROM events e LEFT JOIN proposals p
-        ON p.task_id=e.task_id AND p.version=e.version AND e.version < ?
-        AND e.type IN ('start', 'delegate', 'revise') AND ?='merchant'
+        ON p.task_id=e.task_id AND p.version=e.version
+        AND e.type IN ('start', 'delegate', 'revise')
       WHERE e.task_id=? ORDER BY e.seq
     `).all(actor.role, record.version, actor.role, record.id).map(row => ({
       type: String(row.type), label: String(row.label), actor: String(row.actor),
       at: String(row.at), version: Number(row.version),
+      ...(row.task_status !== null && { status: row.task_status as Status }),
       note: typeof row.note === 'string' ? row.note : null,
+      ...(typeof row.demand === 'string' && { demand: JSON.parse(row.demand) }),
       previous: typeof row.snapshot === 'string' ? JSON.parse(row.snapshot) : null
     }))
   }
@@ -109,9 +144,9 @@ export class MemoryLogs {
   event(id: string, version: number, entry: AuditWrite) {
     const { type, label, actor, principal, requestId, at, note } = entry
     this.#db.prepare(`
-      INSERT INTO events(task_id, version, type, label, actor, principal, request_id, at, note)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(id, version, type, label, actor, principal, requestId, at, note)
+      INSERT INTO events(task_id, version, type, label, actor, principal, request_id, at, note, task_status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT status FROM tasks WHERE id=?))
+    `).run(id, version, type, label, actor, principal, requestId, at, note, id)
   }
 
   hasApproval(id: string, version: number) {

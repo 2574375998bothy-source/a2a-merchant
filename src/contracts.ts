@@ -31,7 +31,7 @@ export type Plan = {
   }
 }
 
-export type Status = Plan['status'] | 'expired' | 'completed' | 'cancelled' | 'declined'
+export type Status = Plan['status'] | 'planning' | 'planning_failed' | 'expired' | 'completed' | 'cancelled' | 'declined'
 export type Review = 'approve' | 'reject' | 'request-revision'
 export type Action = 'delegate' | 'revise' | 'confirm' | 'cancel' | Review
 
@@ -54,6 +54,9 @@ export type RecordState = {
 }
 
 export type TaskEvent = {
+  status?: Status
+  elapsedMs?: number
+  changes?: Partial<Record<keyof Demand, { from: number; to: number }>>
   type: string
   label: string
   actor: string
@@ -74,6 +77,8 @@ export type Task = Omit<RecordState, 'proposal' | 'orderId'> & {
 }
 
 export type AuditEntry = {
+  status?: Status
+  demand?: Demand
   type: string
   label: string
   actor: string
@@ -93,7 +98,13 @@ export type AuditWrite = {
   note: string | null
 }
 
-export type Room = { id: string; expiresAt: string }
+export type Room = {
+  id: string
+  expiresAt: string
+  createdAt: string
+  lastActiveAt: string
+  closedAt: string | null
+}
 
 export function fields(input: unknown): Record<string, unknown> {
   if (input === null || typeof input !== 'object' || Array.isArray(input)) {

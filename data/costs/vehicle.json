@@ -1,0 +1,43 @@
+{
+  "operating": {
+    "source_id": "atri",
+    "observation_year": 2025,
+    "scope": "US industry average",
+    "total_usd_per_mile": 2.336,
+    "excluding_fuel_usd_per_mile": 1.854,
+    "alternatives_not_additive": true
+  },
+  "fuel_economy": {
+    "source_id": "ornl",
+    "report_year": 2012,
+    "vehicle": "class_8",
+    "grade_pct": [
+      -1,
+      1
+    ],
+    "speed_mph": 65,
+    "groups": [
+      {
+        "gross_weight_lb": [
+          30000,
+          40000
+        ],
+        "mean_weight_lb": 34285,
+        "mpg_us": 9.5
+      },
+      {
+        "gross_weight_lb": [
+          70000,
+          80000
+        ],
+        "mean_weight_lb": 73248,
+        "mpg_us": 7.9
+      }
+    ]
+  },
+  "refrigeration": {
+    "source_id": "carb",
+    "report_year": 2022,
+    "diesel_us_gal_per_operating_hour": 0.8
+  }
+}

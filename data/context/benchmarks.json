@@ -1,0 +1,20 @@
+{
+  "use": "research_only",
+  "rejected_tenders": {
+    "source_id": "sonar",
+    "as_of": "2026-10-20",
+    "scope": "US national refrigerated truckload",
+    "percent": 21.44
+  },
+  "backup_premium": {
+    "source_id": "mit",
+    "from": "2015-09-01",
+    "through": "2019-05-30",
+    "scope": "US long-haul dry van",
+    "loads": 1933299,
+    "shippers": 71,
+    "primary_carriers": 1640,
+    "soft_market_pct": 0.9,
+    "tight_market_pct": 18.2
+  }
+}

@@ -1,0 +1,4 @@
+source_id,period,total_miles_k,average_trip_miles,revenue_k_usd,payroll_k_usd,purchased_transport_k_usd,fuel_taxes_k_usd,supplies_maintenance_k_usd,depreciation_k_usd,licenses_taxes_k_usd,insurance_claims_k_usd,communications_k_usd,equipment_gain_credit_k_usd,other_k_usd,expenses_k_usd,operating_profit_k_usd
+marten_fy25,2025-FY,153699,520,421729,176475,3537,83756,41744,64640,5718,30950,4953,-7367,16498,420904,825
+marten_26h1,2026-H1,73762,514,221710,84931,2454,53864,21884,32390,2702,13655,2553,-1822,7626,220237,1473
+marten_26q3,2026-Q3,34825,506,117304,42823,1300,33432,11256,15923,1326,7521,1267,-1785,4433,117496,-192

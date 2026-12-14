@@ -11,6 +11,7 @@ export type ProtocolRequest = {
   authenticate: () => Actor
   baseUrl: string
 }
+export type WireRequest = Omit<ProtocolRequest, 'merchant' | 'authenticate'>
 export type ProtocolResponse = { status: number; headers?: Record<string, string>; body?: unknown }
 export type Fields = Record<string, unknown>
 

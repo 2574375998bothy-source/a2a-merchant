@@ -1,0 +1,4 @@
+source_id,report_date,market,season,origin_state,variety,grade,pack,count_per_carton,appearance,low_usd_per_carton,high_usd_per_carton,mostly_low_usd_per_carton,mostly_high_usd_per_carton,review
+fob_may,2026-05-08,shipping_point,2025,WA,Gala,WA Extra Fancy,cartons tray pack,88,fine,32.95,42.95,34.95,37.95,check_column_continuation
+terminal_may,2026-05-26,terminal,,WA,Gala,WA Extra Fancy,cartons tray pack,88,fine,38,38,,,standalone
+fob_sep,2026-09-02,shipping_point,2026,WA,Gala,WA Extra Fancy,cartons tray pack,88,fine,30.95,38.95,33.95,36.95,after_demo_date

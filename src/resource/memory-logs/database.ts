@@ -56,18 +56,38 @@ export function createV1(db: DatabaseSync) {
   `)
 }
 
-export function openDatabase(filename: string) {
+const backhaulApplication = 0x4241434b
+
+export function openDatabase(filename: string, profile: 'legacy' | 'backhaul' = 'legacy') {
   const db = new DatabaseSync(filename, { timeout: 5000 })
   try {
-    if (db.prepare('PRAGMA application_id').get()!.application_id !== 0) {
-      throw new Error('数据库属于其他应用')
+    const expected = profile === 'backhaul' ? backhaulApplication : 0
+    const checkProfile = (version: unknown) => {
+      const application = db.prepare('PRAGMA application_id').get()!.application_id
+      if (application !== expected && !(version === 0 && application === 0)) {
+        throw new Error('数据库属于其他应用，类型与当前服务不匹配')
+      }
     }
+    checkProfile(db.prepare('PRAGMA user_version').get()!.user_version)
     db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;')
     transaction(db, () => {
       const version = db.prepare('PRAGMA user_version').get()!.user_version
+      checkProfile(version)
       if (version === 2) return
       if (version !== 0 && version !== 1) throw new Error('不支持此版本的数据库')
-      if (version === 0) createV1(db)
+      if (version === 0) {
+        createV1(db)
+        if (profile === 'backhaul') {
+          db.exec(`
+            PRAGMA application_id=${backhaulApplication};
+            CREATE TABLE bookings (
+              id TEXT PRIMARY KEY, run_id TEXT UNIQUE NOT NULL, task_id TEXT UNIQUE NOT NULL,
+              version INTEGER NOT NULL, created_at TEXT NOT NULL,
+              FOREIGN KEY(task_id, version) REFERENCES proposals(task_id, version)
+            ) STRICT;
+          `)
+        }
+      }
       migrateRooms(db)
       createJobs(db)
       db.exec('ALTER TABLE events ADD COLUMN task_status TEXT')

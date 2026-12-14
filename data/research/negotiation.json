@@ -1,0 +1,80 @@
+{
+  "use": "background_only",
+  "individual_negotiation_transcripts_available": false,
+  "auction": {
+    "source_id": "auction",
+    "period": "2021-2022",
+    "scope": "US non-local shipments from one brokerage platform",
+    "reserve_hidden": true,
+    "regular_auction_start_days_before_pickup": 5,
+    "confirmation_window_minutes": 10,
+    "unmatched_human_intervention_within_hours": 24,
+    "unconfirmed_action": "ask_next_bidder_then_reopen_round",
+    "table1": {
+      "full": {
+        "shipments": 563620,
+        "bids": 3664334,
+        "bid_selected_pct": 19.79,
+        "confirmation_given_selection_pct": 49.1
+      },
+      "seattle_san_francisco": {
+        "shipments": 9096,
+        "bids": 48673,
+        "bid_selected_pct": 21.23,
+        "confirmation_given_selection_pct": 48.58
+      }
+    },
+    "table2": {
+      "reschedule_pct_without_carrier_cancellation": 10.7,
+      "reschedule_pct_with_carrier_cancellation": 18.1
+    }
+  },
+  "assistance": {
+    "source_id": "parade",
+    "sample": "vendor analysis, one month of converted quotes only",
+    "unit": "USD per booked load below initial quote",
+    "rep_only": 115,
+    "ai_first": 108,
+    "rep_after_ai": 46,
+    "combined": 154
+  },
+  "disputed_authority": {
+    "source_id": "freightquote",
+    "employer_position": "supervisor approval before a loss",
+    "employee_position": "supervisor approval above system suggested cost",
+    "actions": [
+      "accept_counter",
+      "counter_again",
+      "seek_alternative",
+      "escalate",
+      "revise_recommended_cost"
+    ]
+  },
+  "dispatch_record": {
+    "source_id": "ddq",
+    "limitations_source_id": "ddq_limits",
+    "record_id": "DDQ-RF-7542",
+    "record_date": "2026-08-16",
+    "date_role": null,
+    "route": "Yakima WA to Los Angeles CA",
+    "commodity": "chilled apples and pears",
+    "miles_reported": 1020,
+    "gross_usd": 3672,
+    "dispatch_fee_usd": 367.2,
+    "after_dispatch_usd": 3304.8,
+    "fuel_surcharge_included": null,
+    "excluded_from_rate_estimate": true
+  },
+  "unrelated_benchmarks": [
+    {
+      "source_id": "cornell",
+      "year": 1997,
+      "wholesale_shrink_and_loss_pct_of_sales": 3.6
+    },
+    {
+      "source_id": "calavo",
+      "year": 2025,
+      "fresh_segment_gross_margin_pct": 8
+    }
+  ]
+}

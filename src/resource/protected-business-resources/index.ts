@@ -30,3 +30,5 @@ export class BusinessResources {
     return true
   }
 }
+
+export { BackhaulBookings } from './backhaul.ts'

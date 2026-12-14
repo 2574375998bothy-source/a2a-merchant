@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "use": "research_only",
+  "currency": "USD",
+  "reference_date": "2026-09-01",
+  "source_catalog": "sources.json",
+  "freight": {
+    "source_id": "usda_rates",
+    "scope_source_id": "usda_scope",
+    "unit": "USD_per_truckload",
+    "report_date": "2026-08-25",
+    "includes_broker_fees": true,
+    "return": {
+      "origin": "YAKIMA VALLEY AND WENATCHEE DISTRICT, WASHINGTON",
+      "destination": "LOS ANGELES",
+      "raw_records": "1309",
+      "miles": 1250.0,
+      "low_usd": 2400.0,
+      "high_usd": 3000.0,
+      "center_usd": 2700.0,
+      "availability": 4
+    },
+    "outbound": {
+      "origin": "SANTA MARIA CALIFORNIA",
+      "destination": "SEATTLE",
+      "raw_records": "1279",
+      "miles": 1050.0,
+      "low_usd": 5600.0,
+      "high_usd": 6100.0,
+      "center_usd": 5850.0,
+      "availability": 3
+    }
+  },
+  "gala_per_carton": [
+    {
+      "state": "WA",
+      "variety": "Gala",
+      "grade": "WA Extra Fancy",
+      "pack": "cartons tray pack",
+      "count_per_carton": 72,
+      "appearance": "fine",
+      "days_between": 14,
+      "shipping_point": {
+        "source_id": "usda_fob",
+        "report_date": "2026-08-12",
+        "season": "2025",
+        "band": "mostly",
+        "low_usd": 38.95,
+        "high_usd": 42.95,
+        "derived_center_usd": 40.95
+      },
+      "terminal": {
+        "source_id": "usda_terminal",
+        "report_date": "2026-08-26",
+        "season": null,
+        "band": "range",
+        "low_usd": 46.0,
+        "high_usd": 46.0,
+        "derived_center_usd": 46.0
+      }
+    },
+    {
+      "state": "WA",
+      "variety": "Gala",
+      "grade": "WA Extra Fancy",
+      "pack": "cartons tray pack",
+      "count_per_carton": 88,
+      "appearance": "fine",
+      "days_between": 14,
+      "shipping_point": {
+        "source_id": "usda_fob",
+        "report_date": "2026-08-12",
+        "season": "2025",
+        "band": "mostly",
+        "low_usd": 35.95,
+        "high_usd": 38.95,
+        "derived_center_usd": 37.45
+      },
+      "terminal": {
+        "source_id": "usda_terminal",
+        "report_date": "2026-08-26",
+        "season": null,
+        "band": "range",
+        "low_usd": 40.0,
+        "high_usd": 42.0,
+        "derived_center_usd": 41.0
+      }
+    }
+  ],
+  "product": {
+    "carton": {
+      "source_id": "wa_pack",
+      "standard_weight_lb": 40,
+      "size_code": "count_per_carton",
+      "exclude_pallet_and_packaging_from_payload_estimate": true
+    },
+    "shipping_point": {
+      "source_id": "usda_fob",
+      "basis": "FOB or delivered sales converted to shipping point basis",
+      "includes": [
+        "palletizing",
+        "cooling"
+      ]
+    },
+    "transit_guidance": {
+      "source_id": "usda_transit",
+      "commodity": "apples",
+      "typical_fahrenheit": [
+        30,
+        32
+      ],
+      "exceptions": {
+        "varieties": [
+          "Cortland",
+          "McIntosh",
+          "Yellow Newtown"
+        ],
+        "fahrenheit": [
+          38,
+          40
+        ]
+      },
+      "relative_humidity_pct": [
+        90,
+        95
+      ],
+      "requires_product_and_contract_confirmation": true
+    }
+  },
+  "positioning": [
+    {
+      "source_id": "la_sm",
+      "from_city": "Los Angeles CA",
+      "to_city": "Santa Maria CA",
+      "road_miles": 159
+    },
+    {
+      "source_id": "sea_yak",
+      "from_city": "Seattle WA",
+      "to_city": "Yakima WA",
+      "road_miles": 143
+    },
+    {
+      "source_id": "sea_la",
+      "from_city": "Seattle WA",
+      "to_city": "Los Angeles CA",
+      "road_miles": 1135
+    }
+  ],
+  "vehicle": {
+    "operating": {
+      "source_id": "atri",
+      "observation_year": 2025,
+      "scope": "US industry average",
+      "total_usd_per_mile": 2.336,
+      "excluding_fuel_usd_per_mile": 1.854,
+      "alternatives_not_additive": true
+    },
+    "fuel_economy": {
+      "source_id": "ornl",
+      "report_year": 2012,
+      "vehicle": "class_8",
+      "grade_pct": [
+        -1,
+        1
+      ],
+      "speed_mph": 65,
+      "groups": [
+        {
+          "gross_weight_lb": [
+            30000,
+            40000
+          ],
+          "mean_weight_lb": 34285,
+          "mpg_us": 9.5
+        },
+        {
+          "gross_weight_lb": [
+            70000,
+            80000
+          ],
+          "mean_weight_lb": 73248,
+          "mpg_us": 7.9
+        }
+      ]
+    },
+    "refrigeration": {
+      "source_id": "carb",
+      "report_year": 2022,
+      "diesel_us_gal_per_operating_hour": 0.8
+    }
+  },
+  "diesel": {
+    "source_id": "eia",
+    "week_of": "2026-08-31",
+    "region": "PADD5",
+    "usd_per_us_gallon": 6.497
+  },
+  "fee_reference_only": {
+    "snapshot_on": "2026-12-13",
+    "effective_from": null,
+    "currency": "USD",
+    "contract_required": true,
+    "shipper_charges": {
+      "source_id": "uf_shipper",
+      "payer": "shipper",
+      "payee": "Uber Freight",
+      "detention": {
+        "free_minutes": 120,
+        "usd_per_hour": 50,
+        "round_up_minutes": 15,
+        "cap_usd": 250
+      },
+      "layover": {
+        "usd_per_day": 250
+      },
+      "truck_order_not_used": {
+        "reefer_usd": 200,
+        "dry_van_or_flatbed_usd": 150,
+        "minimum_cancellation_notice_hours_to_avoid_charge": 24
+      },
+      "driver_assist": {
+        "usd_per_facility": 75,
+        "scope": "loading or unloading pallets"
+      },
+      "amount_requires_confirmation": [
+        "trailer wash",
+        "tolls",
+        "scale tickets",
+        "lumper",
+        "unplanned deviation",
+        "significant weight differences",
+        "late fees",
+        "permits",
+        "TWIC escort",
+        "pinwheeling"
+      ],
+      "extra_costs_must_be_in_carrier_notes": true
+    },
+    "carrier_payments": {
+      "source_id": "uf_carrier",
+      "payer": "Uber Freight",
+      "payee": "carrier",
+      "shared_requirements": [
+        "on_time",
+        "clean_odorless_trailer",
+        "compliant_equipment"
+      ],
+      "detention": {
+        "clock_start": "scheduled_appointment",
+        "free_minutes": 120,
+        "usd_per_hour": 40,
+        "round_up_minutes": null,
+        "max_paid_hours": 5,
+        "claim_deadline_hours_after_delivery": 24,
+        "proof_any": [
+          "location_updates_at_arrival",
+          "facility_printed_or_signed_in_out_times"
+        ],
+        "notification_lead_minutes_if_no_location_sharing": 30
+      },
+      "layover": {
+        "usd_per_day": 200,
+        "cannot_combine_with_detention_at_same_stop_and_time": true
+      },
+      "truck_order_not_used": {
+        "reefer_usd": 200,
+        "dry_van_or_flatbed_usd": 150,
+        "requirements": [
+          "on_time_or_on_time_eta",
+          "compliant_equipment",
+          "timely_report",
+          "remain_near_facility_until_released"
+        ]
+      },
+      "lumper": {
+        "amount_basis": "valid_receipt",
+        "claim_deadline_hours_after_delivery": 24,
+        "denied_if_rate_confirmation_prohibits": true
+      },
+      "driver_assist": null
+    }
+  },
+  "missing_business_inputs": {
+    "shipper": [
+      "contract_buy_and_sell_prices",
+      "cartons",
+      "shrinkage",
+      "other_costs",
+      "target_profit",
+      "approved_budget",
+      "available_alternative"
+    ],
+    "carrier": [
+      "outbound_net_receipt",
+      "actual_route_and_consumption",
+      "reefer_hours",
+      "incremental_costs",
+      "opportunity_contribution",
+      "target_profit",
+      "approved_rate_card"
+    ],
+    "joint": [
+      "payload_and_capacity",
+      "temperature_instructions",
+      "appointments",
+      "driver_availability",
+      "agreed_fees_and_caps",
+      "approval_scope",
+      "quote_expiry"
+    ]
+  }
+}

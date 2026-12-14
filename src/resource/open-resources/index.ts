@@ -9,3 +9,5 @@ export function catalog(stock: number) {
   ]
   return { name: '模拟商品', stock, options }
 }
+
+export { backhaulData, type BackhaulData } from './backhaul.ts'

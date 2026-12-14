@@ -4,6 +4,8 @@
 
 每页对应一个 `src/<layer>/<module>/` 目录。阅读接口时以模块的 `index.ts` 为准。下表最后一列给出常见问题的查阅起点。
 
+苹果回程运输场景可查阅[运行步骤、接口与职责分工](../backhaul.md)和[架构决定 ADR 015](../decisions/v0.2.md#adr-015)。
+
 | 层级 | 模块文档 | 排查问题 |
 | --- | --- | --- |
 | [01 接入层](access/README.md) | [Agent Gateway](access/agent-gateway.md) | 客户端如何把请求交给后端？ |

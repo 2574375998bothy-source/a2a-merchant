@@ -1,0 +1,69 @@
+{
+  "snapshot_on": "2026-12-14",
+  "sources": {
+    "marten_fy25": {
+      "url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926005971/mrtn20251231_10k.htm",
+      "scope": "2025 Form 10-K，Truckload Segment 运营统计及分部损益表，车队构成见 Item 1"
+    },
+    "marten_26h1": {
+      "url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926026046/mrtn20260630_10q.htm",
+      "scope": "2026 年第二季度 10-Q，使用 Six Months Ended June 30 的整车分部数据"
+    },
+    "marten_26q3": {
+      "url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926035386/mrtn20260930_10q.htm",
+      "scope": "2026 年三季度 10-Q，只取单季。事后对照，不用于 9 月 1 日报价"
+    },
+    "lane_mostly": {
+      "url": "https://juantorresmi.github.io/reefer-rates/yakima-wenatchee-wa-to-los-angeles/",
+      "scope": "USDA 周报的第三方整理，周一至周日。与原始数据的周二日期按周匹配，不单独当作另一份成交证据"
+    },
+    "fob_may": {
+      "url": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2412/2026-05-08/1323379/ams_2412_01551.pdf#page=1",
+      "scope": "Yakima 2026-05-08，Gala 88s Fine Appearance 跨栏续行，建议复核，未进自动计算"
+    },
+    "terminal_may": {
+      "url": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2306/2026-05-26/1326936/ams_2306_01559.pdf#page=2",
+      "scope": "Los Angeles 2026-05-26，第 2 页 Gala 88s Fine Appearance"
+    },
+    "fob_sep": {
+      "url": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/3130/2026-09-02/1348964/ams_3130_01629.pdf#page=11",
+      "scope": "2026-09-02 National FOB Review 第 11 页，2026 产季。演示日后资料"
+    },
+    "auction": {
+      "url": "https://rfaltings.com/papers/rfaltings_jmp.pdf#page=10",
+      "scope": "Richard Faltings，2026-05-12 工作论文，2.1、表 1 和表 2，未限定冷藏车"
+    },
+    "freightquote": {
+      "url": "https://law.justia.com/cases/federal/district-courts/kansas/ksdce/2%3A2012cv02505/87844/180/",
+      "scope": "Koehler v. Freightquote.com，D. Kan. 2015，文书 180，双方对授权阈值的说法有分歧"
+    },
+    "parade": {
+      "url": "https://www.parade.ai/resources/ai-amplifies-carrier-negotiation-performance",
+      "scope": "Parade 于 2025-10-09 披露的一个月已转化报价分析，只含已订车样本"
+    },
+    "circle": {
+      "url": "https://www.happyrobot.ai/customer-story/circle",
+      "scope": "HappyRobot 对 Circle Logistics 的供应商案例，未披露逐轮报价"
+    },
+    "ddq": {
+      "url": "https://drivedataq.us/projects.php",
+      "scope": "DriveDataQ 自报项目 DDQ-RF-7542，非独立审计的样本"
+    },
+    "ddq_limits": {
+      "url": "https://drivedataq.us/dispatch-rate-report-2026-08.php",
+      "scope": "DriveDataQ 2026 年 8 月方法说明 v1，不明确是否含燃油与附加费、实际里程范围"
+    },
+    "cornell": {
+      "url": "https://ageconsearch.umn.edu/record/122813/files/Cornell_Dyson_rb9716.pdf#page=62",
+      "scope": "Cornell FreshTrack 1997，表 3.15，按销售额计算的批发损耗，非运输坏果率"
+    },
+    "calavo": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1133470/000110465926003786/cvgw-20251031x10k.htm",
+      "scope": "2025 Form 10-K，Fresh 分部报告毛利率。生鲜品类与苹果不同，非本单利润目标"
+    },
+    "usda_aug25": {
+      "url": "https://s3.amazonaws.com/barchart-news-store-prod/external_links/USDA/20260826-fvwtrk.pdf#page=5",
+      "scope": "USDA AMS 2026-08-25 周报镜像，第 5 页，雅基马谷及韦纳奇到洛杉矶，含经纪费，Range 2400–3000，Mostly 2500–2900"
+    }
+  }
+}

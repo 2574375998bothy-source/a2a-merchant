@@ -1,0 +1,40 @@
+{
+  "carton": {
+    "source_id": "wa_pack",
+    "standard_weight_lb": 40,
+    "size_code": "count_per_carton",
+    "exclude_pallet_and_packaging_from_payload_estimate": true
+  },
+  "shipping_point": {
+    "source_id": "usda_fob",
+    "basis": "FOB or delivered sales converted to shipping point basis",
+    "includes": [
+      "palletizing",
+      "cooling"
+    ]
+  },
+  "transit_guidance": {
+    "source_id": "usda_transit",
+    "commodity": "apples",
+    "typical_fahrenheit": [
+      30,
+      32
+    ],
+    "exceptions": {
+      "varieties": [
+        "Cortland",
+        "McIntosh",
+        "Yellow Newtown"
+      ],
+      "fahrenheit": [
+        38,
+        40
+      ]
+    },
+    "relative_humidity_pct": [
+      90,
+      95
+    ],
+    "requires_product_and_contract_confirmation": true
+  }
+}

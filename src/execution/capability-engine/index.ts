@@ -41,3 +41,5 @@ export function commitOrder(current: RecordState, at: string, resources: OrderRe
   if (!resources.placeOrder(current, at)) conflict('库存已变化，请重新询价')
   return { status: 'completed', reason: '模拟订单已生效。', type: 'ordered', label: '生成模拟订单' }
 }
+
+export { backhaulRun, backhaulPlan, type FleetPolicy } from './backhaul.ts'

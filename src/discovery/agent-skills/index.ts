@@ -1,3 +1,10 @@
+export const backhaulSkill = {
+  id: 'apple-backhaul', name: 'Gala refrigerated backhaul', tags: ['reefer', 'negotiation', 'booking'],
+  description: 'One simulated Yakima to Los Angeles truck, 1000 cartons. Send start or revise with ' +
+    'dock (flexible, reserved, guaranteed), driverAssist (boolean) and optional bidCents (USD linehaul). ' +
+    'Use taskId and version for revise, confirm or cancel. Only confirm after carrier approval.'
+}
+
 const id = { type: 'string', minLength: 1, maxLength: 96 }
 const update = { taskId: id, requestId: id, version: { type: 'integer', minimum: 1 } }
 

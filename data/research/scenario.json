@@ -1,0 +1,12 @@
+{
+  "use": "scenario_assumptions_not_observations",
+  "cartons": 1000,
+  "loss_pct": 0,
+  "other_cost_and_retained_profit_per_carton_usd": 1,
+  "outbound_net_receipts_usd": 5000,
+  "hours_per_loaded_leg": 40,
+  "backhaul_deductions_usd": 0,
+  "extra_charges_usd": 0,
+  "loaded_group": 1,
+  "empty_group": 0
+}

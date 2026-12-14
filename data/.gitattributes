@@ -1,0 +1,7 @@
+raw/*.csv -text
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+market/*.csv text eol=lf
+costs/*.csv text eol=lf
+produce/*.csv text eol=lf

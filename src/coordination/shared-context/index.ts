@@ -1,7 +1,21 @@
-import { Fault, type Actor, type AuditEntry, type Demand, type RecordState, type Task, type TaskEvent } from '../../contracts.ts'
+import { Fault, type Actor, type AuditEntry, type Demand, type RecordState, type Task, type TaskEvent, type BackhaulRecord, type BackhaulTask } from '../../contracts.ts'
 import { availableActions } from '../../security-governance/policy-enforcement/index.ts'
 import { visibleEvent, visibleTerms } from '../../security-governance/privacy-protection/index.ts'
 import { validateTask } from '../../security-governance/response-validation/index.ts'
+
+export function backhaulView(actor: Actor, record: BackhaulRecord, history: Omit<AuditEntry, 'previous'>[],
+                             booking: BackhaulTask['booking']): BackhaulTask {
+  const { proposal, ...state } = record
+  const { terms, expiresAt, plan } = proposal
+  const merchant = actor.role === 'merchant'
+  return {
+    ...state, terms, expiresAt, offer: plan.offer, booking,
+    ...(merchant ? { internal: plan.internal } : {}),
+    events: history.map(({ type, label, actor, at, version, note }) =>
+      ({ type, label, actor, at, version, ...(merchant && note ? { note } : {}) })),
+    availableActions: availableActions(actor, record.status, plan.offer?.maxCents)
+  }
+}
 
 type Changes = NonNullable<TaskEvent['changes']>
 type Revision = { version: number; demand: Demand; changes: Changes }

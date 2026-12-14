@@ -1,16 +1,53 @@
 import { mkdirSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
-import { gateway } from './access/agent-gateway/index.ts'
-import { TaskManager, type PlanningOptions } from './coordination/task-manager/index.ts'
+import { randomUUID } from 'node:crypto'
+import type { BackhaulProposal } from './contracts.ts'
+import type { FleetPolicy } from './execution/capability-engine/index.ts'
+import { backhaulData } from './resource/open-resources/index.ts'
+import { backhaulGateway, gateway } from './access/agent-gateway/index.ts'
+import { BackhaulManager, TaskManager, type PlanningOptions } from './coordination/task-manager/index.ts'
 import { MemoryLogs, openDatabase } from './resource/memory-logs/index.ts'
-import { BusinessResources } from './resource/protected-business-resources/index.ts'
+import { BackhaulBookings, BusinessResources } from './resource/protected-business-resources/index.ts'
 
 // One connection keeps task transitions and protected business writes atomic.
 export function createMerchant(db: DatabaseSync, clock: () => number = Date.now, options?: PlanningOptions) {
   return new TaskManager(new MemoryLogs(db, clock), new BusinessResources(db), options)
 }
 
-if (import.meta.main) {
+// Scenario assumptions, never read from a buyer's message or represented as public market facts.
+type BackhaulOptions = Partial<FleetPolicy> & { costModel?: 'atri' | 'marten_26h1' }
+
+export function createBackhaul(db: DatabaseSync, options: BackhaulOptions = {}, clock = Date.now) {
+  const { costModel, ...overrides } = options
+  const fleet: FleetPolicy = {
+    outboundNetCents: 500000, reeferHours: 40, alternativeContributionCents: 0,
+    extraCostCents: 0, cycleTargetCents: 0, operationsVerified: true, ...overrides
+  }
+  if (typeof fleet.operationsVerified !== 'boolean' || Object.entries(fleet).some(([key, value]) =>
+      key !== 'operationsVerified' && (typeof value !== 'number' || !Number.isSafeInteger(value) ||
+        value < 0 || value > 100000000))) {
+    throw new Error('请检查回程演示参数')
+  }
+  return new BackhaulManager(new MemoryLogs<BackhaulProposal>(db, clock), new BackhaulBookings(db),
+    backhaulData(costModel), fleet)
+}
+
+if (import.meta.main && process.argv[2] === 'backhaul') {
+  const buyer = process.env.A2A_BUYER_TOKEN ?? randomUUID()
+  const merchant = process.env.A2A_MERCHANT_TOKEN ?? randomUUID()
+  mkdirSync('.local', { recursive: true })
+  const db = openDatabase('.local/backhaul.sqlite', 'backhaul')
+  const server = backhaulGateway(createBackhaul(db), { buyer, merchant })
+  server.listen(Number(process.env.BACKHAUL_PORT ?? 4312), '127.0.0.1', () => {
+    const address = server.address()
+    if (address && typeof address !== 'string') console.log('回程车模拟 API · http://127.0.0.1:' + address.port)
+    if (!process.env.A2A_BUYER_TOKEN) console.log('本机临时货主令牌', buyer)
+    if (!process.env.A2A_MERCHANT_TOKEN) console.log('本机临时车队令牌', merchant)
+  })
+  server.on('close', () => db.close())
+  process.once('SIGINT', () => server.close())
+  process.once('SIGTERM', () => server.close())
+} else if (import.meta.main) {
   const { A2A_BUYER_TOKEN, A2A_MERCHANT_TOKEN, PORT = '4310' } = process.env
   const credentials = A2A_BUYER_TOKEN !== undefined || A2A_MERCHANT_TOKEN !== undefined
     ? { buyer: A2A_BUYER_TOKEN ?? '', merchant: A2A_MERCHANT_TOKEN ?? '' }

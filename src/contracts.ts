@@ -106,6 +106,39 @@ export type Room = {
   closedAt: string | null
 }
 
+// One cold-chain truck, USD cents. Commercial terms are deliberately separate from buyer economics.
+export type BackhaulTerms = {
+  dock: 'flexible' | 'reserved' | 'guaranteed'
+  driverAssist: boolean
+  bidCents?: number
+}
+export type BackhaulOffer = {
+  runId: string; lane: string; cartons: number; cargo: string; currency: 'USD'
+  baseCents: number; assistCents: number; waitCapCents: number; maxCents: number
+  freeMinutes: number; stepMinutes: number; stepCents: number
+}
+export type BackhaulProposal = {
+  terms: BackhaulTerms
+  expiresAt: string
+  plan: {
+    status: 'awaiting_approval' | 'needs_revision' | 'unavailable'
+    reason: string
+    offer?: BackhaulOffer
+    internal: {
+      incrementalCents: number; cycleCostCents: number; floorCents: number
+      gainCents: number; balanceCents: number
+    }
+  }
+}
+export type BackhaulRecord = Omit<RecordState, 'proposal' | 'orderId'> & { proposal: BackhaulProposal }
+export type BackhaulTask = Omit<BackhaulRecord, 'proposal'> & {
+  terms: BackhaulTerms; expiresAt: string; offer?: BackhaulOffer
+  internal?: BackhaulProposal['plan']['internal']
+  booking?: { id: string; version: number; runId: string }
+  events: Omit<TaskEvent, 'previousTerms'>[]
+  availableActions: Action[]
+}
+
 export function fields(input: unknown): Record<string, unknown> {
   if (input === null || typeof input !== 'object' || Array.isArray(input)) {
     throw new Fault(400, 'INVALID_INPUT', '请求内容应为 JSON 对象')

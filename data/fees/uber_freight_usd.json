@@ -1,0 +1,85 @@
+{
+  "snapshot_on": "2026-12-13",
+  "effective_from": null,
+  "currency": "USD",
+  "contract_required": true,
+  "shipper_charges": {
+    "source_id": "uf_shipper",
+    "payer": "shipper",
+    "payee": "Uber Freight",
+    "detention": {
+      "free_minutes": 120,
+      "usd_per_hour": 50,
+      "round_up_minutes": 15,
+      "cap_usd": 250
+    },
+    "layover": {
+      "usd_per_day": 250
+    },
+    "truck_order_not_used": {
+      "reefer_usd": 200,
+      "dry_van_or_flatbed_usd": 150,
+      "minimum_cancellation_notice_hours_to_avoid_charge": 24
+    },
+    "driver_assist": {
+      "usd_per_facility": 75,
+      "scope": "loading or unloading pallets"
+    },
+    "amount_requires_confirmation": [
+      "trailer wash",
+      "tolls",
+      "scale tickets",
+      "lumper",
+      "unplanned deviation",
+      "significant weight differences",
+      "late fees",
+      "permits",
+      "TWIC escort",
+      "pinwheeling"
+    ],
+    "extra_costs_must_be_in_carrier_notes": true
+  },
+  "carrier_payments": {
+    "source_id": "uf_carrier",
+    "payer": "Uber Freight",
+    "payee": "carrier",
+    "shared_requirements": [
+      "on_time",
+      "clean_odorless_trailer",
+      "compliant_equipment"
+    ],
+    "detention": {
+      "clock_start": "scheduled_appointment",
+      "free_minutes": 120,
+      "usd_per_hour": 40,
+      "round_up_minutes": null,
+      "max_paid_hours": 5,
+      "claim_deadline_hours_after_delivery": 24,
+      "proof_any": [
+        "location_updates_at_arrival",
+        "facility_printed_or_signed_in_out_times"
+      ],
+      "notification_lead_minutes_if_no_location_sharing": 30
+    },
+    "layover": {
+      "usd_per_day": 200,
+      "cannot_combine_with_detention_at_same_stop_and_time": true
+    },
+    "truck_order_not_used": {
+      "reefer_usd": 200,
+      "dry_van_or_flatbed_usd": 150,
+      "requirements": [
+        "on_time_or_on_time_eta",
+        "compliant_equipment",
+        "timely_report",
+        "remain_near_facility_until_released"
+      ]
+    },
+    "lumper": {
+      "amount_basis": "valid_receipt",
+      "claim_deadline_hours_after_delivery": 24,
+      "denied_if_rate_confirmation_prohibits": true
+    },
+    "driver_assist": null
+  }
+}

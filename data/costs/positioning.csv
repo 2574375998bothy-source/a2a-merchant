@@ -1,0 +1,4 @@
+source_id,from_city,to_city,road_miles
+la_sm,Los Angeles CA,Santa Maria CA,159
+sea_yak,Seattle WA,Yakima WA,143
+sea_la,Seattle WA,Los Angeles CA,1135

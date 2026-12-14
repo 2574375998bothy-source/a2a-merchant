@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { Fault } from '../../contracts.ts'
-import type { Merchant } from '../../coordination/task-manager/index.ts'
+import { backhaulProtocol } from './backhaul.ts'
+import type { BackhaulManager, Merchant } from '../../coordination/task-manager/index.ts'
 import { authenticate, assertCredentials, type Credentials } from '../../security-governance/authn-authz/index.ts'
 import { protocol } from './protocols.ts'
 import { api } from './rest.ts'
@@ -43,6 +44,15 @@ function json(res: ServerResponse, result: ProtocolResponse) {
 }
 
 export function gateway(merchant: Merchant, credentials?: Credentials) {
+  return serverFor({ merchant }, credentials)
+}
+
+export function backhaulGateway(backhaul: BackhaulManager, credentials: Credentials) {
+  if (!credentials) throw new Error('冷链服务需要货主和车队凭证')
+  return serverFor({ backhaul }, credentials)
+}
+
+function serverFor(service: { merchant: Merchant } | { backhaul: BackhaulManager }, credentials?: Credentials) {
   assertCredentials(credentials)
   return createServer({ requestTimeout: 15_000 }, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
@@ -65,16 +75,23 @@ export function gateway(merchant: Merchant, credentials?: Credentials) {
       }
 
       const body = await parseBody(req)
+      const identity = () => authenticate(req.headers, credentials)
+      if ('backhaul' in service) {
+        const result = backhaulProtocol({ method, path, body, baseUrl, headers: req.headers }, service.backhaul, identity)
+        if (result) return json(res, result)
+        throw new Fault(404, 'NOT_FOUND', 'Unknown backhaul route')
+      }
+      const { merchant } = service
       const result = protocol({
         method, path, body, baseUrl, merchant, headers: req.headers,
-        authenticate: () => authenticate(req.headers, credentials)
+        authenticate: identity
       })
       if (result) return json(res, result)
       if (method === 'GET' && path === '/api/catalog') {
         return json(res, { status: 200, body: merchant.catalog() })
       }
       if (path.startsWith('/api/')) {
-        return json(res, { status: 200, body: api(merchant, authenticate(req.headers, credentials), method, path, body) })
+        return json(res, { status: 200, body: api(merchant, identity(), method, path, body) })
       }
       throw new Fault(404, 'NOT_FOUND', '未找到请求的资源')
     } catch (error) {

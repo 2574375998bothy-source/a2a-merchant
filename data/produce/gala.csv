@@ -1,0 +1,17 @@
+source_id,report_date,market,location,season,origin_state,variety,grade,pack,count_per_carton,appearance,low_usd_per_carton,high_usd_per_carton,mostly_low_usd_per_carton,mostly_high_usd_per_carton
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,64,unspecified,32.95,41.95,34.95,37.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,64,fine,34.95,42.95,38.95,42.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,72,unspecified,32.95,41.95,34.95,37.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,72,fine,34.95,42.95,38.95,42.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,80,unspecified,32.95,41.95,34.95,37.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,80,fine,34.95,42.95,38.95,42.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,88,unspecified,31.95,37.95,32.95,35.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,88,fine,32.95,38.95,35.95,38.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,100,unspecified,26.40,31.95,26.40,29.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,100,fine,28.95,32.95,29.95,32.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,113,unspecified,25.40,28.95,,
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,113,fine,27.95,32.95,29.40,32.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,125,unspecified,23.95,28.95,25.40,28.95
+usda_fob,2026-08-12,shipping_point,Yakima Valley and Wenatchee District,2025,WA,Gala,WA Extra Fancy,cartons tray pack,125,fine,24.95,30.95,27.95,30.95
+usda_terminal,2026-08-26,terminal,Los Angeles,,WA,Gala,WA Extra Fancy,cartons tray pack,72,fine,46.00,46.00,,
+usda_terminal,2026-08-26,terminal,Los Angeles,,WA,Gala,WA Extra Fancy,cartons tray pack,88,fine,40.00,42.00,,

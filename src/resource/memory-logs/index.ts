@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import {
   Fault, type Actor, type AuditEntry, type AuditWrite, type Proposal, type RecordState,
-  type Room, type Status
+  type Room, type Status, type BackhaulProposal
 } from '../../contracts.ts'
 import { transaction } from './database.ts'
 import { PlanningJobs } from './jobs.ts'
@@ -10,7 +10,7 @@ import { roomColumns } from './rooms.ts'
 export { openDatabase } from './database.ts'
 export type { Claim } from './jobs.ts'
 
-export class MemoryLogs {
+export class MemoryLogs<P extends Proposal | BackhaulProposal = Proposal> {
   readonly jobs: PlanningJobs
   readonly #db: DatabaseSync
   readonly #clock: () => number
@@ -94,7 +94,7 @@ export class MemoryLogs {
     return rows.map(row => String(row.id))
   }
 
-  task(actor: Actor, id: string): Omit<RecordState, 'orderId'> {
+  task(actor: Actor, id: string): Omit<RecordState, 'orderId' | 'proposal'> & { proposal: P } {
     const row = this.#db.prepare(`
       SELECT t.id, t.room_id AS roomId, t.version, t.status, t.reason,
              t.updated_at AS updatedAt, p.snapshot
@@ -107,7 +107,7 @@ export class MemoryLogs {
     return { ...state, proposal: JSON.parse(snapshot) }
   }
 
-  events(actor: Actor, record: RecordState): AuditEntry[] {
+  events(actor: Actor, record: Pick<RecordState, 'id' | 'version'>): AuditEntry[] {
     return this.#db.prepare(`
       SELECT e.type, e.label, e.actor, e.at, e.version, e.task_status,
              CASE WHEN ?='merchant' THEN e.note END AS note,
@@ -127,7 +127,7 @@ export class MemoryLogs {
     }))
   }
 
-  saveProposal(taskId: string, roomId: string, version: number, proposal: Proposal, at: string) {
+  saveProposal(taskId: string, roomId: string, version: number, proposal: P, at: string) {
     const { status, reason } = proposal.plan
     this.#db.prepare(`
       INSERT INTO tasks VALUES (?, ?, ?, ?, ?, ?)

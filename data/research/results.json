@@ -1,0 +1,92 @@
+{
+  "reference_date": "2026-09-01",
+  "use": "research_only_not_an_authorized_quote",
+  "currency": "USD",
+  "price": {
+    "source_ids": [
+      "usda_aug25",
+      "lane_mostly"
+    ],
+    "weekly_matches": 51,
+    "matches_explaining_midpoint_difference": 35,
+    "unpaired_tuesdays": [
+      "2025-12-23"
+    ],
+    "prior_reports": [
+      "2026-07-21",
+      "2026-07-28",
+      "2026-08-04",
+      "2026-08-11",
+      "2026-08-18",
+      "2026-08-25"
+    ],
+    "mostly_band_usd": [
+      2500,
+      2900
+    ],
+    "reference_usd": 2700,
+    "dec08_comparison_only_usd": 4650
+  },
+  "shipper": {
+    "budget": 2550.0,
+    "headroom": -150.0,
+    "min_sale_per_sellable_carton": 41.15,
+    "freight_per_loaded_carton": 2.7
+  },
+  "carrier": {
+    "marten_fy25": {
+      "reported_blended_cost_per_mile": 2.738495,
+      "nonfuel_excluding_equipment_gain_per_mile": 2.241491,
+      "hindsight_only": false,
+      "nonfuel_per_mile": 2.19356,
+      "direct_empty": 3265.91,
+      "backhaul": 4389.34,
+      "cycle": 8221.52,
+      "additional_allocated_cost": 1123.43,
+      "improvement_vs_empty": 1576.57,
+      "cycle_balance": -521.52,
+      "min_outbound_net_to_break_even": 5521.52,
+      "min_return_gross_to_break_even": 3221.52
+    },
+    "marten_26h1": {
+      "reported_blended_cost_per_mile": 2.985779,
+      "nonfuel_excluding_equipment_gain_per_mile": 2.280239,
+      "hindsight_only": false,
+      "nonfuel_per_mile": 2.255538,
+      "direct_empty": 3336.26,
+      "backhaul": 4475.67,
+      "cycle": 8382.79,
+      "additional_allocated_cost": 1139.42,
+      "improvement_vs_empty": 1560.58,
+      "cycle_balance": -682.79,
+      "min_outbound_net_to_break_even": 5682.79,
+      "min_return_gross_to_break_even": 3382.79
+    },
+    "marten_26q3": {
+      "reported_blended_cost_per_mile": 3.373898,
+      "nonfuel_excluding_equipment_gain_per_mile": 2.465154,
+      "hindsight_only": true,
+      "nonfuel_per_mile": 2.413898,
+      "direct_empty": 3515.99,
+      "backhaul": 4696.27,
+      "cycle": 8794.84,
+      "additional_allocated_cost": 1180.27,
+      "improvement_vs_empty": 1519.73,
+      "cycle_balance": -1094.84,
+      "min_outbound_net_to_break_even": 6094.84,
+      "min_return_gross_to_break_even": 3794.84
+    },
+    "atri": {
+      "hindsight_only": false,
+      "nonfuel_per_mile": 1.854,
+      "direct_empty": 2880.51,
+      "backhaul": 3916.33,
+      "cycle": 7337.98,
+      "additional_allocated_cost": 1035.82,
+      "improvement_vs_empty": 1664.18,
+      "cycle_balance": 362.02,
+      "min_outbound_net_to_break_even": 4637.99,
+      "min_return_gross_to_break_even": 2337.99
+    }
+  }
+}

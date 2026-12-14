@@ -1,0 +1,28 @@
+{
+  "raw_records": 13767,
+  "cleaned_records": 13073,
+  "merged_extra_records": 694,
+  "usable_ranges": 13024,
+  "flags": {
+    "merged_region": 694,
+    "midpoint_diff": 4660,
+    "missing_distance": 664,
+    "missing_high": 44,
+    "review_range": 5,
+    "source_year_diff": 134
+  },
+  "corridor": {
+    "return_periods": 152,
+    "paired_periods": 31,
+    "first": "2024-01-02",
+    "last": "2026-12-08",
+    "midpoint_differences": 52
+  },
+  "prior_center_in_range_common_sample": {
+    "1": 127,
+    "4": 119,
+    "8": 106,
+    "13": 103
+  },
+  "common_sample_periods": 139
+}

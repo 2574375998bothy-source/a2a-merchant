@@ -2,6 +2,24 @@
 
 A2A Merchant 是一个面向商家的智能体服务。消费者通过自己的个人 Agent 提出需求和确认交易，商家 Agent 代表商家完成询价、协商和业务执行。超出日常授权的请求由商家审批，商家也可以在管理后台查看任务、异常和运行成本。
 
+## 美国西海岸冷链回程车
+
+[场景、数据与接口](docs/backhaul.md) · [公开数据和缺口](data/README.md) · [架构决定](docs/decisions/v0.2.md#adr-015)
+
+车队在西雅图完成北上订单，绕行雅基马装载 1,000 箱 Gala 苹果返回洛杉矶。货主 Agent 通过本机 A2A 请求还价，车队按空返成本、整趟收益和月台条件报价。车队批准 V2 后，货主新增司机协助，双方继续协商至 V4。只对当前已批准版本创建模拟预订。
+
+使用 Node.js 24.12 或更新的 24.x，无需外部密钥。PowerShell 可使用 `npm.cmd`。
+
+```sh
+npm run backhaul:demo -- --merchant
+npm run backhaul:demo -- --interactive
+npm run backhaul:demo -- --loss
+npm run backhaul:demo -- --delay
+npm run backhaul:demo -- --marten
+```
+
+默认演示自动扮演审批人，`--interactive` 由操作者逐次决定。每次使用新的内存库。需要持久化和独立身份时，`npm run backhaul:start` 启动本地 API，默认端口 4312。使用历史行情和明确的情境假设，不实际派车或支付。
+
 ## Architecture v0.2
 
 后端按六层、17 个模块组织。下表可直接打开模块说明、公开入口和测试。[文档导航](docs/README.md) · [系统调用关系](docs/architecture/v0.2.md) · [架构决策](docs/decisions/README.md) · [协作约定](AGENTS.md)

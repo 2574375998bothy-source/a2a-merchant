@@ -1,4 +1,4 @@
-import { negotiationSkill } from '../agent-skills/index.ts'
+import { backhaulSkill, negotiationSkill } from '../agent-skills/index.ts'
 
 export function agentCard(baseUrl: string) {
   return {
@@ -11,5 +11,12 @@ export function agentCard(baseUrl: string) {
     securityRequirements: [{ schemes: { buyer: { list: [] } } }],
     defaultInputModes: ['application/json'], defaultOutputModes: ['application/json'],
     skills: [negotiationSkill],
+  }
+}
+
+export function backhaulCard(baseUrl: string) {
+  return {
+    ...agentCard(baseUrl), name: 'Yakima apple backhaul · historical simulation',
+    description: backhaulSkill.description, skills: [backhaulSkill]
   }
 }

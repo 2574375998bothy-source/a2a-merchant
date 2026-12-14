@@ -243,3 +243,5 @@ export class TaskManager {
 
 // Gateway adapters consume only the public command and query surface.
 export type Merchant = Omit<TaskManager, 'settle' | 'stop'>
+
+export { BackhaulManager } from './backhaul.ts'

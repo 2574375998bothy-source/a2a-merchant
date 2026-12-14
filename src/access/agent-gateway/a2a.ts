@@ -1,4 +1,4 @@
-import { Fault, type Actor } from '../../contracts.ts'
+import { Fault, type Actor, type BackhaulTask } from '../../contracts.ts'
 import type { Merchant } from '../../coordination/task-manager/index.ts'
 import { identifier, object, type ProtocolRequest } from './wire.ts'
 
@@ -17,7 +17,7 @@ const states = {
   unavailable: 'TASK_STATE_INPUT_REQUIRED',
 }
 
-function asTask(task: Task) {
+export function asTask(task: Task | BackhaulTask) {
   return {
     id: task.id, contextId: task.roomId, status: { state: states[task.status] },
     artifacts: [{

@@ -1,0 +1,93 @@
+{
+  "kind": "private_operations_template",
+  "currency": "USD",
+  "status": "missing_enterprise_records",
+  "01_inventory": {
+    "label": "当前库存量",
+    "owner": "shipper",
+    "source_required": "库存系统按批次的可用量与锁定量",
+    "lot_id": null,
+    "warehouse_id": null,
+    "on_hand_cartons": null,
+    "reserved_cartons": null,
+    "unusable_unreserved_cartons": null,
+    "available_cartons": null,
+    "observed_at": null,
+    "record_id": null
+  },
+  "02_actual_purchase_cost": {
+    "label": "实际采购成本",
+    "owner": "shipper",
+    "source_required": "本批采购合同或发票，核对打托、预冷与折让",
+    "lot_id": null,
+    "purchased_cartons": null,
+    "net_goods_cost_usd": null,
+    "included_services": null,
+    "invoiced_at": null,
+    "record_id": null
+  },
+  "03_vehicle_location": {
+    "label": "车辆当前位置",
+    "owner": "carrier",
+    "source_required": "车辆定位或签收后调度确认",
+    "vehicle_id": null,
+    "location": null,
+    "available_from": null,
+    "deadhead_to_pickup_miles": null,
+    "observed_at": null,
+    "record_id": null
+  },
+  "04_orders": {
+    "label": "当前订单安排",
+    "shipper": {
+      "source_required": "本批销售订单、收货预约、已承诺服务和费用",
+      "lot_id": null,
+      "shipment_id": null,
+      "requested_cartons": null,
+      "confirmed_sale_cartons": null,
+      "confirmed_net_sale_usd": null,
+      "unsold_expected_net_revenue_usd": null,
+      "additional_handling_cost_usd": null,
+      "pickup_window": null,
+      "delivery_window": null,
+      "required_temperature_f": null,
+      "record_id": null,
+      "observed_at": null
+    },
+    "carrier": {
+      "source_required": "在途排班、下一订单与空返备选、车队内部成本记录",
+      "run_id": null,
+      "vehicle_id": null,
+      "driver_id": null,
+      "booked_windows": null,
+      "next_commitment": null,
+      "outbound_net_receipts_usd": null,
+      "alternative_contribution_usd": null,
+      "backhaul_deductions_usd": null,
+      "cost_excluding_fuel_usd_per_mile": null,
+      "empty_mpg_us": null,
+      "loaded_mpg_us": null,
+      "reefer_hours": null,
+      "reefer_us_gal_per_hour": null,
+      "route_verified": null,
+      "payload_verified": null,
+      "temperature_verified": null,
+      "record_id": null,
+      "observed_at": null
+    }
+  },
+  "05_driver_time": {
+    "label": "司机可用时间",
+    "owner": "carrier",
+    "source_required": "司机工时记录及调度排班",
+    "driver_id": null,
+    "run_id": null,
+    "remaining_drive_minutes": null,
+    "remaining_duty_minutes": null,
+    "next_rest_at": null,
+    "available_from": null,
+    "schedule_verified": null,
+    "observed_at": null,
+    "record_id": null
+  }
+}

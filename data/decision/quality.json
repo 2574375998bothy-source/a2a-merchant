@@ -1,0 +1,115 @@
+{
+  "scope": "offline_research",
+  "tables": {
+    "01_freight.csv": {
+      "rows": 203,
+      "start": "2023-08-15",
+      "end": "2026-12-08"
+    },
+    "02_purchase.csv": {
+      "rows": 136,
+      "start": "2023-08-23",
+      "end": "2026-09-02"
+    },
+    "03_sale.csv": {
+      "rows": 114,
+      "start": "2023-08-28",
+      "end": "2026-08-26"
+    },
+    "04_diesel_weekly.csv": {
+      "rows": 174,
+      "start": "2023-08-14",
+      "end": "2026-12-07"
+    },
+    "05_capacity.csv": {
+      "rows": 203,
+      "start": "2023-08-15",
+      "end": "2026-12-08"
+    }
+  },
+  "lanes": {
+    "return": 172,
+    "outbound": 31
+  },
+  "fuel_realtime_available": false,
+  "missing_business_groups": {
+    "02_operations/inputs.template.json": {
+      "01_inventory": "当前库存量",
+      "02_actual_purchase_cost": "实际采购成本",
+      "03_vehicle_location": "车辆当前位置",
+      "04_orders": "当前订单安排",
+      "05_driver_time": "司机可用时间"
+    },
+    "03_authorization/rules.template.json": {
+      "01_min_profit": "最低利润要求",
+      "02_max_discount": "最大折扣权限",
+      "03_purchase_budget": "最高采购预算",
+      "04_payment_approval": "付款审批权限",
+      "05_risk_tolerance": "风险接受程度"
+    }
+  },
+  "as_of_rows": 136,
+  "comparison_only_rows": 110,
+  "lookback_days": 7,
+  "complete_market_rows": 110,
+  "as_of_missing": {
+    "sale_usd": 25,
+    "return_freight_usd": 2,
+    "diesel_usd": 0,
+    "availability": 2
+  },
+  "negotiation_event_count": 32,
+  "excluded_apple_records": [
+    {
+      "date": "2026-05-08",
+      "market": "WA",
+      "reason": "unverified_column",
+      "source": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2412/2026-05-08/1323379/ams_2412_01551.pdf#page=1"
+    },
+    {
+      "date": "2025-11-07",
+      "market": "LA",
+      "reason": "appearance_not_confirmed",
+      "source": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2306/2025-11-07/1284486/ams_2306_01426.pdf#page=2"
+    },
+    {
+      "date": "2025-12-16",
+      "market": "LA",
+      "reason": "appearance_not_confirmed",
+      "source": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2306/2025-12-16/1292515/ams_2306_01451.pdf#page=2"
+    },
+    {
+      "date": "2026-03-17",
+      "market": "LA",
+      "reason": "appearance_not_confirmed",
+      "source": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2306/2026-03-17/1311321/ams_2306_01510.pdf#page=2"
+    },
+    {
+      "date": "2026-04-06",
+      "market": "LA",
+      "reason": "appearance_not_confirmed",
+      "source": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2306/2026-04-06/1315773/ams_2306_01524.pdf#page=2"
+    },
+    {
+      "date": "2026-05-26",
+      "market": "LA",
+      "reason": "duplicate_report",
+      "source": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2306/2026-05-26/1326936/ams_2306_01559.pdf#page=2"
+    },
+    {
+      "date": "2026-08-12",
+      "market": "WA",
+      "reason": "duplicate_report",
+      "source": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2412/2026-08-12/1344278/ams_2412_01616.pdf"
+    },
+    {
+      "date": "2026-08-26",
+      "market": "LA",
+      "reason": "duplicate_report",
+      "source": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2306/2026-08-26/1347353/ams_2306_01621.pdf#page=2"
+    }
+  ],
+  "excluded_secondary_freight_dates": [
+    "2025-12-23"
+  ]
+}

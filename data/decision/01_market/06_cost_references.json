@@ -1,0 +1,337 @@
+{
+  "use": "external_reference_only",
+  "vehicle": {
+    "operating": {
+      "source_id": "atri",
+      "observation_year": 2025,
+      "scope": "US industry average",
+      "total_usd_per_mile": 2.336,
+      "excluding_fuel_usd_per_mile": 1.854,
+      "alternatives_not_additive": true
+    },
+    "fuel_economy": {
+      "source_id": "ornl",
+      "report_year": 2012,
+      "vehicle": "class_8",
+      "grade_pct": [
+        -1,
+        1
+      ],
+      "speed_mph": 65,
+      "groups": [
+        {
+          "gross_weight_lb": [
+            30000,
+            40000
+          ],
+          "mean_weight_lb": 34285,
+          "mpg_us": 9.5
+        },
+        {
+          "gross_weight_lb": [
+            70000,
+            80000
+          ],
+          "mean_weight_lb": 73248,
+          "mpg_us": 7.9
+        }
+      ]
+    },
+    "refrigeration": {
+      "source_id": "carb",
+      "report_year": 2022,
+      "diesel_us_gal_per_operating_hour": 0.8
+    }
+  },
+  "mixed_truckload_fleet": [
+    {
+      "period": "2025-FY",
+      "source_id": "marten_fy25",
+      "total_usd_per_mile": 2.738495,
+      "excluding_fuel_usd_per_mile": 2.19356,
+      "hindsight_for_demo": false
+    },
+    {
+      "period": "2026-H1",
+      "source_id": "marten_26h1",
+      "total_usd_per_mile": 2.985779,
+      "excluding_fuel_usd_per_mile": 2.255538,
+      "hindsight_for_demo": false
+    },
+    {
+      "period": "2026-Q3",
+      "source_id": "marten_26q3",
+      "total_usd_per_mile": 3.373898,
+      "excluding_fuel_usd_per_mile": 2.413898,
+      "hindsight_for_demo": true
+    }
+  ],
+  "positioning": [
+    {
+      "source_id": "la_sm",
+      "from_city": "Los Angeles CA",
+      "to_city": "Santa Maria CA",
+      "road_miles": 159
+    },
+    {
+      "source_id": "sea_yak",
+      "from_city": "Seattle WA",
+      "to_city": "Yakima WA",
+      "road_miles": 143
+    },
+    {
+      "source_id": "sea_la",
+      "from_city": "Seattle WA",
+      "to_city": "Los Angeles CA",
+      "road_miles": 1135
+    }
+  ],
+  "handling": {
+    "carton": {
+      "source_id": "wa_pack",
+      "standard_weight_lb": 40,
+      "size_code": "count_per_carton",
+      "exclude_pallet_and_packaging_from_payload_estimate": true
+    },
+    "shipping_point": {
+      "source_id": "usda_fob",
+      "basis": "FOB or delivered sales converted to shipping point basis",
+      "includes": [
+        "palletizing",
+        "cooling"
+      ]
+    },
+    "transit_guidance": {
+      "source_id": "usda_transit",
+      "commodity": "apples",
+      "typical_fahrenheit": [
+        30,
+        32
+      ],
+      "exceptions": {
+        "varieties": [
+          "Cortland",
+          "McIntosh",
+          "Yellow Newtown"
+        ],
+        "fahrenheit": [
+          38,
+          40
+        ]
+      },
+      "relative_humidity_pct": [
+        90,
+        95
+      ],
+      "requires_product_and_contract_confirmation": true
+    }
+  },
+  "third_party_terms": {
+    "snapshot_on": "2026-12-13",
+    "effective_from": null,
+    "currency": "USD",
+    "contract_required": true,
+    "shipper_charges": {
+      "source_id": "uf_shipper",
+      "payer": "shipper",
+      "payee": "Uber Freight",
+      "detention": {
+        "free_minutes": 120,
+        "usd_per_hour": 50,
+        "round_up_minutes": 15,
+        "cap_usd": 250
+      },
+      "layover": {
+        "usd_per_day": 250
+      },
+      "truck_order_not_used": {
+        "reefer_usd": 200,
+        "dry_van_or_flatbed_usd": 150,
+        "minimum_cancellation_notice_hours_to_avoid_charge": 24
+      },
+      "driver_assist": {
+        "usd_per_facility": 75,
+        "scope": "loading or unloading pallets"
+      },
+      "amount_requires_confirmation": [
+        "trailer wash",
+        "tolls",
+        "scale tickets",
+        "lumper",
+        "unplanned deviation",
+        "significant weight differences",
+        "late fees",
+        "permits",
+        "TWIC escort",
+        "pinwheeling"
+      ],
+      "extra_costs_must_be_in_carrier_notes": true
+    },
+    "carrier_payments": {
+      "source_id": "uf_carrier",
+      "payer": "Uber Freight",
+      "payee": "carrier",
+      "shared_requirements": [
+        "on_time",
+        "clean_odorless_trailer",
+        "compliant_equipment"
+      ],
+      "detention": {
+        "clock_start": "scheduled_appointment",
+        "free_minutes": 120,
+        "usd_per_hour": 40,
+        "round_up_minutes": null,
+        "max_paid_hours": 5,
+        "claim_deadline_hours_after_delivery": 24,
+        "proof_any": [
+          "location_updates_at_arrival",
+          "facility_printed_or_signed_in_out_times"
+        ],
+        "notification_lead_minutes_if_no_location_sharing": 30
+      },
+      "layover": {
+        "usd_per_day": 200,
+        "cannot_combine_with_detention_at_same_stop_and_time": true
+      },
+      "truck_order_not_used": {
+        "reefer_usd": 200,
+        "dry_van_or_flatbed_usd": 150,
+        "requirements": [
+          "on_time_or_on_time_eta",
+          "compliant_equipment",
+          "timely_report",
+          "remain_near_facility_until_released"
+        ]
+      },
+      "lumper": {
+        "amount_basis": "valid_receipt",
+        "claim_deadline_hours_after_delivery": 24,
+        "denied_if_rate_confirmation_prohibits": true
+      },
+      "driver_assist": null
+    }
+  },
+  "warehouse_and_sorting": {
+    "carton_layout": {
+      "cartons_per_pallet": 40,
+      "pallets_per_trailer": 25,
+      "gross_carton_lb": 42,
+      "scope": "2003 年华盛顿苹果包装案例第 5–6 页，纸箱每层 5 箱共 8 层，装载方案示例。须再确认托高、载重、气流、仓库标准托定义。",
+      "source": "https://www.fibrebox.org/assets/2025/08/CaseStudy_WashingtonApples.pdf#page=6"
+    },
+    "storage": {
+      "month": "2026-11",
+      "usd_per_standard_pallet_in_and_out": 15,
+      "usd_per_pallet_day": 2.5,
+      "minimum_usd_per_truck": 75,
+      "consolidation_per_pallet": 35,
+      "scope": "RISUS，洛杉矶地区 Vernon 冷库，假定进出合并计一次，最低费视作保底。拆并托另计，非逐果分拣。历史演示日之后的挂牌价。",
+      "source": "https://risusllc.com/services/cold-storage"
+    },
+    "wage": {
+      "month": "2023-05",
+      "mean_usd_hour": 19.03,
+      "median_usd_hour": 19.33,
+      "scope": "BLS 洛杉矶都市区 45-2041 农产品分级与分拣工，工资不含雇主负担和外包加价。",
+      "source": "https://www.bls.gov/oes/2023/May/oes_31080.htm"
+    },
+    "sorting": {
+      "low_grade_pct": [
+        10,
+        15,
+        25,
+        35,
+        45
+      ],
+      "fruit_per_worker_hour": [
+        9500,
+        7164,
+        5302,
+        4500,
+        4056
+      ],
+      "scope": "USDA MRR 230 表 8，1958 年浮辊分选台估算，88 规格。低等级果占比不是运输损耗，工时只覆盖分选。",
+      "source": "https://ageconsearch.umn.edu/record/310681/files/mrr230.pdf"
+    }
+  },
+  "stress_only": {
+    "market_transport_loss": {
+      "market_transport_pct": 0.91,
+      "half_width_pp": 0.4094,
+      "farm_transport_pct": 0.62,
+      "wholesale_pct": 0.39,
+      "total_chain_pct": 9.51,
+      "scope": "印度 NABCONS 全国苹果调查，表 6.4，误差为 1.96 倍标准误。仅作异地压力参数，不能直接用作美国实际货损。",
+      "source": "https://www.mofpi.gov.in/api/documents/file/phl_study_final_report_07.12.2022_2.pdf#page=107"
+    }
+  },
+  "sources": {
+    "atri": {
+      "publisher_and_title": "American Transportation Research Institute · 2026 operational costs",
+      "url": "https://truckingresearch.org/2026/07/new-atri-report-details-accelerating-costs-and-low-profitability-despite-cuts/",
+      "scope": "2026-07，2025 全美行业每英里均值及剔除燃油后的均值，非冷藏专项"
+    },
+    "ornl": {
+      "publisher_and_title": "US DOE · 2012 Vehicle Technologies Market Report",
+      "url": "https://tedb.ornl.gov/downloads/archive/2012_Vehicle_Technologies_Market_Report.pdf#page=93",
+      "scope": "正文 77 页表 10，平路约 65 mph，按总重分组的 8 级货车样本"
+    },
+    "carb": {
+      "publisher_and_title": "California Air Resources Board · 2022 TRU Technology Assessment",
+      "url": "https://ww2.arb.ca.gov/sites/default/files/2022-10/CARB%202022%20TRU%20Technology%20Assessment%2010-14-22.pdf#page=61",
+      "scope": "注 129，柴油运输冷机典型油耗"
+    },
+    "la_sm": {
+      "publisher_and_title": "Travelmath · Los Angeles → Santa Maria",
+      "url": "https://www.travelmath.com/drive-distance/from/Los+Angeles%2C+CA/to/Santa+Maria%2C+CA",
+      "scope": "城市间道路里程，非货车实测"
+    },
+    "sea_yak": {
+      "publisher_and_title": "Travelmath · Seattle → Yakima",
+      "url": "https://www.travelmath.com/drive-distance/from/Seattle%2C+WA/to/Yakima%2C+WA",
+      "scope": "城市间道路里程，非货车实测"
+    },
+    "sea_la": {
+      "publisher_and_title": "Travelmath · Seattle → Los Angeles",
+      "url": "https://www.travelmath.com/drive-distance/from/Seattle%2C+WA/to/Los+Angeles%2C+CA",
+      "scope": "城市间道路里程，非货车实测"
+    },
+    "wa_pack": {
+      "publisher_and_title": "Washington Apple Commission · Our Standards",
+      "url": "https://waapple.org/standards/",
+      "scope": "Sizing，按标准 40 磅纸箱中的苹果个数划分规格"
+    },
+    "usda_fob": {
+      "publisher_and_title": "USDA AMS · YA_FV110",
+      "url": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2412/2026-08-12/1344278/ams_2412_01616.pdf#page=1",
+      "scope": "2026-08-12，Yakima Valley and Wenatchee District，2025 产季，GALA / WA Extra Fancy / cartons tray pack，含预冷及打托"
+    },
+    "usda_transit": {
+      "publisher_and_title": "USDA AMS · Protecting Perishable Foods During Transport by Truck",
+      "url": "https://www.ams.usda.gov/sites/default/files/media/Protecting%20Perishable%20Foods%20During%20Transport%20by%20Truck.pdf#page=40",
+      "scope": "Apples / Recommended transport conditions，按品种复核"
+    },
+    "uf_shipper": {
+      "publisher_and_title": "Uber Freight · Accessorial Policy for Shippers",
+      "url": "https://help.uber.com/en/freight/shipper/article/what-is-uber-freight%E2%80%99s-accessorial-policy?nodeId=87452ee8-b391-417f-ae21-2585595475fc",
+      "scope": "货主端，Uber Freight Shipping 交由 Uber Freight brokerage 的货物，取 USD 部分"
+    },
+    "uf_carrier": {
+      "publisher_and_title": "Uber Freight · Accessorial Policy for Carriers",
+      "url": "https://help.uber.com/freight/carrier/article/what-is-uber-freight%E2%80%99s-accessorial-policy?nodeId=993f6166-3606-40af-bdbd-ab27905c0567",
+      "scope": "承运人端，Uber Freight brokerage 非危险品，USD 部分。排除其他关联经纪商"
+    },
+    "marten_fy25": {
+      "url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926005971/mrtn20251231_10k.htm",
+      "scope": "2025 Form 10-K，Truckload Segment 运营统计及分部损益表，车队构成见 Item 1"
+    },
+    "marten_26h1": {
+      "url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926026046/mrtn20260630_10q.htm",
+      "scope": "2026 年第二季度 10-Q，使用 Six Months Ended June 30 的整车分部数据"
+    },
+    "marten_26q3": {
+      "url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926035386/mrtn20260930_10q.htm",
+      "scope": "2026 年三季度 10-Q，只取单季。事后对照，不用于 9 月 1 日报价"
+    }
+  }
+}

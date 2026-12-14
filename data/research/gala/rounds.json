@@ -1,0 +1,265 @@
+{
+  "scope": "TruckersReport 论坛及评论中的个人回忆或转引，按事件重述，非录音、平台日志或已验证结算。post_period 为发帖或引用时间。B 表示安排运输或买运力的一方，C 表示承运方。接受和拒绝事件中的金额为被回应的价格，null 表示未报新价。",
+  "cases": [
+    {
+      "id": "ga",
+      "post_period": "2018-04",
+      "miles": 1100,
+      "note": "乔治亚州 Albany，同次询价还可选孟菲斯。承运人考虑目的地续单与等待成本。",
+      "source": "https://www.thetruckersreport.com/truckingindustryforum/threads/finally-got-my-own-truck.332033/page-169",
+      "events": [
+        {
+          "turn": 1,
+          "side": "B",
+          "action": "offer",
+          "usd": 2200
+        },
+        {
+          "turn": 2,
+          "side": "C",
+          "action": "counter",
+          "usd": 2800
+        },
+        {
+          "turn": 3,
+          "side": "B",
+          "action": "counter",
+          "usd": 2400
+        },
+        {
+          "turn": 4,
+          "side": "C",
+          "action": "counter",
+          "usd": 2600
+        },
+        {
+          "turn": 5,
+          "side": "B",
+          "action": "accept",
+          "usd": 2600
+        }
+      ]
+    },
+    {
+      "id": "memphis",
+      "post_period": "2018-04",
+      "miles": 600,
+      "note": "与 ga 互斥的选项，承运人同时要求提前交货。",
+      "source": "https://www.thetruckersreport.com/truckingindustryforum/threads/finally-got-my-own-truck.332033/page-169",
+      "events": [
+        {
+          "turn": 1,
+          "side": "B",
+          "action": "offer",
+          "usd": 1000,
+          "reason": "周四 14 时到货"
+        },
+        {
+          "turn": 2,
+          "side": "C",
+          "action": "counter",
+          "usd": 1300,
+          "reason": "改为中午到货，另一路线成交"
+        }
+      ]
+    },
+    {
+      "id": "sd",
+      "post_period": "2018-04",
+      "miles": 1450,
+      "note": "同一发帖人的另一票。前三个数为其描述的货源报价变化，无法确认是专门向该车队报价。",
+      "source": "https://www.thetruckersreport.com/truckingindustryforum/threads/finally-got-my-own-truck.332033/page-169",
+      "events": [
+        {
+          "turn": 1,
+          "side": "B",
+          "action": "listing",
+          "usd": 2500
+        },
+        {
+          "turn": 2,
+          "side": "B",
+          "action": "listing",
+          "usd": 3000
+        },
+        {
+          "turn": 3,
+          "side": "B",
+          "action": "listing",
+          "usd": 3100
+        },
+        {
+          "turn": 4,
+          "side": "C",
+          "action": "offer",
+          "usd": 3900
+        },
+        {
+          "turn": 5,
+          "side": "B",
+          "action": "reject",
+          "usd": 3900
+        },
+        {
+          "turn": 6,
+          "side": "B",
+          "action": "reopen",
+          "usd": null,
+          "reason": "约 20 分钟后联系承运人"
+        },
+        {
+          "turn": 7,
+          "side": "C",
+          "action": "counter",
+          "usd": 3650
+        },
+        {
+          "turn": 8,
+          "side": "B",
+          "action": "reject",
+          "usd": 3650
+        }
+      ]
+    },
+    {
+      "id": "mountain",
+      "post_period": "2020-08",
+      "miles": 400,
+      "note": "山区线，装货耗时。发帖人转述的货主支付 1200 美元不属于双方任何一轮。",
+      "source": "https://www.thetruckersreport.com/truckingindustryforum/threads/okay-how-much-money-you-brokers-make-moving-loads.1960696/page-5",
+      "events": [
+        {
+          "turn": 1,
+          "side": "B",
+          "action": "offer",
+          "usd": 800
+        },
+        {
+          "turn": 2,
+          "side": "C",
+          "action": "counter",
+          "usd": 1000
+        },
+        {
+          "turn": 3,
+          "side": "B",
+          "action": "hold",
+          "usd": 800
+        },
+        {
+          "turn": 4,
+          "side": "C",
+          "action": "counter",
+          "usd": 950
+        },
+        {
+          "turn": 5,
+          "side": "B",
+          "action": "hold",
+          "usd": 800
+        },
+        {
+          "turn": 6,
+          "side": "C",
+          "action": "walk_away",
+          "usd": null
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "post_period": "2015-01",
+      "miles": 442,
+      "note": "天气相关。仅能确认经纪人回拨表示可接受，未见承运人再次确认或签单。",
+      "source": "https://www.thetruckersreport.com/truckingindustryforum/threads/how-do-you-respond-to-a-crazy-low-rate-from-a-broker.271170/page-2",
+      "events": [
+        {
+          "turn": 1,
+          "side": "B",
+          "action": "offer",
+          "usd": 600
+        },
+        {
+          "turn": 2,
+          "side": "C",
+          "action": "counter",
+          "usd": 2000
+        },
+        {
+          "turn": 3,
+          "side": "B",
+          "action": "reject",
+          "usd": 2000
+        },
+        {
+          "turn": 4,
+          "side": "B",
+          "action": "reopen",
+          "usd": 2000,
+          "reason": "约 45 分钟后表示能接受"
+        }
+      ]
+    },
+    {
+      "id": "repeat",
+      "post_period": "2020-05",
+      "miles": 185,
+      "note": "同类新货两票的每票价。前单 1200 仅作参照，最后成交情况未知。",
+      "source": "https://www.thetruckersreport.com/news/ooida-wants-freight-brokers-tell-much-theyre-making-off/",
+      "events": [
+        {
+          "turn": 1,
+          "side": "C",
+          "action": "offer",
+          "usd": 1200
+        },
+        {
+          "turn": 2,
+          "side": "B",
+          "action": "counter",
+          "usd": 635
+        },
+        {
+          "turn": 3,
+          "side": "C",
+          "action": "request_increase",
+          "usd": null,
+          "reason": "引用上次价格，未明确新数值"
+        },
+        {
+          "turn": 4,
+          "side": "B",
+          "action": "counter",
+          "usd": 675
+        }
+      ]
+    },
+    {
+      "id": "fax",
+      "post_period": "2009",
+      "miles": 900,
+      "note": "车主表示对方接受后传真了文件。未获得文件原件。",
+      "source": "https://www.thetruckersreport.com/truckingindustryforum/threads/what-is-cheap-freight.96622/page-6",
+      "events": [
+        {
+          "turn": 1,
+          "side": "B",
+          "action": "listing",
+          "usd": 1000
+        },
+        {
+          "turn": 2,
+          "side": "C",
+          "action": "counter",
+          "usd": 1400
+        },
+        {
+          "turn": 3,
+          "side": "B",
+          "action": "accept",
+          "usd": 1400
+        }
+      ]
+    }
+  ]
+}

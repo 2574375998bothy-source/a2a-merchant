@@ -1,0 +1,99 @@
+{
+  "loss": {
+    "market_transport_pct": 0.91,
+    "half_width_pp": 0.4094,
+    "farm_transport_pct": 0.62,
+    "wholesale_pct": 0.39,
+    "total_chain_pct": 9.51,
+    "scope": "印度 NABCONS 全国苹果调查，表 6.4，误差为 1.96 倍标准误。仅作异地压力参数，不能直接用作美国实际货损。",
+    "source": "https://www.mofpi.gov.in/api/documents/file/phl_study_final_report_07.12.2022_2.pdf#page=107"
+  },
+  "bruising": {
+    "year": 1965,
+    "shipments": 12,
+    "boxes_per_pack_per_shipment": 2,
+    "unit": "percent_fruit_bruised",
+    "columns": [
+      "slight",
+      "damage",
+      "serious",
+      "total"
+    ],
+    "deep_pulp": [
+      16.8,
+      1.1,
+      0.2,
+      18.1
+    ],
+    "shallow_plastic": [
+      16.6,
+      1.7,
+      0.5,
+      18.8
+    ],
+    "shallow_pulp": [
+      22.6,
+      3.6,
+      0.8,
+      27
+    ],
+    "scope": "USDA MRR 873 表 7，华盛顿州 Golden Delicious 运往东部批发市场，到货碰伤按果数统计，非报废率。",
+    "source": "https://ageconsearch.umn.edu/record/313640/files/mrr873.pdf#page=12"
+  },
+  "yakima_test": {
+    "marked_fruits": 800,
+    "scope": "美国专利申请 US20040260587A1 第 0127–0143 段，雅基马经波特兰往返试验，88 规格 Red / Golden Delicious 装车前标记、返回后复验。试验包装，不能从全批仍符合等级推断零损耗。",
+    "source": "https://patentimages.storage.googleapis.com/9c/b5/38/181d21a335641e/US20040260587A1.pdf#page=24"
+  },
+  "carton_layout": {
+    "cartons_per_pallet": 40,
+    "pallets_per_trailer": 25,
+    "gross_carton_lb": 42,
+    "scope": "2003 年华盛顿苹果包装案例第 5–6 页，纸箱每层 5 箱共 8 层，装载方案示例。须再确认托高、载重、气流、仓库标准托定义。",
+    "source": "https://www.fibrebox.org/assets/2025/08/CaseStudy_WashingtonApples.pdf#page=6"
+  },
+  "storage": {
+    "month": "2026-11",
+    "usd_per_standard_pallet_in_and_out": 15,
+    "usd_per_pallet_day": 2.5,
+    "minimum_usd_per_truck": 75,
+    "consolidation_per_pallet": 35,
+    "scope": "RISUS，洛杉矶地区 Vernon 冷库，假定进出合并计一次，最低费视作保底。拆并托另计，非逐果分拣。历史演示日之后的挂牌价。",
+    "source": "https://risusllc.com/services/cold-storage"
+  },
+  "wage": {
+    "month": "2023-05",
+    "mean_usd_hour": 19.03,
+    "median_usd_hour": 19.33,
+    "scope": "BLS 洛杉矶都市区 45-2041 农产品分级与分拣工，工资不含雇主负担和外包加价。",
+    "source": "https://www.bls.gov/oes/2023/May/oes_31080.htm"
+  },
+  "sorting": {
+    "low_grade_pct": [
+      10,
+      15,
+      25,
+      35,
+      45
+    ],
+    "fruit_per_worker_hour": [
+      9500,
+      7164,
+      5302,
+      4500,
+      4056
+    ],
+    "scope": "USDA MRR 230 表 8，1958 年浮辊分选台估算，88 规格。低等级果占比不是运输损耗，工时只覆盖分选。",
+    "source": "https://ageconsearch.umn.edu/record/310681/files/mrr230.pdf"
+  },
+  "assumptions": {
+    "cartons": 1000,
+    "fruit_per_carton": 88,
+    "storage_days": 2,
+    "residual_usd": 0,
+    "demo_freight_usd": 2700,
+    "demo_wa": 37.45,
+    "demo_la": 41,
+    "scope": "金额按美元，本例假设全部复检，损耗折为同等销售额损失，清算残值为零。未含利润门槛、重新包装及其他支出。"
+  }
+}

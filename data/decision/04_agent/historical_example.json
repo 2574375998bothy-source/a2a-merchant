@@ -1,0 +1,56 @@
+{
+  "as_of": "2026-09-01",
+  "use": "historical_simulation_only",
+  "authorized": false,
+  "market_references": {
+    "return_freight": {
+      "report_date": "2026-08-25",
+      "age_days": 7,
+      "reference_usd": 2700.0
+    },
+    "outbound_freight": {
+      "report_date": "2026-08-25",
+      "age_days": 7,
+      "reference_usd": 5850.0
+    },
+    "purchase_per_carton": {
+      "report_date": "2026-08-12",
+      "age_days": 20,
+      "reference_usd": 37.45
+    },
+    "sale_per_carton": {
+      "report_date": "2026-08-26",
+      "age_days": 6,
+      "reference_usd": 41.0
+    },
+    "weekly_diesel": {
+      "report_date": "2026-08-31",
+      "age_days": 1,
+      "usd_per_us_gallon": 6.497
+    },
+    "return_availability": {
+      "report_date": "2026-08-25",
+      "age_days": 7,
+      "availability": 4
+    }
+  },
+  "assumptions": {
+    "use": "scenario_assumptions_not_observations",
+    "cartons": 1000,
+    "loss_pct": 0,
+    "other_cost_and_retained_profit_per_carton_usd": 1,
+    "outbound_net_receipts_usd": 5000,
+    "hours_per_loaded_leg": 40,
+    "backhaul_deductions_usd": 0,
+    "extra_charges_usd": 0,
+    "loaded_group": 1,
+    "empty_group": 0
+  },
+  "modeled_shipper_headroom_before_freight_usd": 2550.0,
+  "modeled_carrier_cycle_break_even_usd": {
+    "marten_fy25": 3221.52,
+    "marten_26h1": 3382.79,
+    "atri": 2337.99
+  },
+  "source": "research/results.json"
+}

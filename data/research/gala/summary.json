@@ -1,0 +1,100 @@
+{
+  "warehouse": 500.0,
+  "inspection": [
+    176.28,
+    233.76,
+    315.85,
+    372.14,
+    412.88
+  ],
+  "demo": [
+    {
+      "loss_pct": 0,
+      "inspection": 0,
+      "before_profit_and_other_fees": 3050.0,
+      "after_freight": 350.0
+    },
+    {
+      "loss_pct": 0,
+      "inspection": 176.28,
+      "before_profit_and_other_fees": 2873.72,
+      "after_freight": 173.72
+    },
+    {
+      "loss_pct": 0,
+      "inspection": 412.88,
+      "before_profit_and_other_fees": 2637.12,
+      "after_freight": -62.88
+    },
+    {
+      "loss_pct": 0.91,
+      "inspection": 0,
+      "before_profit_and_other_fees": 2676.9,
+      "after_freight": -23.1
+    },
+    {
+      "loss_pct": 0.91,
+      "inspection": 176.28,
+      "before_profit_and_other_fees": 2500.62,
+      "after_freight": -199.38
+    },
+    {
+      "loss_pct": 0.91,
+      "inspection": 412.88,
+      "before_profit_and_other_fees": 2264.02,
+      "after_freight": -435.98
+    }
+  ],
+  "same_day_crosschecks": 47,
+  "events": 32,
+  "seasons": {
+    "2023": {
+      "weeks": 55,
+      "wa_from": "2023-08-23",
+      "wa_to": "2024-09-04",
+      "medians": {
+        "wa_mid": 30.45,
+        "la_mid": 41.5,
+        "spread": 8.05
+      },
+      "adjacent_equal_la": 46,
+      "weeks_with_freight": 55,
+      "cover_mid": 55,
+      "cover_edge": 33,
+      "cover_stress": 27,
+      "median_left_after_freight": 5150.0
+    },
+    "2024": {
+      "weeks": 51,
+      "wa_from": "2024-09-11",
+      "wa_to": "2025-08-27",
+      "medians": {
+        "wa_mid": 30.45,
+        "la_mid": 41.5,
+        "spread": 11.05
+      },
+      "adjacent_equal_la": 46,
+      "weeks_with_freight": 50,
+      "cover_mid": 50,
+      "cover_edge": 50,
+      "cover_stress": 48,
+      "median_left_after_freight": 8400.0
+    },
+    "2025": {
+      "weeks": 4,
+      "wa_from": "2025-09-03",
+      "wa_to": "2025-09-24",
+      "medians": {
+        "wa_mid": 26.8125,
+        "la_mid": 37.5,
+        "spread": 9.6875
+      },
+      "adjacent_equal_la": 2,
+      "weeks_with_freight": 4,
+      "cover_mid": 4,
+      "cover_edge": 4,
+      "cover_stress": 4,
+      "median_left_after_freight": 7537.5
+    }
+  }
+}

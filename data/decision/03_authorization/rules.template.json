@@ -1,0 +1,79 @@
+{
+  "kind": "private_policy_template",
+  "currency": "USD",
+  "status": "not_authorized",
+  "01_min_profit": {
+    "label": "最低利润要求",
+    "source_required": "双方各自批准的利润留存口径",
+    "shipper": {"min_lot_profit_usd": null, "policy_id": null},
+    "carrier": {"min_cycle_profit_usd": null, "min_incremental_profit_usd": null, "policy_id": null}
+  },
+  "02_max_discount": {
+    "label": "最大折扣权限",
+    "source_required": "车队按月台承诺批准的基础费让价表，折扣按每车固定金额表示",
+    "carrier": {
+      "reference_base_usd": null,
+      "flexible_usd": null,
+      "reserved_usd": null,
+      "guaranteed_usd": null,
+      "quote_valid_minutes": null,
+      "policy_id": null
+    }
+  },
+  "03_purchase_budget": {
+    "label": "最高采购预算",
+    "source_required": "货主本单批准的运力采购预算，含基础运费、固定附加费及或有费用上限",
+    "shipper": {"shipment_id": null, "max_all_in_freight_usd": null, "policy_id": null}
+  },
+  "04_payment_approval": {
+    "label": "付款审批权限",
+    "source_required": "货主财务授权及单笔审批凭证，报价审核不能代替付款审批",
+    "shipper": {
+      "may_auto_pay": null,
+      "automatic_limit_usd": null,
+      "approver_role": null,
+      "payment_terms": null,
+      "policy_id": null
+    }
+  },
+  "05_risk_tolerance": {
+    "label": "风险接受程度",
+    "source_required": "双方分别签发的损耗、等候、时效和成本风险上限",
+    "shipper": {
+      "max_revenue_loss_pct": null,
+      "max_uncommitted_cartons": null,
+      "max_accessorials_usd": null,
+      "policy_id": null
+    },
+    "carrier": {
+      "max_unpaid_wait_minutes": null,
+      "min_schedule_buffer_minutes": null,
+      "max_empty_miles": null,
+      "policy_id": null
+    }
+  },
+  "policy_record_template": {
+    "owner": null,
+    "policy_id": null,
+    "version": null,
+    "approved_by": null,
+    "effective_from": null,
+    "expires_at": null,
+    "revoked_at": null,
+    "evidence_id": null
+  },
+  "approval_record_template": {
+    "owner": null,
+    "purpose": null,
+    "policy_id": null,
+    "policy_version": null,
+    "quote_id": null,
+    "quote_version": null,
+    "terms_hash": null,
+    "amount_usd": null,
+    "decision": null,
+    "approved_by": null,
+    "decided_at": null,
+    "expires_at": null
+  }
+}

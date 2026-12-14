@@ -5,3 +5,4 @@ raw/*.csv -text
 market/*.csv text eol=lf
 costs/*.csv text eol=lf
 produce/*.csv text eol=lf
+decision/**/*.csv text eol=lf

@@ -1,0 +1,16 @@
+group,field_id,label,owner,status,path,unit_or_context,decision_use,limit
+01_market,01_freight,市场运输价格,双方,historical,01_market/01_freight.csv,美元/车,报价和还价,果蔬混合运价不能当车队净收
+01_market,02_purchase,商品采购价格,货主,historical,01_market/02_purchase.csv,美元/箱,预估采购成本,不能代替发票
+01_market,03_sale,商品销售价格,货主,historical,01_market/03_sale.csv,美元/箱,预估销售收入,不能代替锁量销售合同
+01_market,04_diesel,实时燃油价格,车队,weekly_only,01_market/04_diesel_weekly.csv,美元/美制加仑,测算空驶及载货成本,实时值缺失
+01_market,05_capacity,市场运力情况,双方,historical,01_market/05_capacity.csv,1至5级,评估替代车辆紧缺程度,不能证明有空车
+02_operations,01_inventory,当前库存量,货主,missing,02_operations/inputs.template.json,箱,可装数量与缺货判断,外部包装方案无法证明库存
+02_operations,02_actual_purchase_cost,实际采购成本,货主,missing,02_operations/inputs.template.json,美元/批,计算运费承受能力,按采购发票净额核算
+02_operations,03_vehicle_location,车辆当前位置,车队,missing,02_operations/inputs.template.json,定位及观测时间,测算接货绕行,不能用城市间参考里程替代
+02_operations,04_orders,当前订单安排,双方分别维护,missing,02_operations/inputs.template.json,批次与车次,核对销货及排班和替代订单,市场中点不保证履约
+02_operations,05_driver_time,司机可用时间,车队,missing,02_operations/inputs.template.json,分钟,判断司机能否按时到达,冷机运行小时不能替代工时
+03_authorization,01_min_profit,最低利润要求,双方分别维护,unauthorized,03_authorization/rules.template.json,美元/批或美元/往返,保留收益并计算底线,不得默认保本即获批
+03_authorization,02_max_discount,最大折扣权限,车队,unauthorized,03_authorization/rules.template.json,美元/车,控制基础费让步,历史协商幅度不代表授权
+03_authorization,03_purchase_budget,最高采购预算,货主,unauthorized,03_authorization/rules.template.json,美元/单含附加费,核对最坏总支出,运费承受能力不等于批准预算
+03_authorization,04_payment_approval,付款审批权限,货主,unauthorized,03_authorization/rules.template.json,角色和美元/单,判断付款审批权限,报价批准不代表允许付款
+03_authorization,05_risk_tolerance,风险接受程度,双方分别维护,unauthorized,03_authorization/rules.template.json,百分比或金额或分钟或英里,核对损耗及履约风险,异地损耗率仅用于压力测试

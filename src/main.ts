@@ -5,7 +5,7 @@ import type { BackhaulProposal } from './contracts.ts'
 import type { FleetPolicy } from './execution/capability-engine/index.ts'
 import type { BackhaulAgent } from './execution/merchant-agent/index.ts'
 import { backhaulData } from './resource/open-resources/index.ts'
-import { backhaulGateway, gateway } from './access/agent-gateway/index.ts'
+import { backhaulGateway, demoGateway, gateway } from './access/agent-gateway/index.ts'
 import { BackhaulManager, TaskManager, type BackhaulPlanningOptions, type PlanningOptions } from './coordination/task-manager/index.ts'
 import { MemoryLogs, openDatabase } from './resource/memory-logs/index.ts'
 import { BackhaulBookings, BusinessResources } from './resource/protected-business-resources/index.ts'
@@ -37,7 +37,25 @@ export function createBackhaul(db: DatabaseSync, options: BackhaulOptions = {}, 
     backhaulData(costModel), fleet, agent, planning)
 }
 
-if (import.meta.main && process.argv[2] === 'backhaul') {
+export function createDemo(origin: string) {
+  return demoGateway(origin, () => {
+    const db = openDatabase(':memory:', 'backhaul')
+    try {
+      const manager = createBackhaul(db, { agent: 'mock', planning: {} })
+      return { manager, close() { manager.stop(); db.close() } }
+    } catch (error) {
+      db.close()
+      throw error
+    }
+  })
+}
+
+if (import.meta.main && process.argv[2] === 'public-demo') {
+  const server = createDemo(process.env.DEMO_ORIGIN ?? '')
+  server.listen(Number(process.env.BACKHAUL_PORT ?? 4312), '127.0.0.1')
+  process.once('SIGTERM', () => server.close())
+  process.once('SIGINT', () => server.close())
+} else if (import.meta.main && process.argv[2] === 'backhaul') {
   const buyer = process.env.A2A_BUYER_TOKEN ?? randomUUID()
   const merchant = process.env.A2A_MERCHANT_TOKEN ?? randomUUID()
   mkdirSync('.local', { recursive: true })

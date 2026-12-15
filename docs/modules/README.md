@@ -15,6 +15,8 @@
 | [05 资源层](resource/README.md) | [Open Resources](resource/open-resources.md) · [Protected Business Resources](resource/protected-business-resources.md) · [Memory & Logs](resource/memory-logs.md) | 怎样核实库存、订单和历史记录？ |
 | [06 安全与治理层](security-governance/README.md) | [AuthN / AuthZ](security-governance/authn-authz.md) · [Policy Enforcement](security-governance/policy-enforcement.md) · [Privacy Protection](security-governance/privacy-protection.md) · [Audit](security-governance/audit.md) · [Response Validation](security-governance/response-validation.md) | 谁能操作、能看什么、如何追溯？ |
 
+公网评委演示使用[接入层 / Agent Gateway](access/agent-gateway.md#public-demo) 为每次访问分配独立模拟环境。[ADR 020](../decisions/v0.2.md#adr-020) 记录与本机模式的区别。
+
 ## 按业务问题查找
 
 | 现象 | 先查 | 再查 |

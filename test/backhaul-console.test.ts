@@ -37,6 +37,14 @@ test('only the backhaul shell and fixed assets are public, scripts and API remai
   assert.doesNotMatch(html, /<script>|fresh\(\)|https:\/\/fonts/)
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1])
   assert.ok(scripts.includes('/console/src/live.js'))
+  const fonts = [...html.matchAll(/url\('(\/console\/vendor\/fonts\/[^']+\.woff2)'\)/g)]
+  assert.ok(fonts.length > 0)
+  for (const [, path] of fonts) {
+    const response = await request(path)
+    assert.equal(response.headers.get('content-type'), 'font/woff2')
+    assert.equal(Buffer.from(await response.arrayBuffer()).subarray(0, 4).toString(), 'wOF2')
+  }
+  assert.equal((await request('/console/vendor/fonts/unknown.woff2')).status, 401)
   for (const path of scripts) {
     const script = await request(path)
     assert.equal(script.status, 200)
@@ -93,4 +101,39 @@ test('console clients replay lost writes, filter buyer history, recover and reje
   assert.equal((await fleet.submit('reject', third)).status, 'declined')
   const next = await buyer.submit('start', undefined, fields)
   assert.equal((await buyer.submit('cancel', next)).status, 'cancelled')
+})
+
+test('the restored console rejects stale decisions and clears both views on sign-out', async t => {
+  const { request, tokens } = await startConsole(t)
+  const source = await (await request('/console/src/api-adapter.js')).text()
+  type Pane = { rows: BackhaulTask[] }
+  type Connection = {
+    buyer: Pane; merchant: Pane
+    connect(tokens: { buyer: string; merchant: string }): Promise<void>
+    disconnect(): void
+    submit(pane: Pane, action: string, row?: BackhaulTask, fields?: object): Promise<BackhaulTask>
+  }
+  const api = runInNewContext(source + '\nconsoleConnection(() => {})', {
+    crypto, AbortSignal, fetch: request
+  }) as Connection
+  await api.connect(tokens)
+  const fields = { dock: 'flexible', driverAssist: false }
+  const first = await api.submit(api.buyer, 'start', undefined, fields)
+  const snapshot = api.merchant.rows[0]
+  assert.equal(snapshot.id, first.id)
+  assert.ok(snapshot.internal)
+  assert.ok(!api.buyer.rows[0].internal)
+  const next = await api.submit(api.buyer, 'revise', first, { ...fields, dock: 'reserved', bidCents: 245000 })
+  await assert.rejects(api.submit(api.merchant, 'approve', snapshot), /current version/)
+  assert.equal(api.merchant.rows[0].version, 2)
+  await api.submit(api.merchant, 'approve', next, { note: 'fleet only' })
+  assert.equal(api.buyer.rows[0].status, 'awaiting_confirmation')
+  assert.doesNotMatch(JSON.stringify(api.buyer.rows), /fleet only|floorCents/)
+  assert.ok(!api.buyer.rows[0].booking)
+  const booked = await api.submit(api.buyer, 'confirm', next)
+  assert.ok(booked.booking)
+  assert.equal(api.merchant.rows[0].booking?.id, booked.booking.id)
+  api.disconnect()
+  assert.equal(api.buyer.rows.length + api.merchant.rows.length, 0)
+  await assert.rejects(api.submit(api.buyer, 'start', undefined, fields))
 })

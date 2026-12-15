@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { Fault } from '../../contracts.ts'
 import { backhaulProtocol } from './backhaul.ts'
+import { backhaulCard } from '../../discovery/system-card/index.ts'
+import { DemoVisits } from './demo.ts'
 import type { BackhaulManager, Merchant } from '../../coordination/task-manager/index.ts'
 import { authenticate, assertCredentials, type Credentials } from '../../security-governance/authn-authz/index.ts'
 import { protocol } from './protocols.ts'
@@ -22,6 +24,9 @@ const consoleFiles = new Map<string, readonly [string, string]>([
   ['/', ['src/console.src.html', 'text/html']],
   ['/console/', ['src/console.src.html', 'text/html']],
   ['/console/vendor/three.min.js', ['vendor/three.min.js', 'text/javascript']],
+  ...['geist', 'geist-mono', 'inter', 'onest', 'sora', 'space-grotesk', 'great-vibes',
+    'ma-shan-zheng', 'noto-serif-sc-400', 'noto-serif-sc-500', 'noto-serif-sc-700'].map(name =>
+    ['/console/vendor/fonts/' + name + '.woff2', ['vendor/fonts/' + name + '.woff2', 'font/woff2']] as const),
   ...['route', 'fx', 'ui2', 'api-adapter', 'live'].map(name =>
     ['/console/src/' + name + '.js', ['src/' + name + '.js', 'text/javascript']] as const)
 ])
@@ -61,32 +66,43 @@ export function backhaulGateway(backhaul: BackhaulManager, credentials: Credenti
   return serverFor({ backhaul }, credentials)
 }
 
-function serverFor(service: { merchant: Merchant } | { backhaul: BackhaulManager }, credentials?: Credentials) {
+export function demoGateway(origin: string, create: () => { manager: BackhaulManager; close(): void }) {
+  const demo = new DemoVisits(origin, create)
+  const server = serverFor({ demo })
+  const timer = setInterval(() => demo.sweep(), 60_000).unref()
+  server.on('close', () => { clearInterval(timer); demo.sweep(true) })
+  return server
+}
+
+function serverFor(service: { merchant: Merchant } | { backhaul: BackhaulManager } | { demo: DemoVisits }, credentials?: Credentials) {
   assertCredentials(credentials)
   return createServer({ requestTimeout: 15_000 }, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
     try {
-      const host = '127.0.0.1:' + req.socket.localPort
-      const baseUrl = 'http://' + host
-      if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== baseUrl)) {
+      const demo = 'demo' in service ? service.demo : undefined
+      const baseUrl = demo?.origin ?? 'http://127.0.0.1:' + req.socket.localPort
+      if (req.headers.host !== new URL(baseUrl).host ||
+          ((req.headers.origin !== undefined || (demo && req.method === 'POST')) && req.headers.origin !== baseUrl)) {
         throw new Fault(403, 'INVALID_ORIGIN', '仅接受本地同源请求')
       }
       const path = new URL(req.url!, baseUrl).pathname
       const method = req.method!
       const asset = consoleFiles.get(path)
-      if ('backhaul' in service && method === 'GET' && asset) {
+      if (!('merchant' in service) && method === 'GET' && asset) {
         // The existing theme uses inline styles. All scripts and API calls stay on this origin.
         res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
         res.setHeader('Referrer-Policy', 'no-referrer')
         const data = readFileSync(new URL('../../../console/' + asset[0], import.meta.url))
-        res.writeHead(200, { 'Content-Type': asset[1] + '; charset=utf-8' })
-        res.end(data)
+        res.writeHead(200, { 'Content-Type': asset[1].startsWith('text/') ? asset[1] + '; charset=utf-8' : asset[1] })
+        res.end(demo && asset[1] === 'text/html'
+          ? data.toString().replace('<html lang="zh-CN">', '<html lang="en" data-demo>')
+          : data)
         return
       }
       const file = files.get(path)
-      if (method === 'GET' && file && !credentials) {
+      if ('merchant' in service && method === 'GET' && file && !credentials) {
         const data = readFileSync(new URL('../../../web/' + file[0], import.meta.url))
         res.writeHead(200, { 'Content-Type': file[1] + '; charset=utf-8' })
         res.end(data)
@@ -94,6 +110,19 @@ function serverFor(service: { merchant: Merchant } | { backhaul: BackhaulManager
       }
 
       const body = await parseBody(req)
+      if ('demo' in service) {
+        if (method === 'POST' && path === '/demo/session') {
+          return json(res, { status: 201, body: service.demo.start() })
+        }
+        if (method === 'GET' && path === '/.well-known/agent-card.json') {
+          return json(res, { status: 200, body: backhaulCard(baseUrl) })
+        }
+        const visit = service.demo.resolve(req.headers.authorization, method === 'POST')
+        const result = backhaulProtocol({ method, path, body, baseUrl, headers: req.headers },
+          visit.manager, () => authenticate(req.headers, visit.tokens))
+        if (result) return json(res, result)
+        throw new Fault(404, 'NOT_FOUND', 'Unknown demo route')
+      }
       const identity = () => authenticate(req.headers, credentials)
       if ('backhaul' in service) {
         const result = backhaulProtocol({ method, path, body, baseUrl, headers: req.headers }, service.backhaul, identity)

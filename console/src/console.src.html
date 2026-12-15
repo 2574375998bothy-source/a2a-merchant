@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Merchant Agent console</title>
+<title>A2A Merchant · Reefer backhaul</title>
 <style>
+@font-face{font-family:'Geist';font-style:normal;font-weight:400 700;font-display:swap;src:url('/console/vendor/fonts/geist.woff2') format('woff2')}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url('/console/vendor/fonts/geist-mono.woff2') format('woff2')}
+@font-face{font-family:'Onest';font-style:normal;font-weight:400 700;font-display:swap;src:url('/console/vendor/fonts/onest.woff2') format('woff2')}
+@font-face{font-family:'Sora';font-style:normal;font-weight:400 700;font-display:swap;src:url('/console/vendor/fonts/sora.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url('/console/vendor/fonts/inter.woff2') format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url('/console/vendor/fonts/space-grotesk.woff2') format('woff2')}
+@font-face{font-family:'Great Vibes';font-style:normal;font-weight:400;font-display:swap;src:url('/console/vendor/fonts/great-vibes.woff2') format('woff2')}
+@font-face{font-family:'Ma Shan Zheng';font-style:normal;font-weight:400;font-display:swap;src:url('/console/vendor/fonts/ma-shan-zheng.woff2') format('woff2')}
+@font-face{font-family:'Noto Serif SC';font-style:normal;font-weight:400;font-display:swap;src:url('/console/vendor/fonts/noto-serif-sc-400.woff2') format('woff2')}
+@font-face{font-family:'Noto Serif SC';font-style:normal;font-weight:500;font-display:swap;src:url('/console/vendor/fonts/noto-serif-sc-500.woff2') format('woff2')}
+@font-face{font-family:'Noto Serif SC';font-style:normal;font-weight:700;font-display:swap;src:url('/console/vendor/fonts/noto-serif-sc-700.woff2') format('woff2')}
 :root{color-scheme:light;--ink:#111827;--mute:#6B7280;--line:#E5E7EB;--soft:#F6F6F4;--acc:#1F6F54;--accd:#17573F;--accbg:#EEF6F2;--acc2:#D9ECE3;--warn:#A15C07;--warnbg:#FFF4DB;--ok:#15803D;--okbg:#EAF7EE;--bad:#B42318;--badbg:#FEF4F3}
 *{box-sizing:border-box}
 body{margin:0;background:#FAFAF8;font-family:Inter,system-ui,sans-serif;color:var(--ink);font-size:16px;line-height:1.5}
@@ -533,64 +544,72 @@ html:not(.dark) .gwrap.solo .msg.a{background:#fff}
 @media (prefers-reduced-motion:reduce){html.dark .decide.big,html.dark .b.p::after{animation:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Live backhaul workflow */
-#app .gl [hidden]{display:none}
-#app .hsd{background:var(--s1,#fff);border:1px solid var(--line)}
-#app .gl .hs{scale:.85}
-#app .gl .hs:hover{z-index:3}
-#app .gl .pin.live span{background:var(--s1,#fff)}
-#app .live-list a{overflow-wrap:anywhere}
-#app main{gap:22px;padding:28px clamp(16px,3vw,40px) 104px}
-#guest main{max-width:680px}
-#app .live-title h1{margin:6px 0;font-size:clamp(24px,2.3vw,36px);letter-spacing:-.03em}
-#app .live-title p,#app .live-form p{margin:0;color:var(--mute);line-height:1.6}
-#app .live-title .eyebrow,#app .live-form .eyebrow{color:var(--acc);font:700 12px/1.4 system-ui;letter-spacing:.14em}
-#app .live-form{display:flex;flex-direction:column;gap:14px;min-width:0;overflow-wrap:anywhere}
-#app .live-form h2{font-size:22px;line-height:1.25;margin:0}
-.live-form label{display:grid;gap:7px;font-weight:600;font-size:14px}
-#app input:not([type=checkbox]),#app select{min-width:0;max-width:100%;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:inherit}
-#app input:focus,#app select:focus{outline:2px solid var(--acc)}
-#app .live-check{display:flex;align-items:center;gap:8px}
-.live-check input{width:18px;height:18px;accent-color:var(--acc)}
-.live-fields,.live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.live-grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:22px}
-.live-list{display:grid;gap:10px}
-.live-list a{text-decoration:none;gap:9px;padding:18px}
-#app .live-list a.selected{border-color:var(--acc);box-shadow:inset 3px 0 var(--acc)}
-.live-bar,.live-buttons,.line-item,.live-confirm{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.live-buttons .b{flex:auto}
-.live-bar .b.s{padding:6px 10px;font-size:13px}
-.live-state{display:flex;align-items:center;gap:6px;font-size:13px;margin-right:auto}
-.live-state .dot{background:var(--ok)}
-.live-private,.live-price{display:grid;gap:8px;padding:14px;border-radius:14px;background:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
-.live-private{background:var(--accbg)}
-.live-price .line-item:last-child{padding-top:10px;border-top:1px solid var(--line);font-weight:600}
-.live-price .line-item:last-child b{font-size:23px;color:var(--acc)}
-.live-terms{font-weight:600}
-#app small,.live-log time{color:var(--mute);font-size:13px}
-.live-form code,.live-log small{display:block;overflow-wrap:anywhere}
-.live-form summary{cursor:pointer;color:var(--acc);font-weight:600;margin:6px 0}
-.live-form form{margin:0}
-.live-log>div{padding:12px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;border-bottom:1px solid var(--line);font-size:14px}
-.live-log strong{flex:1 1 140px;overflow-wrap:anywhere}
-.live-log span{font:13px monospace}
-.live-json{white-space:pre-wrap;overflow-wrap:anywhere}
-.live-error{background:var(--badbg);color:var(--bad);padding:12px 16px;border-radius:12px;position:sticky;top:0;z-index:3}
-#guest>.live-error{margin:14px 18px 0}
-.live-stats{display:flex;gap:16px;justify-content:space-around;text-align:center;padding:16px 0;flex-wrap:wrap}
-.live-stats b{display:block;font-size:22px}
-#app .hero-l{min-width:0;align-self:start;padding:18px}
-.no-gl{display:grid;place-items:center;color:var(--mute)}
-#app button:disabled{opacity:.55;cursor:wait}
-#app .cord .str{height:40px}
-#app .cord .knob{top:40px}
-#app .cord .tip{top:68px}
-#app .hdr-in{min-height:84px;padding:0 24px}
-#app .tnav{gap:clamp(14px,2.4vw,40px)}
-#app .tnav a{font-size:clamp(16px,1.55vw,23px);letter-spacing:0}
-#app .tnav a.on{box-shadow:inset 0 -3px var(--acc)}
-@container(max-width:850px){#app .hero,.live-grid{grid-template-columns:1fr!important}#app .hdr-in{padding:10px 14px;gap:12px}#app .tnav{gap:10px;flex-wrap:wrap}#app .tnav a{font-size:15px}#app .logo{width:40px;height:40px}#app .cord{display:none}}
-@container(max-width:480px){.live-fields{grid-template-columns:1fr}#app .decide{padding:16px}#app .tnav{gap:6px 12px}#app .tnav a{font-size:14px}}
+@container (max-width:1100px){
+  #app .stats.s3{gap:12px;grid-template-columns:1.18fr 1fr .85fr!important}
+  #app .stats .stat .n{font-size:clamp(19px,3.15cqw,32px)!important}
+  #app .stats .stat .n.txt{white-space:normal;font-size:clamp(16px,2.6cqw,26px)!important}
+  #app .stats .stat .l{font-size:13px}
+}
+@container (max-width:740px){
+  #app .stats.s3{grid-template-columns:1fr 1fr!important}
+  #app .stats.s3 .stat:first-child{grid-column:1/-1}
+  #app .stats.s3 .stat:first-child .srow{display:inline-block;margin-right:8px}
+  #app .btns.row3{flex-wrap:wrap}
+}
+html.dark .tnav a:not(.on):not(:hover){color:#a39db3}
+html:not(.dark) .tnav a:not(.on):not(:hover){color:#6b6878}
+/* Keep protocol controls secondary to the original conversation and decision cards. */
+#login{overflow:auto}
+#login .lgr{padding-block:84px 34px}
+#login [role=alert],.notice{color:#ef6868}
+#login [aria-busy] button,button:disabled{opacity:.55;cursor:wait}
+#app .notice,.inquiry,.review-tools{margin:12px 0;font-size:14px}
+#app summary{cursor:pointer;font-size:14px;color:var(--mute)}
+.term-fields,.review-tools,.terms{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.term-fields>*{min-width:0;flex:1}
+.term-fields input,.term-fields select,.review-tools input{min-width:0;width:100%;flex:1;padding:9px 12px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:12px;font:inherit}
+.term-fields select option{background:white;color:#111827}
+.term-fields .b{flex:none}
+.terms .term-fields{width:100%}
+.terms label{flex:1}
+.event-list{font-size:13px;margin-top:12px;color:var(--mute)}
+#app :is(.stat,.li,.gwrap,.hero-r,.two>*,.msg,.tcard,.quote,.fb,.card,.empty,code){min-width:0;overflow-wrap:anywhere}
+#app.mode-split .gwrap{padding-bottom:104px}
+#app .tcard button{margin-top:10px}
+#app .gwrap.solo{padding-bottom:136px}
+#app .gwrap.solo .compose{bottom:80px}
+#app:has(+ #sim[style*="display: flex"]) .gwrap.solo .compose{bottom:134px}
+#app .gwrap.solo:has([data-status=awaiting_approval]){padding-bottom:164px}
+#app .gwrap.solo .compose{backdrop-filter:blur(16px)}
+#app .gwrap.solo .compose span{min-width:0}
+#app .hero-r .decide.big .bigp b{font-size:clamp(30px,4.6cqw,46px)}
+@container (min-width:621px) and (max-width:1090px){
+  .hdr-in{gap:14px;padding-inline:18px}
+  .tnav{gap:2cqw}
+  .tnav a{font-size:2.35cqw}
+}
+@media(max-width:700px){
+  #app .greetbar h1.greet{font-size:39px!important}
+  #app .greetbar{gap:6px}
+  #app .tnav{order:3;flex-basis:100%;justify-content:space-between;gap:6px}
+  #app .tnav a{font-size:clamp(12px,3.65vw,17px)}
+  #app .hdr-tools{margin-left:auto}
+  #app .hdr-in{padding:9px 12px 0}
+  #app .tnav{padding-top:0}
+  #app .tnav .badge{padding:1px 4px}
+  .switch[aria-label=View] span{display:none}
+  #login .lgr{padding:86px 22px 24px}
+  #login form{max-width:100%}
+  .gwrap .ghead{flex-wrap:wrap}
+  #app .gwrap{padding-inline:14px}
+  #app .hero,#app .two,#app .split2,#app .authg,#app .secg{grid-template-columns:minmax(0,1fr)}
+  #app .gwrap.solo .gsugs{grid-template-columns:1fr}
+  #app .gwrap.solo .gconn{display:none}
+  .switch{max-width:calc(100vw - 16px);right:8px;white-space:nowrap}
+  #app .gflow{overflow:auto}
+}
+
+
 </style>
 </head>
 <body>
@@ -600,8 +619,10 @@ html:not(.dark) .gwrap.solo .msg.a{background:#fff}
 <a class="logo" href="#/overview" aria-label="Console home"><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke-width="2.8" stroke-linecap="round"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ADE9F"/><stop offset="1" stop-color="#8B7CF6"/></linearGradient></defs><path class="la" d="M7.5 26.5V16.5a8.5 8.5 0 0 1 6.3-8.2" stroke="#4ADE9F"/><path class="lb" d="M24.5 26.5V16.5a8.5 8.5 0 0 0-6.3-8.2" stroke="#8B7CF6"/><circle class="ld" cx="16" cy="4.3" r="2.1" fill="url(#lgG)"/></svg></a>
 <nav class="tnav" aria-label="Main" id="nav"></nav><div class="hdr-tools" id="hdrtools"></div></div></header><main id="main"></main></div>
 </div>
-<div class="switch" role="group" aria-label="View"><span>View</span><button type="button" data-m="console">Fleet</button><button type="button" data-m="guest">Shipper</button><button type="button" data-m="split">Split view</button></div>
+<div class="switch" id="sim" style="bottom:72px;display:none" role="group" aria-label="Demo control"><span>Fleet owner</span><button type="button" data-sim="approve">Approve</button><button type="button" data-sim="reject">Reject</button></div>
+<div class="switch" role="group" aria-label="View"><span>View</span><button type="button" data-m="console">Fleet</button><button type="button" data-m="guest">Shipper</button><button type="button" data-m="split">Split demo</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="cap" aria-live="polite"></div>
 <script src="/console/vendor/three.min.js"></script>
 <script src="/console/src/route.js"></script>
 <script src="/console/src/fx.js"></script>

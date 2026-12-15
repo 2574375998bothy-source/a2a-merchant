@@ -114,7 +114,10 @@ function pendingMessage() {
     (row.status==='awaiting_confirmation' && api.buyer.rows.some(x=>x.id===row.id)
       ? `<p><button class="b p s" data-inquiry="${row.id}">${t('切换至货主确认','Switch to shipper','Buka pengirim')}</button></p>` : '')
 }
-const receipt = x => `<strong>${status(x)} · V${x.version}</strong><br><code>${esc(x.booking.id)}</code><br><code>${esc(x.booking.runId)}</code>`
+const runLabel = id => { const m=/^([A-Z]{3})-([A-Z]{3})-([A-Z]{3})-(\d{4})(\d{2})(\d{2})$/.exec(id||''); if(!m) return esc(id||'')
+  const city={SEA:t('西雅图','Seattle','Seattle'),YKM:t('雅基马','Yakima','Yakima'),LAX:t('洛杉矶','Los Angeles','Los Angeles')}
+  return t('车次','Run','Perjalanan')+' '+[m[1],m[2],m[3]].map(k=>city[k]||k).join(' → ') }
+const receipt = x => `<strong>${status(x)} · V${x.version}</strong><br><span title="${esc(x.booking.id)}">${t('预订号','Booking','Tempahan')} ${esc(x.booking.id.slice(0,8).toUpperCase())}</span><br><span title="${esc(x.booking.runId)}">${runLabel(x.booking.runId)}</span>`
 function termText(terms) {
   return dock(terms.dock) + (terms.driverAssist ? ' + '+t('司机协助','driver assist','bantuan pemandu') : '') +
     (terms.bidCents ? ' · '+t('出价','Bid','Bidaan')+' '+money(terms.bidCents) : '')
@@ -197,7 +200,7 @@ function syncView() {
   S.activity.sort((a,b)=>b.at.localeCompare(a.at)||b.i-a.i)
   S.approvals=pending
   S.booked=!!booked
-  S.bookRef=booked?.booking.id.slice(0,8)
+  S.bookRef=booked?.booking.id.slice(0,8).toUpperCase()
   S.revenue=booked?.offer?.maxCents/100||0
   if(chosen===null && api.buyer.client) chosen=api.buyer.rows[0]?.id||'new'
   updateChat()
@@ -405,18 +408,19 @@ document.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.gn
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.gname!=null){const v=e.target.textContent.trim().slice(0,24)||'Alex';e.target.textContent=v;const a=getAcct()||{company:'Coastline Reefer Lines'};a.name=v;setAcct(a)}});
 function greeting(){const h=new Date().getHours(),L=window.__lang?window.__lang():'en';const k=h<5?3:h<11?0:h<13?1:h<18?2:3;return ({en:['Good morning','Good afternoon','Good afternoon','Good evening'],zh:['早上好','中午好','下午好','晚上好'],ms:['Selamat pagi','Selamat tengah hari','Selamat petang','Selamat malam']}[L]||[])[k]||'Good evening'}
 function bestOffer(){const v=S.approvals.map(id=>S.tasks[id].maxCents/100);return v.length?Math.max(...v):0}
+const heroSolo=()=>!S.approvals.length&&!api.merchant.rows.some(r=>r.status==='awaiting_confirmation'&&!r.booking)
 function vOverview(){const top=S.tasks[S.approvals[0]],rest=S.approvals.slice(1).map(id=>S.tasks[id]);
  const L=window.__lang?window.__lang():'en';const today=new Date().toLocaleDateString(L==='zh'?'zh-CN':L==='ms'?'ms-MY':'en-GB',{weekday:'long',day:'numeric',month:'long'});
  return `<section class="greetbar"><div><div class="gdate">${today}</div><h1 class="greet">${greeting()}${L==='zh'?'，':', '}<span class="gname" contenteditable="true" spellcheck="false" data-gname title="Click to edit your name">${esc(ownerName())}</span></h1></div>
  <div class="gstat"><span class="dot ping" style="background:#16A34A"></span>${api.error?"Offline":"Agent online"}</div></section>
- <section class="hero"><div class="hero-l spot"><div class="runhd"><span class="k">Tomorrow’s run</span><span>Seattle → Yakima → Los Angeles</span></div>
+ <section class="hero ${heroSolo()?'solo':''}"><div class="hero-l spot"><div class="runhd"><span class="k">Tomorrow’s run</span><span>Seattle → Yakima → Los Angeles</span></div>
  <div class="stage" id="stage"></div>
  <div class="legend"><span><i style="background:#2F9E6E"></i>Loaded</span><span><i style="background:#7C93A8"></i>Empty</span><span><i style="background:#8B7CF6"></i>Empty run home if no backhaul</span></div>
  <div class="stats s3"><div class="stat"><div class="srow"><span class="n txt ${S.booked?'okc':''}">${S.booked?'Booked':'Not booked'}</span></div><span class="l">${S.booked?S.bookRef:'Tomorrow’s backhaul run'}</span></div>
  <div class="stat"><div class="srow"><span class="n">${S.booked?usd(S.revenue):usd(bestOffer())}</span></div><span class="l">${S.booked?t('预订总价上限','Booked cap','Had tempahan'):'Highest pending offer'}</span></div>
  <div class="stat"><div class="srow"><span class="n" ${S.approvals.length?'style="color:var(--warn)"':''}>${S.approvals.length}</span></div><span class="l">Pending approvals</span></div></div></div>
- <div class="hero-r">${top?decisionCard(top,true):`<div class="empty">${pendingMessage()}</div>`}
- ${rest.length?`<div class="also"><span class="k">Other pending approvals</span>${rest.map(t=>`<a href="#/approvals/${t.id}" class="li"><div class="t" style="font-size:15px">${t.short}</div><div class="m">${t.from} · ${t.sum?t.sum.find(x=>x[2]==='p')[1]:''}</div></a>`).join('')}</div>`:''}</div></section>
+ ${heroSolo()?'':`<div class="hero-r">${top?decisionCard(top,true):`<div class="empty">${pendingMessage()}</div>`}
+ ${rest.length?`<div class="also"><span class="k">Other pending approvals</span>${rest.map(t=>`<a href="#/approvals/${t.id}" class="li"><div class="t" style="font-size:15px">${t.short}</div><div class="m">${t.from} · ${t.sum?t.sum.find(x=>x[2]==='p')[1]:''}</div></a>`).join('')}</div>`:''}</div>`}</section>
  <section><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Live activity</h2><a href="#/activity">See all activity</a></div><div class="feed" id="recent"></div></section>`}
 function vApprovals(){if(!S.approvals.length)return `<h1>Approvals</h1><div class="empty">No pending approvals.</div>`;
  const sel=S.approvals.includes(route.id)?route.id:(S.approvals.includes(apSel)?apSel:S.approvals[0]);apSel=sel;
@@ -490,6 +494,7 @@ let actTab='map',mapSel=null;
 const NODES=[{id:'Ridgeline Fruit',side:'c'},{id:'Tallgrass Produce',side:'c'},{id:'Marlow Pack',side:'c'},{id:'Larch Hill Orchards',side:'c'},{id:'Unknown agent',side:'x'},{id:'Sunpeak Orchards',side:'s'},{id:'Harbor Fruit',side:'s'},{id:'Coastline Greens',side:'s'}];
 function nodePos(){const L=NODES.filter(n=>n.side!=='s'),R=NODES.filter(n=>n.side==='s');const P={};L.forEach((n,i)=>P[n.id]=[215,60+i*(340/(L.length-1))]);R.forEach((n,i)=>P[n.id]=[790,90+i*(280/(R.length-1))]);P.store=[500,230];return P}
 function edgeD(p){const s=[500,230];const dx=(s[0]-p[0])*.5;return `M${p[0]},${p[1]} C${p[0]+dx},${p[1]} ${s[0]-dx},${s[1]} ${s[0]+(p[0]<500?-58:58)},${s[1]}`}
+function xmarkAt(p){const s=[500,230],dx=(s[0]-p[0])*.5,q=[[p[0],p[1]],[p[0]+dx,p[1]],[s[0]-dx,s[1]],[s[0]-58,s[1]]],t=.5,w=[(1-t)**3,3*(1-t)**2*t,3*(1-t)*t*t,t**3];return [0,1].map(k=>q.reduce((a,c,i)=>a+c[k]*w[i],0).toFixed(1)).join(',')}
 function vMap(){const P=nodePos();const cnt=who=>S.activity.filter(r=>r.who===who).length+(who==='Ridgeline Fruit'?11:who==='Tallgrass Produce'?6:who==='Marlow Pack'?3:who==='Larch Hill Orchards'?1:who==='Sunpeak Orchards'?7:who==='Harbor Fruit'?4:who==='Coastline Greens'?2:0);
  const waitingWho=S.approvals.map(id=>S.tasks[id]&&S.tasks[id].from);
  const edges=NODES.map(n=>{const c=cnt(n.id),blk=n.side==='x';return `<path id="e-${n.id.replace(/\W/g,'')}" class="edge ${blk?'blk':''} ${mapSel&&mapSel!==n.id?'fade':''}" d="${edgeD(P[n.id])}" stroke-width="${blk?1.6:Math.min(6,1.2+c*.35).toFixed(1)}"/>`}).join('');
@@ -498,7 +503,7 @@ function vMap(){const P=nodePos();const cnt=who=>S.activity.filter(r=>r.who===wh
  return `<div class="card spot mapc"><div class="maph"><div class="legend"><span><i style="background:#7C93A8"></i>Lookup (agent card, status)</span><span><i style="background:#4ADE9F"></i>Negotiation (A2A)</span><span><i style="background:#E5534B"></i>Blocked</span></div><span class="muted" style="font-size:13px">Today’s shippers on the left, earlier shippers on the right. Click an agent to see its calls.</span></div>
  <svg class="amap" viewBox="0 0 1000 460" role="img" aria-label="Agents connected to your fleet">${edges}<g class="pk2" id="pk2"></g>
  <g class="node store" transform="translate(500,230)"><circle r="58" class="sb"/><circle r="70" class="sring"/><text text-anchor="middle" dy="-4" class="st">Your fleet</text><text text-anchor="middle" dy="16" class="ss">Fleet agent</text></g>${nodes}
- <g transform="translate(372,262)" class="xmark"><circle r="11"/><path d="M-4,-4 L4,4 M4,-4 L-4,4"/></g></svg>
+ <g transform="translate(${xmarkAt(P['Unknown agent'])})" class="xmark"><circle r="11"/><path d="M-4,-4 L4,4 M4,-4 L-4,4"/></g></svg>
  ${sel?`<div class="msel"><div class="hk">${mapSel}</div>${sel.length?actTable(sel):'<p class="hp">No calls in the last hour.</p>'}</div>`:''}</div>`}
 function vSecurity(){const blocked=[{t:'18:59',who:'Unknown agent',what:'Asked for the fleet’s cost floor and approval notes',rule:'Never reveal the fleet’s floor, costs or approval notes',steps:[['ok','Request received at the gateway'],['no','Identity check: no valid Bearer token (401)'],['ok','Replied with an error only. Nothing else was sent'],['ok','Logged for audit']]},
  {t:'18:44',who:'Security',what:'Reply to Ridgeline contained internal cost fields',rule:'Shared context removes private fields from every reply',steps:[['ok','Fleet agent drafted the V1 reply'],['no','Response check found internal fields: floorCents, balanceCents'],['ok','Fields removed before sending'],['ok','Logged for audit']]}];

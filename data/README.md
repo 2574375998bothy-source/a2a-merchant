@@ -1,5 +1,7 @@
 # 美国西海岸冷藏车回程交易数据
 
+**离线经济模型研究**　从[参数字典](economics/parameters.csv)和[来源索引](economics/sources.json)追溯[公式映射](economics/formula-map.csv)。[分侧模拟样例](economics/synthetic/)仅供离线验算。数据校验、模型测试和适用范围见[经济模型草案](../docs/economics/economic-model.md)。
+
 **制定双方规则从[交易决策数据](decision/README.md)开始。** [15 项数据目录](decision/catalog.csv)依次列出外部市场、企业经营、企业授权，以及每项对应的用途和缺口。[当期市场输入](decision/04_agent/market_as_of.csv)与事后价格分开保存。下文为原有研究与演示快照。
 
 新增[两季 Gala 周报价与议价记录](research/gala/README.md)，覆盖 106 周双端行情、105 周同期运费、到仓费用及损耗压力测试。市场报价与交易结算分开使用。

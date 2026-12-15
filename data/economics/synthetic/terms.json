@@ -1,0 +1,25 @@
+{
+  "common": {
+    "synthetic": true,
+    "runId": "SEA-YKM-LAX-20261215-SYN-B",
+    "currency": "USD",
+    "decisionAt": "2026-12-15T08:00:00-08:00",
+    "settleAt": "2027-01-15T17:00:00-08:00",
+    "expiresAt": "2026-12-15T08:30:00-08:00",
+    "pickupAt": "2026-12-15T13:00:00-08:00",
+    "deliveryAt": "2026-12-17T13:00:00-08:00",
+    "cartons": 1000,
+    "driverAssist": true,
+    "assistUsd": "75"
+  },
+  "cases": {
+    "reserved": {
+      "version": 1,
+      "waitCapUsd": "100"
+    },
+    "guaranteed": {
+      "version": 2,
+      "waitCapUsd": "75"
+    }
+  }
+}

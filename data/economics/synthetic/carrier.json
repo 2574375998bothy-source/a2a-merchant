@@ -1,0 +1,56 @@
+{
+  "synthetic": true,
+  "runId": "SEA-YKM-LAX-20261215-SYN-B",
+  "version": 1,
+  "validFrom": "2026-12-15T07:00:00-08:00",
+  "validUntil": "2026-12-15T09:00:00-08:00",
+  "owner": "carrier",
+  "source": "01.5.3B synthetic direct return and cycle ledger",
+  "checks": {
+    "vehicle": true,
+    "driver": true,
+    "temperature": true,
+    "schedule": true,
+    "payload": true,
+    "assist": true,
+    "coverage": true
+  },
+  "emptyFeasible": true,
+  "outboundNetUsd": "5000",
+  "incrementUsd": "200",
+  "cycleProfitUsd": "50",
+  "assistAccounting": "net",
+  "assistCostUsd": "75",
+  "deductionsUsd": "0",
+  "options": [
+    {
+      "id": "other-load",
+      "observedAt": "2026-12-15T07:00:00-08:00",
+      "expiresAt": "2026-12-15T08:30:00-08:00",
+      "settleAt": "2027-01-15T17:00:00-08:00",
+      "feasible": true,
+      "comparable": true,
+      "contributionUsd": "1350"
+    }
+  ],
+  "marketLowEnabled": false,
+  "hardFloorEnabled": false,
+  "discountEnabled": false,
+  "mayQuote": true,
+  "docks": {
+    "reserved": {
+      "ready": true,
+      "waiting": null,
+      "deltaUsd": "1100",
+      "cycleUsd": "7390",
+      "waitBurdenUsd": null
+    },
+    "guaranteed": {
+      "ready": true,
+      "waiting": null,
+      "deltaUsd": "1050",
+      "cycleUsd": "7340",
+      "waitBurdenUsd": null
+    }
+  }
+}

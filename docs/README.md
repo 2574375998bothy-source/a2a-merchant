@@ -8,6 +8,7 @@
 
 | 目的 | 文档 |
 | --- | --- |
+| 复核 Gala 订单和双方价格边界 | [历史快照与合成订单](scenarios.md) · [经营研究](economics/README.md) · [离线经济模型与测试](economics/economic-model.md) |
 | 了解长期设计和系统边界 | [后端概念架构](architecture/backend-architecture.md) |
 | 跟踪一笔询价如何变成订单 | [v0.2 调用图](architecture/v0.2.md) · [任务状态与示例](architecture/v0.1.md#生命周期) |
 | 设计或修改单个模块 | [六层、17 个模块手册](modules/README.md) |

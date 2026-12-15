@@ -1,0 +1,48 @@
+{
+  "synthetic": true,
+  "runId": "SEA-YKM-LAX-20261215-SYN-B",
+  "version": 1,
+  "validFrom": "2026-12-15T07:00:00-08:00",
+  "validUntil": "2026-12-15T09:00:00-08:00",
+  "owner": "shipper",
+  "source": "01.5.3B synthetic lot and confirmation limits",
+  "checks": {
+    "inventory": true,
+    "temperature": true,
+    "deadline": true,
+    "assist": true,
+    "coverage": true
+  },
+  "lockedCartons": 1000,
+  "lockedNetUsd": "41000",
+  "unitPaidUsd": "37.450",
+  "handlingUsd": "500",
+  "profitMode": "hard",
+  "profitUsd": "400",
+  "budgetUsd": "2600",
+  "mayConfirm": true,
+  "confirmLimitUsd": "2500",
+  "options": [
+    {
+      "id": "other-truck",
+      "observedAt": "2026-12-15T07:00:00-08:00",
+      "expiresAt": "2026-12-15T08:30:00-08:00",
+      "settleAt": "2027-01-15T17:00:00-08:00",
+      "feasible": true,
+      "comparable": true,
+      "futureNetUsd": "37900"
+    }
+  ],
+  "docks": {
+    "reserved": {
+      "ready": true,
+      "waiting": null,
+      "dockCostUsd": "0"
+    },
+    "guaranteed": {
+      "ready": true,
+      "waiting": null,
+      "dockCostUsd": "30"
+    }
+  }
+}

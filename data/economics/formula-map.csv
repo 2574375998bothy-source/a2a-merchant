@@ -1,0 +1,33 @@
+symbol,owner,fields,parameter_ids,node_ids,basis
+x,public,runId version dock driverAssist decisionAt settleAt expiresAt pickupAt deliveryAt,,public.runId public.dock public.assist public.expires public.pickup public.deliveryAt,同一时点同班次同版条款和结算终点
+F,public,baseUsd,,public.base,可选的试算基础费，不能由交集反推
+A,public,assistUsd,,public.assistFee,唯一选用的固定服务，未选时为零
+W,public,waitCapUsd,,public.waitCap,合同最坏暴露，与实际或预计补偿互斥
+max,shipper,maximum,,calc.S.max public.maximum,F+A+W，公开最大额只作核对
+Scheck,shipper,checks ready,S02.stock S02.reserved S02.bad S10.deadline S21.required,input.S.lot calc.S.available,模拟仓库核实库存承诺和月台，不从总量推断可用量
+R,shipper,lockedCartons lockedNetUsd openUnitUsd,S02.request S03.locked S03.net S04.openNet,public.cartons calc.S.open input.S.openPrice,锁定净额加未锁箱数乘有依据的可兑现净单价
+P,shipper,unitPaidUsd cartons,S01.paid S02.bought S01.goods,public.cartons,同价整批实购量等于订舱量，仅计不可回收的净货款
+H,shipper,handlingUsd,S08.handling,,未含在采购或净回款内的其他批次费用合计
+K,shipper,dockCostUsd,S09.dock,public.dock,当次单站额外净支出
+M,shipper,M,,,R-P-H-K
+L,shipper,profitMode profitUsd,S13.minProfit S13.target,,硬最低利润与软偏好二选一
+V,shipper,options.futureNetUsd,S15.quote S15.expires S01.goods,input.S.options,合成备车履约净现金流已含运费和切换费用，扣共同采购一次，其他路径须先同口径折算
+B,shipper,budgetUsd,S14.budget,,单笔含附加费总预算
+U,shipper,confirmLimitUsd mayConfirm,,,新增合成确认权限，研究字典没有独立的确认额度
+payment,shipper,payment,S22.auto S22.mayPay,,仅说明旧付款语义，禁付且不参与公式
+Smax,shipper,enterpriseCents,,,min(M-L，M-V，B)-A-W，跳过已证不适用项
+Sauto,shipper,autoCents,,,min(Smax，U-A-W)
+Ccheck,carrier,checks ready emptyFeasible,C10.release C10.seen C11.drive C11.duty C11.rest C21.capacity C02.eta,input.C.vehicle input.C.driver input.C.location input.C.dispatch input.C.gross,模拟调度核实载重温控工时和终点，空返另核
+delta,carrier,deltaUsd avoidableLoadedUsd avoidableEmptyUsd,C01.emptyCost C02.deadhead C02.routed C03.emptyMpg C03.loadedMpg C03.netDiesel C04.hours C05.extraPay,calc.C.incremental,仅取可避免支出的路径差，原全成本口径须先剥离分摊，合成总差与组成项互斥
+C,carrier,cycleUsd outboundCostUsd allocatedOnlyUsd avoidableLoadedUsd,C15.outCost C15.company,calc.C.cycle,去程完整支出加回程可避免支出和仅分摊项，合成整趟数与分项互斥
+G,carrier,assistAccounting assistCostUsd deductionsUsd,C09.quoteAssist C09.cost C22.deductions,public.assistFee,直签协助收费减未入成本的劳动和独立扣款
+wait,carrier,waitBurdenUsd waiting,C08.actual C08.wait C08.quoteCap,public.waitCap,负担仅为已含成本的备查数，补偿按证据单列，实际分钟只供事后
+O,carrier,outboundNetUsd,C15.outbound,,去程净收入
+I,carrier,incrementUsd,C19.increment,,以可行直接空返为零点
+T,carrier,cycleProfitUsd,C19.cycle,,统一周期最低利润
+Vc,carrier,options.contributionUsd,C13.other C13.opportunity,input.C.options calc.C.emptyNet calc.C.best,其他运单先换为相对空返净贡献，与直接空返取最大
+incremental,carrier,incremental,,,delta+max(I，Vc)-G
+cycle,carrier,cycle,,,C+T-O-G
+economicFloor,carrier,economicCents,,,max(incremental，cycle)
+hard,carrier,marketLowEnabled marketLowUsd hardFloorEnabled hardFloorUsd,C14.low,,非负价和明确启用的硬政策取最大，独立硬价为合成输入
+Cauto,carrier,discountEnabled referenceUsd discountUsd mayQuote,C20.reference C20.discount,,只有批准启用的本档折扣才能据此抬高自主底价

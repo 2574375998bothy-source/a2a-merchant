@@ -27,6 +27,19 @@ npm run backhaul:demo -- --marten
 
 在根目录用 `npm run backhaul:market -- 2024-01-25` 查当期参考。`npm run backhaul:scenario -- gala-jan` 启动车队内存服务，另一终端运行 `npm run backhaul:shipper -- gala-jan` 查看货主本地限额。可改用 `gala-feb`。带地址询价、数据目录、分角色接口和复现命令见[场景手册](docs/scenarios.md)。旧演示默认入口保持不变。
 
+## Gala 回程经济模型（离线研究）
+
+[研究总览](docs/economics/README.md) · [模型、手算和复核命令](docs/economics/economic-model.md) · [公式与参数对照](data/economics/formula-map.csv)
+
+货主和车队分别使用标记为 `synthetic` 的本方模拟数据计算价格边界。只有离线验算器比较双方结果。正式业务引擎尚未接入新版模型。在仓库根目录用 Python 3.10+ 运行以下检查。
+
+```sh
+python data/economics/build.py --check
+python data/economics/check_model_inputs.py --check
+python data/economics/test_economic_model.py
+python data/economics/verify_economics.py --check
+```
+
 ## Architecture v0.2
 
 后端按六层、17 个模块组织。下表可直接打开模块说明、公开入口和测试。[文档导航](docs/README.md) · [系统调用关系](docs/architecture/v0.2.md) · [架构决策](docs/decisions/README.md) · [协作约定](AGENTS.md)

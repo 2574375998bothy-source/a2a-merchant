@@ -1,5 +1,7 @@
 # Gala 冷链回程车 · 经营研究
 
+**01.5.3B 双方独立模型**　[模型草案与六组验算](economic-model.md) · [公式对照表](../../data/economics/formula-map.csv) · [货主函数](../../data/economics/shipper_model.py) · [车队函数](../../data/economics/carrier_model.py)。仅使用标记为 `synthetic` 的模拟输入，正式业务引擎尚未接入新版模型。
+
 **01.5.3A 参数映射**　从[双方最小输入与缺失处理](model-inputs.md)开始，按研究编号查[逐项用途](../../data/economics/model-inputs.csv)与[派生依赖](../../data/economics/model-nodes.csv)。
 
 **01.5.2 已完成参数核实。** 阅读[研究报告及前期修正](parameter-research.md)、[重复计费检查表](double-counting.md)、[数据缺口与交接](data-gaps.md)和[使用及重建说明](parameter-usage.md)。可直接查[174 项参数](../../data/economics/parameters.csv)、[来源档案](../../data/economics/sources.json)、[参考范围](../../data/economics/parameter-ranges.json)及[质量报告](../../data/economics/quality.json)。

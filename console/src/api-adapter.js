@@ -5,8 +5,10 @@
  * Real tasks must come from the same origin; the gateway rejects other origins.
  *
  * Backend reference (a2a-merchant repo):
- *   FreshLink  :4311  docs/protocols/freshlink.md   (MYR sen, read-only merchant view)
- *   Workbench  :4310  docs/protocols/rest.md        (approve / reject / request-revision)
+ *   Backhaul   :4312  docs/backhaul.md   (USD cents; fleet = merchant, shipper = buyer)
+ *     merchant: GET /api/tasks, POST /api/tasks/{id}/review {requestId, version, action, note}
+ *     shipper:  POST /a2a/message:send, GET /a2a/tasks/{id}
+ *   Workbench  :4310  docs/protocols/rest.md
  * ============================================================ */
 (function () {
   const params = new URLSearchParams(location.search);
@@ -35,10 +37,10 @@
   API.listTasks = () => req('/api/tasks');                         // Orders, Approvals, Overview feed
   API.getTask   = id => req('/api/tasks/' + encodeURIComponent(id));
   API.room      = id => req('/api/rooms/' + encodeURIComponent(id)); // workbench :4310 only
-  // Workbench :4310 only. FreshLink has no approval API yet.
+  // Backhaul :4312. action: approve | reject | request-revision. Console 'ask' maps to request-revision.
   API.review = (task, action, note) =>
-    req('/api/tasks/' + encodeURIComponent(task._raw.id) + '/' + action,
-        { requestId: rid(action), version: task._raw.version, ...(note ? { note } : {}) });
+    req('/api/tasks/' + encodeURIComponent(task._raw.id) + '/review',
+        { requestId: rid(action), version: task._raw.version, action: action === 'ask' ? 'request-revision' : action, ...(note ? { note } : {}) });
 
   /* ---------- placeholders: no backend endpoint yet ---------- */
   const TODO = name => async () => { throw Object.assign(new Error(name + ': backend endpoint not available yet'), { code: 'NOT_IMPLEMENTED' }); };
@@ -62,7 +64,26 @@
   const ago = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
     return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : 'Yesterday'; };
 
+  /* Backhaul task (docs/backhaul.md): terms {dock, driverAssist, bidCents}, offer {baseCents, assistCents, waitCapCents, maxCents}, booking */
+  const usd = c => '$' + (c / 100).toLocaleString('en', { maximumFractionDigits: 2 });
+  API.mapBackhaul = function (t) {
+    const o = t.offer || {}, d = t.terms || {};
+    const title = `Backhaul ${o.lane || 'Yakima → Los Angeles'}, ${o.cartons || '—'} cartons`;
+    return {
+      id: t.id, session: t.roomId, from: 'Shipper agent', who: 'shipper', short: `V${t.version} · ${d.dock} dock`, title,
+      state: t.booking ? 'Resolved' : (STATE[t.status] || 'In progress'), status: t.status, time: ago(t.updatedAt),
+      request: title, reason: t.reason,
+      plans: [{ v: t.version, text: `V${t.version}: ${d.dock} dock${d.driverAssist ? ' + driver assist' : ''}, base ${o.baseCents != null ? usd(o.baseCents) : '—'}, max total ${o.maxCents != null ? usd(o.maxCents) : '—'}` }],
+      // Per-version history is not returned; rounds can be rebuilt from events once each event carries its offer.
+      rounds: null, sum: o.maxCents != null && t.internal ? [['Fleet floor', usd(t.internal.floorCents), 'u'], ['Max total', usd(o.maxCents), 'p'], ['Base', usd(o.baseCents), 't']] : null,
+      constraints: [`Dock: ${d.dock}`, d.driverAssist ? 'Driver assist' : 'Shipper unloads', d.bidCents != null ? 'Bid ' + usd(d.bidCents) : 'No bid'],
+      events: (t.events || []).map(e => [new Date(e.at).toTimeString().slice(0, 5), e.label]),
+      result: t.booking ? `Booked ${t.booking.id} (v${t.booking.version}) on run ${t.booking.runId}` : null,
+      actions: t.availableActions || [], _raw: t
+    };
+  };
   API.mapTask = function (t) {
+    if (t.terms) return API.mapBackhaul(t);
     const fmt = money(t), fresh = t.currency === 'MYR';
     const total = fresh ? t.offer?.totalSen : t.offer?.total;
     const est = fresh ? t.estimateSen : t.internal?.listTotal;

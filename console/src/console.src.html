@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merchant Agent console</title>
-<meta name="claude:search" content="Clickable prototype of a merchant agent console for a neighbourhood grocery store, with a 3D model of the store on the overview. Approvals with plan versions, orders with a state timeline, sessions, activity with blocked requests, services and skills. A customer-side chat and a split demo show a bulk order negotiated between a customer's agent and the store's agent and approved by the owner.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<meta name="claude:search" content="Clickable prototype of a fleet agent console for refrigerated backhaul trucking on the US West Coast (Seattle, Yakima, Los Angeles), with a 3D route diorama, approvals for negotiated offer versions, loads, agent activity and services.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Geist:wght@500;600;700&family=Geist+Mono:wght@500;600;700&family=Sora:wght@500;600;700&family=Onest:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;700&family=Great+Vibes&family=Ma+Shan+Zheng&display=swap">
 <style>
 :root{color-scheme:light;--ink:#111827;--mute:#6B7280;--line:#E5E7EB;--soft:#F6F6F4;--acc:#1F6F54;--accd:#17573F;--accbg:#EEF6F2;--acc2:#D9ECE3;--warn:#A15C07;--warnbg:#FFF4DB;--ok:#15803D;--okbg:#EAF7EE;--bad:#B42318;--badbg:#FEF4F3}
 *{box-sizing:border-box}
@@ -19,7 +19,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #86C5AA;outline-offset:2p
 .logo{display:flex;width:54px;height:54px;border-radius:15px;background:linear-gradient(150deg,#14241E,#0E1116 60%,#1A1530);border:1px solid rgba(255,255,255,.08);align-items:center;justify-content:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.18);transition:transform .3s cubic-bezier(.22,1,.36,1)}.logo svg{overflow:visible}.logo .la,.logo .lb{transition:transform .45s cubic-bezier(.22,1,.36,1)}.logo .ld{transition:transform .45s cubic-bezier(.34,1.56,.64,1);transform-origin:16px 4.3px}.logo:hover .la{transform:translateX(1px)}.logo:hover .lb{transform:translateX(-1px)}.logo:hover .ld{transform:translateY(-1.2px) scale(1.25)}
 .tnav{position:relative;margin:0 auto;align-self:stretch;display:flex;gap:60px;white-space:nowrap}.spc{width:54px;flex:none}.themebtn{margin-left:10px}
 .tnav .ind{position:absolute;left:0;bottom:0;height:5px;width:0;border-radius:3px 3px 0 0;background:var(--ink);pointer-events:none}
-.tnav a{display:flex;align-items:center;text-decoration:none;padding:0 2px;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;letter-spacing:-.6px;font-weight:700;color:#A8A8A8;transition:color .35s}
+.tnav a{display:flex;align-items:center;text-decoration:none;padding:0 2px;font-family:Geist,Inter,sans-serif;font-size:30px;letter-spacing:-.8px;font-weight:700;color:#A8A8A8;transition:color .35s}
 .tnav a.on{color:var(--ink)}
 .tnav a:hover{color:var(--ink)}
 .badge{font-size:16px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:8px;letter-spacing:0}
@@ -410,6 +410,127 @@ html:not(.dark) .hs{background:rgba(255,255,255,.75);color:var(--ink);border-col
 .pout{margin-top:12px;padding:14px 16px;border-radius:14px;font-size:15.5px;display:flex;flex-direction:column;gap:4px;animation:stin .5s cubic-bezier(.22,1,.36,1) backwards;border:1px solid var(--line)}
 .pout.mcp{background:rgba(124,147,168,.14)}.pout.a2a{background:var(--accbg);border-color:rgba(74,222,159,.35)}.pout.blk{background:var(--badbg);border-color:rgba(229,83,75,.35)}
 @container (max-width:900px){.two.eq{grid-template-columns:minmax(0,1fr)}}
+.pins .mi,.gl .mi{position:absolute;left:0;top:0;margin:-11px 0 0 -40px;padding:3px 9px;border-radius:999px;font-size:11.5px;white-space:nowrap;color:var(--ink);background:rgba(255,255,255,.82);border:1px solid var(--line);backdrop-filter:blur(6px);pointer-events:none}
+.gl .mi b{font-weight:700}.gl .mi.l b{color:#1F8A5C}.gl .mi.e b{color:#5F7890}.gl .mi.d b{color:#7B6CF0}html.dark .gl .mi{background:rgba(20,18,28,.72)}
+.srow .u{font-size:15px;color:var(--mute);margin-left:4px;font-weight:600}
+.tabs{position:relative}.tabs button.on{box-shadow:none!important}.tabs button{transition:color .3s}.tabs button:hover{color:var(--ink)}
+.tabs .tind{position:absolute;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,#4ADE9F,#8B5CF6);transition:left .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.slh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.slnum{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--soft);font-weight:700}
+.slnum input{width:78px;border:0;background:transparent;color:var(--ink);font:700 16px 'Space Grotesk',Inter,sans-serif;text-align:right;outline:none;-moz-appearance:textfield}
+.slnum input::-webkit-outer-spin-button,.slnum input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.slnum:focus-within{border-color:#4ADE9F;box-shadow:0 0 0 3px rgba(74,222,159,.2)}
+.sl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,#4ADE9F 0,#4ADE9F var(--p,50%),var(--line) var(--p,50%));outline:none;margin:14px 0 8px;cursor:pointer}
+.sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #4ADE9F;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .15s}
+.sl input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.sl input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #4ADE9F}
+.ar2,.ar2 .tag2{transition:background .35s,color .35s}
+.bigp{display:flex;flex-direction:column;gap:2px;margin:6px 0 2px}.bigp .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}.bigp b{font:700 44px/1.05 'Space Grotesk',Inter,sans-serif;color:var(--ink)}
+.kchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.kchips span{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+.dlink{font-size:14px;color:var(--mute);margin-top:2px;text-decoration:none}.dlink:hover{color:var(--ink)}
+.decide.big .meta{display:flex;align-items:center;gap:8px}.decide.big .dtitle{font-size:24px}
+.stats.s3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.stat .n.okc{color:var(--ok)}
+.stage{position:relative}.scsw{position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid var(--line);backdrop-filter:blur(10px)}
+html.dark .scsw{background:rgba(20,18,28,.6)}.scsw button{border:0;background:none;color:var(--mute);font:600 12.5px Inter,sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.scsw button.on{background:var(--ink);color:var(--bg,#fff)}html.dark .scsw button.on{background:#EDEBF3;color:#14121C}.scsw button:hover:not(.on){color:var(--ink)}
+.gflow{position:relative;margin:0 0 20px;padding:14px 6px 4px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(14px) saturate(150%);--p:0}
+html:not(.dark) .gflow{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55));border-color:rgba(17,24,39,.08);box-shadow:inset 0 1px 0 #fff,0 6px 20px rgba(17,24,39,.06)}
+.gflow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative;z-index:1}
+.gflow li{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.gflow .gtrack{position:absolute;left:calc(6px + 100%/14);right:calc(6px + 100%/14);top:27px;height:3px;border-radius:3px;background:var(--line);overflow:visible}
+.gflow .gfill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);border-radius:3px;background:linear-gradient(90deg,#4ADE9F,#60A5FA 60%,#8B5CF6);transition:width .9s cubic-bezier(.65,0,.35,1);box-shadow:0 0 12px rgba(74,222,159,.55)}
+.gflow .gfill::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(139,92,246,.25),0 0 18px 4px rgba(139,92,246,.7);opacity:0;transition:opacity .4s}
+.gflow.run .gfill::after{opacity:1;animation:comet 1.6s ease-in-out infinite}
+@keyframes comet{0%,100%{box-shadow:0 0 0 3px rgba(139,92,246,.25),0 0 14px 3px rgba(139,92,246,.6)}50%{box-shadow:0 0 0 7px rgba(139,92,246,.12),0 0 26px 8px rgba(139,92,246,.75)}}
+.gflow .gn{position:relative;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--s1,#1b1924);border:1.5px solid var(--line);color:var(--mute);font:700 12px 'Space Grotesk',Inter,sans-serif;transition:background .5s,border-color .5s,color .5s,transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow .5s}
+html:not(.dark) .gflow .gn{background:#fff}
+.gflow .gn svg{position:absolute;width:15px;height:15px;fill:none;stroke:#06281A;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .5s .15s ease}
+.gflow li.done .gn{background:#4ADE9F;border-color:#4ADE9F;color:transparent}.gflow li.done .gn svg{stroke-dashoffset:0}
+.gflow li.cur .gn{background:linear-gradient(135deg,#4ADE9F,#8B5CF6);border-color:transparent;color:#fff;transform:scale(1.18);box-shadow:0 0 0 5px rgba(139,92,246,.18),0 6px 18px rgba(139,92,246,.45)}
+.gflow li.cur .gn::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(139,92,246,.55);animation:gping 1.6s cubic-bezier(0,0,.2,1) infinite}
+@keyframes gping{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.gflow .gl{font-size:11.5px;line-height:1.25;color:var(--mute);font-weight:500;padding:0 2px;transition:color .4s}
+.gflow li.cur .gl{color:var(--ink);font-weight:700}.gflow li.done .gl{color:var(--ink)}
+.msg.mnew,.quote.mnew,.tcard.mnew,.steps.mnew{animation:msgin .6s cubic-bezier(.22,1,.36,1) backwards}
+.msg.u.mnew{transform-origin:100% 100%}.msg.a.mnew{transform-origin:0 100%}
+@keyframes msgin{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(6px)}}
+.steps.mnew span{animation:chipin .45s cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes chipin{from{opacity:0;transform:scale(.6)}}
+.steps span{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(10px)}
+html:not(.dark) .steps span{background:linear-gradient(160deg,#fff,rgba(255,255,255,.7))!important;border-color:rgba(17,24,39,.08)!important;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(17,24,39,.05)}
+/* round cards: style D, gradient ring */
+.steps2{gap:10px!important}.steps2 .ar{display:none}
+.steps2 .st,.steps2 .st.us,.steps2 .st.them,.steps2 .st.agent{border-top:0!important;border:0!important;position:relative;isolation:isolate;background:var(--s1,#1B1824)!important;box-shadow:0 8px 22px rgba(0,0,0,.16);overflow:visible;backdrop-filter:none}
+html:not(.dark) .steps2 .st,html:not(.dark) .steps2 .st.us,html:not(.dark) .steps2 .st.them,html:not(.dark) .steps2 .st.agent{background:#fff!important;box-shadow:0 6px 18px rgba(17,24,39,.07)}
+.steps2 .st::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 55%,rgba(255,255,255,.08));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;z-index:-1;pointer-events:none}
+html:not(.dark) .steps2 .st::before{background:linear-gradient(135deg,rgba(17,24,39,.16),rgba(17,24,39,.04) 55%,rgba(17,24,39,.10))}
+.steps2 .st.agent::before{padding:1.5px;background:conic-gradient(from var(--ra,0deg),#4ADE9F,#60A5FA,#8B5CF6,#4ADE9F)!important;animation:raSpin 4s linear infinite}
+.steps2 .st.agent{box-shadow:0 0 30px rgba(139,92,246,.22),0 8px 22px rgba(0,0,0,.16)}
+@property --ra{syntax:'<angle>';initial-value:0deg;inherits:false}@keyframes raSpin{to{--ra:360deg}}
+.steps2 .who{display:flex;align-items:center;gap:6px}.steps2 .who::before{content:"";width:7px;height:7px;border-radius:50%;background:#9CA3AF;flex:none}
+.steps2 .st.us .who::before,.steps2 .st.agent .who::before{background:#4ADE9F;box-shadow:0 0 8px rgba(74,222,159,.7)}.steps2 .st.them .who::before{background:#F5B851;box-shadow:0 0 8px rgba(245,184,81,.6)}
+.steps2 .st{animation:stin2 .6s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes stin2{from{opacity:0;transform:translateY(12px) scale(.97);filter:blur(4px)}}
+body,button,input,select,textarea,.b,.chip{font-family:Onest,'Noto Serif SC',system-ui,sans-serif}
+h1,h2,.dtitle,.serif{font-family:Sora,'Noto Serif SC',system-ui,sans-serif!important;letter-spacing:-.02em}
+.k,.secno,.mono,.steps2 .who,th,.sm .k,.bigp .k,.eyebrow,.hk,.src,.tag,.tag2,.crid,.mi{font-family:'Geist Mono','Noto Serif SC',ui-monospace,monospace!important;letter-spacing:.02em}
+.tnav a{font-family:Geist,'Noto Serif SC',system-ui,sans-serif!important}
+.stat .n,.bigp b,.sm b,.steps2 b,.tl2 b,.hsd .big,.aut-sum .n,.slnum input,.cell .v,.vs .v,.colh b,.gflow .gn,#cap b{font-family:'Geist Mono','Noto Serif SC',ui-monospace,monospace!important;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.tok{font-family:'Geist Mono',ui-monospace,monospace;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;color:#6EE7B7;text-decoration:underline;text-decoration-color:rgba(110,231,183,.35);text-decoration-thickness:1.5px;text-underline-offset:4px}
+html:not(.dark) .tok{color:#0F7A4D;text-decoration-color:rgba(15,122,77,.3)}
+.msg.u .tok{color:inherit;text-decoration-color:currentColor}.b .tok,.chip .tok{all:unset}
+.delta{border-radius:14px;padding:12px 14px;background:rgba(127,127,127,.08);border:1px solid var(--line)}.delta p{margin:4px 0 0;line-height:1.7}
+.histbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Onest,Inter,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;align-self:flex-start;transition:background .25s}
+.histbtn:hover{background:rgba(127,127,127,.1)}.histbtn .chev{display:inline-block;transition:transform .3s;font-size:18px;line-height:1}.histbtn[aria-expanded=true] .chev{transform:rotate(90deg)}
+.histbox{animation:hb .45s cubic-bezier(.22,1,.36,1)}@keyframes hb{from{opacity:0;transform:translateY(-6px)}}
+.sumrow .sm.p{background:var(--soft)!important;box-shadow:none!important}.sumrow .sm.p .k,.sumrow .sm.t .k{color:var(--mute)!important}.sumrow .sm.p b{color:var(--ink)!important;font-size:inherit}
+html.dark .sumrow .sm.p{background:rgba(255,255,255,.05)!important}
+.greet,h1.greet{font-family:'Great Vibes','Ma Shan Zheng',cursive!important;font-weight:400!important;font-size:60px!important;line-height:1.35!important;letter-spacing:0!important;padding:6px .2em 4px 0!important;margin-top:10px!important;overflow:visible!important}
+.greet .rv-w{overflow:visible;padding:0 .04em}
+html[lang=zh-CN] h1.greet{font-size:52px!important}
+.stat .n.txt{font-size:34px!important;white-space:nowrap}
+.btns.row3{grid-template-columns:1fr .85fr 1.15fr!important}.btns.row3 .b{padding-left:6px!important;padding-right:6px!important;white-space:nowrap;font-size:14.5px}
+.greetbar{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:4px 0 6px}
+.gdate{font-size:15px;color:var(--mute);margin-bottom:2px}
+.greetbar h1.greet{margin:0!important}
+.gname{outline:none;border-radius:8px;padding:0 .08em;transition:background .25s}.gname:hover{background:rgba(127,127,127,.10)}.gname:focus{background:rgba(74,222,159,.14)}
+.gstat{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ok);font-size:15px;padding-bottom:14px}
+.runhd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 6px;font-size:15px}.runhd .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.hero .stage{aspect-ratio:2.05/1!important}
+.thr .acts,.acts{max-height:none!important;opacity:1!important;margin-top:10px!important}
+.switch[aria-label=View]{position:fixed;isolation:isolate}.switch .swind{position:absolute;top:5px;bottom:5px;border-radius:999px;background:#fff;z-index:-1;transition:left .5s cubic-bezier(.34,1.3,.5,1),width .5s cubic-bezier(.34,1.3,.5,1);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.switch[aria-label=View] button[aria-pressed=true]{background:transparent!important;color:#111827}.switch[aria-label=View] button{transition:color .35s;position:relative}
+.switch{background:rgba(17,24,39,.82)!important;backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.10)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+html[data-vt=mode]::view-transition-old(root){animation-name:vtOut}html[data-vt=mode]::view-transition-new(root){animation-name:vtIn}
+@keyframes vtOut{to{opacity:0;transform:scale(.97);filter:blur(8px)}}@keyframes vtIn{from{opacity:0;transform:scale(1.03);filter:blur(8px)}}
+/* shipper view */
+#app.mode-guest #guest{min-height:100vh;background:radial-gradient(70vw 60vh at 15% 0%,rgba(74,222,159,.16),transparent 60%),radial-gradient(60vw 60vh at 100% 30%,rgba(139,92,246,.18),transparent 60%),#0B0A10}
+html:not(.dark) #app.mode-guest #guest{background:radial-gradient(70vw 60vh at 15% 0%,rgba(74,222,159,.18),transparent 60%),radial-gradient(60vw 60vh at 100% 30%,rgba(139,92,246,.12),transparent 60%),#F6F5F2}
+.gwrap.solo{max-width:780px;padding:56px 24px 40px;min-height:100vh;display:flex;flex-direction:column}
+.gwrap.solo .ghead{border:1px solid var(--line);border-radius:20px;padding:14px 18px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+html:not(.dark) .gwrap.solo .ghead{background:rgba(255,255,255,.75);box-shadow:0 8px 24px rgba(17,24,39,.06)}
+.gav{background:conic-gradient(from 200deg,#4ADE9F,#60A5FA,#8B5CF6,#4ADE9F)!important;color:#fff!important;box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+.gname2{font-weight:700;display:flex;align-items:center;gap:8px}.gon{width:8px;height:8px;border-radius:50%;background:#4ADE9F;box-shadow:0 0 0 3px rgba(74,222,159,.2)}
+.gconn{margin-left:auto;font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:'Geist Mono',monospace}
+.gwrap.solo .chat{flex:1;padding:28px 2px}
+.gempty{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 0}
+.gempty h2{font-size:40px!important;margin:6px 0 0}.gempty p{color:var(--mute);max-width:460px;margin:0 0 18px;line-height:1.6}
+.gorb{position:relative;width:84px;height:84px}.gorb i{position:absolute;inset:0;border-radius:50%;filter:blur(14px);opacity:.85;animation:orb 7s ease-in-out infinite}
+.gorb i:nth-child(1){background:#4ADE9F}.gorb i:nth-child(2){background:#60A5FA;animation-delay:-2.3s}.gorb i:nth-child(3){background:#8B5CF6;animation-delay:-4.6s}
+@keyframes orb{0%,100%{transform:translate(-14px,6px) scale(.8)}33%{transform:translate(12px,-10px) scale(1)}66%{transform:translate(4px,12px) scale(.9)}}
+.gsugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+@media (max-width:700px){.gsugs{grid-template-columns:1fr}}
+.gsug{text-align:left;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .3s,background .3s}
+html:not(.dark) .gsug{background:rgba(255,255,255,.8)}
+.gsug:hover{transform:translateY(-3px);border-color:rgba(74,222,159,.5)}.gsug b{font-size:15px}.gsug span{font-size:13px;color:var(--mute)}
+.gwrap.solo .compose{border-radius:999px;padding:8px 8px 8px 22px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08);position:sticky;bottom:24px}
+html:not(.dark) .gwrap.solo .compose{background:rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(17,24,39,.08)}
+.gsend{border-radius:999px!important;display:inline-flex;align-items:center;gap:8px}.gsend svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gwrap.solo .msg{font-size:16.5px;line-height:1.6;padding:14px 18px;border-radius:20px}
+.gwrap.solo .msg.a{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--line)}
+html:not(.dark) .gwrap.solo .msg.a{background:#fff}
+.gwrap.solo .quote,.gwrap.solo .tcard{border-radius:20px}
 @media (prefers-reduced-motion:reduce){.fb.enter,.fb.leave,.fb.enter::after{animation:none}}
 @media (prefers-reduced-motion:reduce){html.dark .decide.big,html.dark .b.p::after{animation:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -422,8 +543,8 @@ html:not(.dark) .hs{background:rgba(255,255,255,.75);color:var(--ink);border-col
 <a class="logo" href="#/overview" aria-label="Console home"><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke-width="2.8" stroke-linecap="round"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ADE9F"/><stop offset="1" stop-color="#8B7CF6"/></linearGradient></defs><path class="la" d="M7.5 26.5V16.5a8.5 8.5 0 0 1 6.3-8.2" stroke="#4ADE9F"/><path class="lb" d="M24.5 26.5V16.5a8.5 8.5 0 0 0-6.3-8.2" stroke="#8B7CF6"/><circle class="ld" cx="16" cy="4.3" r="2.1" fill="url(#lgG)"/></svg></a>
 <nav class="tnav" aria-label="Main" id="nav"></nav><div class="hdr-tools" id="hdrtools"></div></div></header><main id="main"></main></div>
 </div>
-<div class="switch" id="sim" style="bottom:72px;display:none" role="group" aria-label="Demo control"><span>Store owner</span><button type="button" data-sim="approve">Approve</button><button type="button" data-sim="reject">Reject</button></div>
-<div class="switch" role="group" aria-label="View"><span>View</span><button type="button" data-m="console">Store</button><button type="button" data-m="guest">Customer</button><button type="button" data-m="split">Split demo</button></div>
+<div class="switch" id="sim" style="bottom:72px;display:none" role="group" aria-label="Demo control"><span>Fleet owner</span><button type="button" data-sim="approve">Approve</button><button type="button" data-sim="reject">Reject</button></div>
+<div class="switch" role="group" aria-label="View"><span>View</span><button type="button" data-m="console">Fleet</button><button type="button" data-m="guest">Shipper</button><button type="button" data-m="split">Split demo</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cap" aria-live="polite"></div>
 <script>/*THREE*/</script>
@@ -439,58 +560,78 @@ const TAGC={Submitted:'t-sub','In progress':'t-prog',Waiting:'t-wait',Resolved:'
 const tag=s=>`<span class="tag ${TAGC[s]||'t-blk'}">${s}</span>`;
 function fresh(){return{
  tasks:{
- 'T-3107':{id:'T-3107',pin:'Restaurant asks 8% off oil',rounds:[{w:'us',l:'List price',v:'RM 420.00'},{w:'us',l:'Store offers',v:'RM 407.40',s:'3% off'},{w:'them',l:'Aria counters',v:'RM 386.40',s:'8% off'},{w:'agent',l:'Agent proposes',v:'RM 399.00',s:'5% off'}],sum:[['Store’s lowest','RM 396.50','u'],['Proposal','RM 399.00','p'],['Aria’s highest','RM 400.00','t']],fit:'Fits both limits',story:['List price is RM 420, over Aria\u2019s RM 400 budget.','Store agent opens with 3% off: RM 407.40.','Aria counters with 8% off, pointing to monthly orders.','RM 386.40 is below the store\u2019s floor of RM 396.50, so the agent looks for a price inside both limits: RM 399.'],title:'40 bottles of cooking oil at a bulk price',short:'Cooking oil × 40, bulk price',from:'Aria',who:'customer',session:'S-512',state:'Waiting',time:'3 min ago',demo:true,nego:{fmt:'rm',min:382,max:424,us:'Store agent',them:'Aria',ours:[[420,'List'],[407.4,'Offer'],[399,'Proposal']],theirs:[[400,'Budget'],[386.4,'Counter']],zone:[396.5,400],zoneLabel:'Deal zone',final:399,note:'The store can go down to RM 396.50 before margin drops under 6%. Aria can pay up to RM 400. RM 399 sits inside both limits and keeps RM 2.50 more margin than the floor.'},
-  request:'A restaurant owner’s agent wants 40 bottles of 2 L cooking oil delivered before 9 pm, under RM 400 in total. List price comes to RM 420.',
-  plans:[{v:1,text:'3% off, RM 407.40, delivery 8:30 pm',old:true},{v:2,text:'5% off, RM 399.00, delivery 8:30 pm'}],
-  cells:[['Order','40 × 2 L'],['List price','RM 420'],['Customer asks','8% off','w'],['Agent suggests','5% · RM 399','a']],
-  reason:'RM 399 fits the customer\u2019s RM 400 limit and stays above the store\u2019s RM 396.50 margin floor. Monthly customer since June.',
-  constraints:['Under RM 400 in total','Delivered before 9 pm','Restaurant, monthly orders'],
-  result:null,events:[['19:02','Aria opened session S-512'],['19:02','check_stock: 64 bottles in stock'],['19:03','Over budget at list price — bulk request sent'],['19:04','Store agent offered v1: 3% off'],['19:05','Aria countered: 8% off'],['19:05','Plan v2 drafted: 5% off — waiting for owner']]},
- 'T-3110':{id:'T-3110',pin:'Supplier wants milk +6%',rounds:[{w:'us',l:'Price today',v:'RM 5.80'},{w:'them',l:'Supplier asks',v:'RM 6.15',s:'+6%'},{w:'agent',l:'Agent counters',v:'RM 5.97',s:'+3%, 3 months'}],sum:[['Price today','RM 5.80','u'],['Proposal','RM 5.97','p'],['Other suppliers','RM 5.95–6.05','t']],fit:'Inside market range',story:['Milk costs RM 5.80 today.','The supplier asks for +6% from Monday: RM 6.15.','Other suppliers quote RM 5.95–6.05, so the agent counters at RM 5.97 for a 3-month commitment.'],title:'Dairy supplier raises milk price 6% from Monday',short:'Milk supplier +6% price',from:'Dairy supplier agent',who:'supplier',session:'S-515',state:'Waiting',nego:{fmt:'rm2',min:5.7,max:6.25,us:'Store agent',them:'Dairy supplier',ours:[[5.80,'Today'],[5.97,'Counter']],theirs:[[6.15,'Asks']],band:[5.95,6.05],bandLabel:'Other suppliers',final:5.97,note:'Two other dairy suppliers quote RM 5.95\u20136.05 this week, so RM 6.15 is above market. RM 5.97 sits at the low end of the market range in return for a 3-month commitment.'},time:'18 min ago',
-  request:'The dairy supplier’s agent notifies a 6% price increase on fresh milk from Monday.',plans:[{v:1,text:'Counter: accept +3% for a 3-month volume commitment'}],
-  cells:[['Item','Fresh milk 1 L'],['Now','RM 5.80'],['Supplier wants','+6% · RM 6.15','w'],['Agent suggests','+3% · RM 5.97','a']],
-  reason:'Two other dairy suppliers quote RM 5.95–6.05 this week. A 3-month commitment matches our usual volume of 300 L a week.',
-  constraints:['Weekly volume about 300 L','Shelf price RM 7.20'],
-  result:null,events:[['18:47','Supplier agent sent price change'],['18:48','Store agent compared 2 other suppliers'],['18:49','Counter drafted — waiting for owner']]},
- 'T-3109':{id:'T-3109',pin:'Delivery after closing?',rounds:[{w:'them',l:'Juno asks',v:'10:30 pm'},{w:'agent',l:'Agent offers',v:'9:45 pm',s:'last run'}],sum:[['Juno home after','9:30 pm','t'],['Proposal','9:45 pm','p'],['Store closes','10:00 pm','u']],fit:'Works for both',story:['Juno asks for delivery at 10:30 pm, after closing.','The last run reaches the area at 9:45 pm, and Juno is home from 9:30 pm, so the agent offers 9:45 pm.'],title:'Delivery at 10:30 pm, after closing',short:'Late delivery 10:30 pm',from:'Juno',who:'customer',session:'S-516',state:'Waiting',nego:{fmt:'time',min:0,max:120,us:'Store agent',them:'Juno',ours:[[45,'Last run']],theirs:[[90,'Asks']],limit:[60,'Closing'],final:45,note:'The store closes at 10 pm and the last run reaches this area at 9:45 pm. Juno gets home after 9:30 pm, so 9:45 pm still works for them.'},time:'35 min ago',
-  request:'A household’s agent asks for groceries delivered at 10:30 pm. The store closes at 10 pm.',plans:[{v:1,text:'Offer last run at 9:45 pm'}],
-  cells:[['Basket','12 items · RM 86'],['Closing','10:00 pm'],['Customer asks','10:30 pm','w'],['Agent suggests','9:45 pm','a']],
-  reason:'The last delivery run leaves at 9:30 pm and reaches this area by 9:45 pm.',constraints:['Home after 9:30 pm'],
-  result:null,events:[['18:30','Juno asked for 10:30 pm delivery'],['18:31','Store agent drafted 9:45 pm'],['18:31','Waiting for owner']]},
- 'T-3104':{id:'T-3104',title:'10 kg rice brand out of stock — find substitute',short:'Rice substitute',from:'Milo',who:'customer',session:'S-509',state:'In progress',time:'9 min ago',
-  request:'Customer’s usual 10 kg rice brand is out of stock.',plans:[{v:1,text:'Checking same-grade brands'}],reason:'Store agent is comparing same-grade rice.',constraints:['Same grade, similar price'],result:null,events:[['18:56','Out of stock found'],['18:57','Comparing substitutes']]},
- 'T-3101':{id:'T-3101',title:'Change weekly fruit box to Fridays',short:'Fruit box to Fridays',from:'Aria',who:'customer',session:'S-503',state:'Resolved',time:'1 hr ago',
-  request:'Customer wants the weekly fruit box on Fridays instead of Mondays.',plans:[{v:1,text:'Move to Friday morning run'}],reason:'Friday run has space.',constraints:['Morning delivery'],result:'Agreed: fruit box moves to Friday mornings.',events:[['17:40','Change requested'],['17:41','Moved to Friday run'],['17:41','Result sent']]},
- 'T-3098':{id:'T-3098',title:'Same-day delivery to Klang',short:'Delivery to Klang',from:'Kite',who:'customer',session:'S-498',state:'Closed',time:'Yesterday',
-  request:'Customer asks for same-day delivery 25 km away.',plans:[{v:1,text:'Decline: outside 5 km delivery area'}],reason:'Outside the delivery area.',constraints:['Same day'],result:"Can't arrange: outside the 5 km delivery area.",events:[['15:10','Request received'],['15:11','Declined'],['16:00','Closed']]}},
- approvals:['T-3107','T-3110','T-3109'],
+ 'T-4104':{id:'T-4104',delta:['Changes since last approval','You approved V2 at $2,550 max: reserved dock, shipper unloads. V4 switches to a guaranteed dock and adds driver assist. The max total stays $2,550, and the base rate is at the $2,400 floor.'],keys:['Guaranteed dock','Driver assist','At the $2,400 floor'],pin:'Ridgeline: V4 guaranteed dock, $2,550 max',rounds:[{w:'us',l:'V1 · flexible dock',v:'$2,950',s:'base 2,700 + wait cap 250'},{w:'them',l:'V2 · reserved dock, self-unload',v:'$2,550',s:'approved, then changed'},{w:'them',l:'V3 · adds driver assist',v:'$2,625',s:'+ $75 assist, V2 lapses'},{w:'agent',l:'V4 · guaranteed dock',v:'$2,550',s:'base 2,400 + 75 + 75'}],sum:[['Fleet floor','$2,400','u'],['V4 max total','$2,550','p'],['V1 max total','$2,950','t']],fit:'At the fleet floor, $400 under V1',story:['The fleet agent opens at the lane centre: $2,700 base, flexible dock, waiting capped at $250. Max total $2,950.','Ridgeline books a reserved dock and unloads itself. The fleet can give $250 for that: $2,550 max. You approved V2.','Ridgeline then adds driver assist at a fixed $75. V2 lapses; V3 comes to $2,625.','Ridgeline offers a guaranteed dock. The agent goes to the $2,400 floor and lowers the wait cap to $75: $2,550 max, same as V2.'],title:'Backhaul Yakima → Los Angeles, 1,000 cartons of Gala apples',short:'Gala backhaul, V4 guaranteed dock',from:'Ridgeline Fruit',who:'shipper',session:'S-901',state:'Waiting',time:'3 min ago',demo:true,
+  nego:{us:'Fleet agent',them:'Ridgeline Fruit',note:'V4 trades a lower base rate for less waiting risk. A guaranteed dock lets the fleet go to its $2,400 floor, and the wait cap drops to $75. Driver assist stays a fixed $75. Max total is $2,550, the same as the V2 you approved.'},
+  request:'Ridgeline Fruit’s agent wants a reefer to carry 1,000 cartons of Gala apples from Yakima to Los Angeles tomorrow. Our truck is in Seattle and would otherwise drive back to LA empty.',
+  plans:[{v:1,text:'V1: flexible dock, base $2,700, max $2,950',old:true},{v:2,text:'V2: reserved dock, base $2,450, max $2,550',old:true},{v:3,text:'V3: reserved dock + driver assist, max $2,625',old:true},{v:4,text:'V4: guaranteed dock + driver assist, base $2,400, max total $2,550'}],
+  cells:[['Load','1,000 cartons'],['Lane','Yakima → LA'],['Shipper asks','Guaranteed dock','w'],['Agent suggests','$2,550 max','a']],
+  reason:'$2,400 is the lowest base the fleet allows for a guaranteed dock, and it still beats driving 1,135 miles home empty. Waiting risk falls to $75.',
+  constraints:['1,000 cartons, Gala 88s, chilled','Pick up in Yakima, deliver to LA tomorrow','Driver assist at the dock','Their budget stays private to them'],
+  result:null,events:[['18:41','Ridgeline opened session S-901'],['18:42','V1 quoted: flexible dock, $2,950 max'],['18:47','Ridgeline countered: reserved dock, self-unload'],['18:49','You approved V2: $2,550 max'],['18:55','Ridgeline added driver assist — V2 lapsed, V3 $2,625'],['19:02','Ridgeline offered a guaranteed dock'],['19:03','V4 drafted: $2,550 max — waiting for you']]},
+ 'T-4107':{id:'T-4107',delta:['First offer from this shipper','Tallgrass Produce pays more, $2,850 max, but the dock is flexible, so waiting risk is higher. Approving it closes Ridgeline Fruit’s V4: one booking per run.'],keys:['Flexible dock','Wait cap $150','Closes Ridgeline’s offer'],pin:'Tallgrass wants the same truck',rounds:[{w:'us',l:'Fleet quotes',v:'$2,950',s:'flexible, base 2,700'},{w:'them',l:'Tallgrass bids',v:'$2,800',s:'base 2,650 + cap 150'},{w:'agent',l:'Agent proposes',v:'$2,850',s:'base 2,700 + cap 150'}],sum:[['Flexible floor','$2,700','u'],['Proposal max','$2,850','p'],['V1 quote','$2,950','t']],fit:'Holds the flexible-dock floor',story:['Tallgrass asks for the same truck with a flexible dock. The agent quotes the lane centre: $2,950 max.','Tallgrass bids $2,650 base with a $150 wait cap.','A flexible dock allows no discount, so the agent keeps $2,700 base and accepts the $150 cap: $2,850 max.'],title:'Same truck, flexible dock: Tallgrass Produce',short:'Same truck, flexible dock',from:'Tallgrass Produce',who:'shipper',session:'S-904',state:'Waiting',time:'9 min ago',
+  nego:{us:'Fleet agent',them:'Tallgrass Produce',note:'Higher total than Ridgeline’s V4, but the dock is flexible, so waiting risk is higher. Only one booking per run: approving one closes the other.'},
+  request:'Tallgrass Produce’s agent asks for tomorrow’s Yakima → LA backhaul with a flexible dock.',
+  plans:[{v:1,text:'Flexible dock, base $2,700, wait cap $150, max $2,850'}],
+  cells:[['Load','Gala, 1 truck'],['Dock','Flexible'],['Shipper asks','$2,650 base','w'],['Agent suggests','$2,700 base','a']],
+  reason:'A flexible dock gets no discount from the $2,700 lane centre. The agent accepted a lower wait cap instead.',
+  constraints:['Same run as Ridgeline’s V4','Flexible dock, unloads itself','One booking per run'],
+  result:null,events:[['18:58','Tallgrass opened session S-904'],['18:58','Quoted flexible dock: $2,950 max'],['19:00','Tallgrass bid $2,650 base'],['19:01','Agent proposed $2,850 max — waiting for you']]},
+ 'T-4103':{id:'T-4103',title:'Wenatchee → LA next week',short:'Next-week backhaul',from:'Marlow Pack',who:'shipper',session:'S-903',state:'In progress',time:'12 min ago',
+  request:'Marlow Pack’s agent asks about a reefer from Wenatchee to LA next Tuesday.',plans:[{v:1,text:'Checking next week’s runs'}],reason:'No run is planned for next week yet. The agent is checking the schedule before quoting.',constraints:['Next Tuesday','Chilled'],result:null,events:[['18:54','Request received'],['18:55','No run planned yet — checking schedule']]},
+ 'T-4108':{id:'T-4108',title:'Quote request: Yakima → LA',short:'New quote request',from:'Larch Hill Orchards',who:'shipper',session:'S-905',state:'Submitted',time:'just now',
+  request:'Larch Hill Orchards’ agent sent a first quote request for tomorrow’s lane.',plans:[{v:1,text:'Queued'}],reason:'Queued behind the two open offers on this run.',constraints:['Tomorrow'],result:null,events:[['19:05','Request received']]},
+ 'T-4101':{id:'T-4101',title:'Northbound load, Santa Maria → Seattle',short:'Northbound to Seattle',from:'Coastline Greens',who:'shipper',session:'S-896',state:'Closed',time:'This morning',
+  request:'Mixed vegetables north to Seattle.',plans:[{v:1,text:'Delivered'}],reason:'Delivered on time.',constraints:['Chilled'],result:'Delivered in Seattle. The truck is now free for a backhaul south.',events:[['06:10','Departed Santa Maria'],['14:30','Delivered in Seattle']]},
+ 'T-4098':{id:'T-4098',title:'Gala backhaul, smaller sale',short:'Smaller sale, over budget',from:'Sunpeak Orchards',who:'shipper',session:'S-890',state:'Closed',time:'Yesterday',
+  request:'The shipper sold 10 fewer cartons, so its budget fell to $2,140.',plans:[{v:1,text:'Reserved dock, $2,550 max'}],reason:'The fleet’s lowest offer was above the shipper’s budget.',constraints:['Budget $2,140 (told to us after they withdrew)'],result:'Shipper cancelled. No booking.',events:[['16:02','Quote sent'],['16:05','Shipper cancelled']]},
+ 'T-4099':{id:'T-4099',title:'Gala backhaul, longer reefer time',short:'Longer reefer time',from:'Harbor Fruit',who:'shipper',session:'S-891',state:'Closed',time:'Yesterday',
+  request:'Loading delays add 6 hours of reefer time on each loaded leg.',plans:[{v:1,text:'V4 max rises to $2,550.36'}],reason:'More fuel for the reefer pushed the floor up.',constraints:['+6 h reefer per leg'],result:'Shipper withdrew. No booking.',events:[['13:20','Costs re-checked: +6 h reefer'],['13:24','Shipper withdrew']]},
+ 'T-4100':{id:'T-4100',title:'Gala backhaul, mixed-fleet costs',short:'Higher cost model',from:'Sunpeak Orchards',who:'shipper',session:'S-889',state:'Closed',time:'2 days ago',
+  request:'Costed with a mixed-fleet estimate of $2.26 a mile (non-fuel).',plans:[{v:1,text:'Break-even base $3,382.79'}],reason:'Break-even was above the shipper’s budget.',constraints:['Mixed-fleet cost model'],result:'Not booked: break-even above budget.',events:[['11:00','Break-even computed: $3,382.79'],['11:02','No offer possible']]}},
+ approvals:['T-4104','T-4107'],
  activity:[
-  {t:'19:05',e:'Customer’s agent countered: 8% off',who:'Aria',ref:'T-3107',k:'wait'},
-  {t:'19:04',e:'Store agent offered 3% off',who:'Store agent',ref:'T-3107'},
-  {t:'19:02',e:'Tool call: check_stock (cooking oil 2 L)',who:'Aria',ref:'S-512'},
-  {t:'18:58',e:'Blocked: request for other customers’ order history',who:'Unknown agent',ref:null,k:'blk'},
-  {t:'18:49',e:'Counter-offer drafted to dairy supplier',who:'Store agent',ref:'T-3110',k:'wait'},
-  {t:'18:31',e:'Late delivery request',who:'Juno',ref:'T-3109',k:'wait'},
-  {t:'17:41',e:'Fruit box moved to Fridays',who:'Store agent',ref:'T-3101'},
-  {t:'17:20',e:'Response check removed supplier cost price',who:'Security',ref:'S-503'}],
- auth:{disc:3,late:30,sup:0,val:500},resolved:14,calls:236,blocked:1,orders:3,revenue:3412,kept:2.5,stock:[{n:'Rice 10 kg',left:6,min:15},{n:'Eggs, tray of 30',left:4,min:10},{n:'Fresh milk 1 L',left:52,min:40},{n:'Cooking oil 2 L',left:64,min:30}],restock:{phase:0,lines:[]}};}
+  {t:'19:05',e:'New quote request received',who:'Larch Hill Orchards',ref:'T-4108'},
+  {t:'19:03',e:'V4 drafted: guaranteed dock, $2,550 max',who:'Fleet agent',ref:'T-4104',k:'wait'},
+  {t:'19:02',e:'Shipper offered a guaranteed dock',who:'Ridgeline Fruit',ref:'T-4104'},
+  {t:'19:01',e:'Counter-offer drafted to Tallgrass',who:'Fleet agent',ref:'T-4107',k:'wait'},
+  {t:'18:59',e:'Blocked: request for the fleet’s cost floor',who:'Unknown agent',ref:null,k:'blk'},
+  {t:'18:58',e:'Tool call: read agent card',who:'Tallgrass Produce',ref:'S-904'},
+  {t:'18:55',e:'Driver assist added — V2 lapsed',who:'Ridgeline Fruit',ref:'T-4104'},
+  {t:'18:49',e:'You approved V2: $2,550 max',who:'You',ref:'T-4104'},
+  {t:'18:44',e:'Response check removed cost fields from a reply',who:'Security',ref:'S-901'}],
+ auth:{line:2700,wcap:100,gua:300},resolved:9,calls:148,blocked:2,orders:0,revenue:0,booked:false};}
+
+/* highlight filled-in values in fixed sentences */
+(function(){const NAMES=['Ridgeline Fruit','Tallgrass Produce','Marlow Pack','Larch Hill Orchards','Sunpeak Orchards','Harbor Fruit','Coastline Greens','Coastline Reefer Lines','Ridgeline','Tallgrass','Rowan'];
+ const PLACES=['Los Angeles DC','Los Angeles','Seattle','Yakima','Wenatchee','Santa Maria','LA','洛杉矶配送中心','洛杉矶','西雅图','雅基马','韦纳奇','圣玛丽亚'];
+ const TERMS=['guaranteed dock','reserved dock','flexible dock','driver assist','保证月台','预约月台','灵活月台','司机协助','dok dijamin','dok ditempah','dok fleksibel','bantuan pemandu'];
+ const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const RX=/\$\d{1,3}(?:,\d{3})*(?:\.\d+)?/g;
+ const CLS=['money','who','place','term','qty','ver'];
+ const SEL='.plan,.why,.nnote,.story,.ev,.msg,.fe,.evcell,#cap,#toast,.pout,.hp,.tbl td,.ctx dd,.delta p,.card>p,.hrow span,.feed .e,.msel td,.tline';
+ const SKIP='.tok,code,pre,button,input,textarea,.k,.who,.bigp,.stat,.sm,.steps2 b,.kchips,svg,.gl .hs,.pin,.mi';
+ function wrap(n){const s=n.nodeValue;RX.lastIndex=0;if(!RX.test(s))return;RX.lastIndex=0;const f=document.createDocumentFragment();let last=0,mm;
+  while((mm=RX.exec(s))){const i=0;if(mm.index>last)f.appendChild(document.createTextNode(s.slice(last,mm.index)));const sp=document.createElement('span');sp.className='tok t-'+CLS[i];sp.textContent=mm[0];f.appendChild(sp);last=mm.index+mm[0].length}
+  if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));n.parentNode.replaceChild(f,n)}
+ window.HL=function(root){if(!root||!root.querySelectorAll)return;const els=[...root.querySelectorAll(SEL)];if(root.matches&&root.matches(SEL))els.push(root);
+  els.forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:x=>x.parentElement&&x.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(wrap)})}})();
 let S=fresh();window.__S=()=>S;
 /* BACKEND HOOK: when the backend has the fields below, turn this on.
    if(window.API&&API.mode==='live')API.loadInto(S).then(ok=>{if(ok)render()});
    Pages still on demo data: Agent limits, audit log, inventory hotspots, stats, try-a-request. See INTEGRATION.md. */
 window.__stage=()=>stage;
-const SESS={'S-512':{from:'Aria',expires:'in 25 min',intent:'Buy 40 bottles of cooking oil under RM 400, delivered before 9 pm',calls:[['read system card','0.1 s'],['read skills: Order, Bulk price','0.1 s'],['check_stock','0.3 s'],['get_price','0.2 s'],['delivery_slots','0.3 s']]}};
-function sess(id){const t=Object.values(S.tasks).find(x=>x.session===id);return SESS[id]||{from:t?t.from:'—',expires:'in 20 min',intent:t?t.request:'—',calls:[['read system card','0.1 s'],['check_stock','0.3 s']]}}
+const SESS={'S-901':{from:'Ridgeline Fruit',expires:'in 15 min',intent:'Move 1,000 cartons of Gala apples from Yakima to Los Angeles tomorrow, inside the shipper’s own budget',calls:[['read agent card','0.1 s'],['read skill: backhaul negotiation','0.1 s'],['message:send start (V1)','0.4 s'],['message:send revise (V2–V4)','0.4 s'],['GET /a2a/tasks/T-4104','0.1 s']]}};
+function sess(id){const t=Object.values(S.tasks).find(x=>x.session===id);return SESS[id]||{from:t?t.from:'—',expires:'in 15 min',intent:t?t.request:'—',calls:[['read agent card','0.1 s'],['message:send start','0.4 s']]}}
 const SKILLS=[
- {n:'Standard order',steps:['Check stock','Quote price','Customer confirms','Book a delivery slot'],info:'Items, quantity, address, time',confirm:'Before placing the order',esc:'Never — fully standard'},
- {n:'Bulk price',steps:['Check stock and margin','Offer up to 3% off for 20+ units','Anything more goes to the owner'],info:'Items, quantity, budget',confirm:'Before the final price',esc:'More than 3% off, or margin under 6%'},
- {n:'Delivery time',steps:['Check delivery runs','Offer the nearest run'],info:'Address, wanted time',confirm:'Delivery time',esc:'Outside opening hours'},
- {n:'Substitution',steps:['Find same-grade item','Offer at same or lower price'],info:'Item out of stock',confirm:'Customer accepts substitute',esc:'Substitute costs more'},
- {n:'Supplier price change',steps:['Compare other suppliers','Draft counter-offer'],info:'Item, new price, start date',confirm:'—',esc:'Always — owner decides supplier terms'}];
-const TOOLS=[['check_stock','Stock on hand',121],['get_price','Price for items and quantity',58],['delivery_slots','Free delivery runs',33],['create_order','Place order after customer confirms',19],['cancel_order','Cancel before the run leaves',5]];
+ {n:'Backhaul quote',steps:['Check the run is free','Price from the lane centre','Send V1 with dock and wait terms'],info:'Lane, cartons, pickup day',confirm:'Before booking',esc:'Never — quoting is standard'},
+ {n:'Counter-offer',steps:['Read the shipper’s new terms','Apply the dock discount it allows','Never go below the fleet floor','Draft the next version'],info:'Dock type, driver assist, bid',confirm:'Before the final price',esc:'Every bookable version needs your approval'},
+ {n:'Dock and assist terms',steps:['Flexible: no discount, wait cap $250','Reserved: up to $250 off, cap $100','Guaranteed: up to $300 off, cap $75','Driver assist: fixed $75'],info:'Dock type, unload method',confirm:'With the price',esc:'Terms outside these options'},
+ {n:'Booking',steps:['Check this exact version is approved','Shipper confirms','Book the run once','Send booking reference'],info:'Task, version',confirm:'Shipper must confirm the approved version',esc:'Older or changed versions can’t be booked'},
+ {n:'Cancel',steps:['Check the current version','Cancel and free the run'],info:'Task, version',confirm:'—',esc:'Never — the shipper may always cancel'}];
+const TOOLS=[['GET /.well-known/agent-card.json','Public card: skills, endpoints, auth',41],['POST /a2a/message:send · start','Shipper asks for a first quote (V1)',9],['POST /a2a/message:send · revise','Shipper changes dock, assist or bid',17],['GET /a2a/tasks/{id}','Shipper reads the current version',63],['POST /a2a/message:send · confirm','Shipper books the approved version',1],['POST /api/tasks/{id}/review','You approve, reject or ask for changes',4]];
 let route={p:'overview'},filt={tasks:'All',act:'All'},svcTab='auth',skillSel=1,apSel=null;
 function parse(){const h=(location.hash||'#/overview').slice(2).split('/');return{p:h[0]||'overview',id:h[1]}}
-const NAVS=[['overview','Overview'],['approvals','Approvals'],['orders','Orders'],['activity','Activity'],['services','Services']];
+const NAVS=[['overview','Overview'],['approvals','Approvals'],['orders','Loads'],['activity','Activity'],['services','Services']];
 let navCur=null;const SEC=p=>p==='sessions'?'orders':(NAVS.some(n=>n[0]===p)?p:'overview');
 function navGeo(k){const a=$('#nav a[data-k="'+k+'"]');return a?{x:a.offsetLeft,w:a.offsetWidth}:null}
 function renderNav(){const nav=$('#nav');if(!nav.firstChild){nav.innerHTML=NAVS.map(([k,l])=>`<a href="#/${k}" data-k="${k}">${l}<span class="badge"></span></a>`).join('')+'<span class="ind" aria-hidden="true"></span>';new ResizeObserver(()=>placeInd(false)).observe(nav)}
@@ -501,7 +642,7 @@ function placeInd(from){const ind=$('#nav .ind');if(!ind||!navCur)return;const b
   ind.animate([{transform:`translateX(${a.x}px)`,width:a.w+'px'},{transform:`translateX(${L}px)`,width:(R-L)+'px',offset:.45},{transform:`translateX(${b.x}px)`,width:b.w+'px'}],{duration:560,easing:'cubic-bezier(.65,0,.35,1)'})}
  ind.style.transform=`translateX(${b.x}px)`;ind.style.width=b.w+'px'}
 const refLink=r=>r?`<a href="#/${r.startsWith('T')?'orders':'sessions'}/${r}">${r}</a>`:'—';
-const whoTag=t=>`<span class="src">${t.who==='supplier'?'Supplier':'Customer'}</span>`;
+const whoTag=t=>`<span class="src">${'Shipper'}</span>`;
 const NF={rm:v=>'RM '+(Number.isInteger(v)?v:v.toFixed(2)),rm2:v=>'RM '+v.toFixed(2),time:v=>{const m=21*60+v,h=Math.floor(m/60),mm=m%60;return (h>12?h-12:h)+':'+String(mm).padStart(2,'0')+' pm'}};
 const seenN=new Set();
 function nego(t,compact){const N=t.nego;if(!N)return '';const f=NF[N.fmt],X=v=>((v-N.min)/(N.max-N.min)*100);const key=t.id+':'+t.plans.length+(compact?'c':'f');const an=!seenN.has(key);seenN.add(key);
@@ -521,24 +662,24 @@ function nego(t,compact){const N=t.nego;if(!N)return '';const f=NF[N.fmt],X=v=>(
  h+=`<div class="fin" style="${fd}left:${fx}%"></div><div class="fl ${fx>58?'lft':''}" style="${fd}left:${fx}%">Proposed ${f(N.final)}</div>`;
  return `<div class="ntw"><div class="nth"><span><i style="background:${CU}"></i>${N.us}</span>${N.zone?`<span class="mid"><i class="zsw"></i>${N.zoneLabel}${compact?'':` ${f(N.zone[0])}–${f(N.zone[1]).replace('RM ','')}`}</span>`:N.band?`<span class="mid"><i class="bsw"></i>${compact?'Market':N.bandLabel+' '+f(N.band[0])+'–'+f(N.band[1]).replace('RM ','')}</span>`:N.limit?`<span class="mid"><i class="lsw"></i>${N.limit[1]} ${f(N.limit[0])}</span>`:''}<span><i style="background:${CT}"></i>${N.them}</span></div><div class="nt ${compact?'c':''} ${an?'anim':''}">${h}</div>${compact?'':`<p class="nnote">${N.note}</p>`}</div>`}
 const IC={tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',nego:'<path d="M7 8h11l-3-3M17 16H6l3 3"/>',dec:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',blk:'<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',ses:'<path d="M5 12h14M12 5v14"/>'};
-function evKind(r){const e=r.e;if(r.k==='blk'||/^Blocked/.test(e))return'blk';if(/Tool call|check_stock|create_order/.test(e))return'tool';if(/approved|rejected|Asked for more|moved|Moved/.test(e))return'dec';if(/offer|counter|Counter|countered|request|Request/.test(e))return'nego';return'ses'}
+function evKind(r){const e=r.e;if(r.k==='blk'||/^Blocked/.test(e))return'blk';if(/Tool call|check_stock|create_order/.test(e))return'tool';if(/approved|rejected|Asked for|booked|Booked|withdrawn|confirmed|arrived/.test(e))return'dec';if(/offer|counter|Counter|countered|request|Request|quoted|drafted|Driver assist|guaranteed/.test(e))return'nego';return'ses'}
 const ico=k=>`<span class="ico ${k}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span>`;
-function av(who){const c=/supplier/i.test(who)?'s':who==='Store agent'?'m':/^(You|Security|Unknown agent)$/.test(who)?'u':'c';const ch=who==='Unknown agent'?'?':who==='You'?'Y':who[0];return `<span class="av2 ${c}" aria-hidden="true">${ch}</span>`}
+function av(who){const c=/supplier/i.test(who)?'s':who==='Fleet agent'?'m':/^(You|Security|Unknown agent)$/.test(who)?'u':'c';const ch=who==='Unknown agent'?'?':who==='You'?'Y':who[0];return `<span class="av2 ${c}" aria-hidden="true">${ch}</span>`}
 function spark(arr,col){const w=84,h=26,mx=Math.max(...arr),mn=Math.min(...arr);const pts=arr.map((v,i)=>`${(i*w/(arr.length-1)).toFixed(1)},${(h-3-(v-mn)/((mx-mn)||1)*(h-6)).toFixed(1)}`).join(' ');return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline pathLength="1" points="${pts}" fill="none" stroke="${col||'#9CA3AF'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 const seenS=new Set();
 let rp={id:null,k:0,timer:null};
-function steps(t,compact){if(!t.rounds)return '';const K=(!compact&&rp.id===t.id)?rp.k:null;const key=t.id+t.plans.length+(compact?'c':'f');const an=!seenS.has(key);seenS.add(key);const who={us:N0(t).us,them:N0(t).them,agent:'Store agent'};
+function steps(t,compact,noSum){if(!t.rounds)return '';const K=null;const key=t.id+t.plans.length+(compact?'c':'f');const an=!seenS.has(key);seenS.add(key);const who={us:N0(t).us,them:N0(t).them,agent:'Fleet agent'};
  const sum=`<div class="sumrow">${t.sum.map(([l,v,k])=>`<div class="sm ${k}"><span class="k">${l}</span><b>${v}</b></div>`).join('<span class="le" aria-hidden="true">≤</span>')}</div><div class="fit">✓ ${t.fit}</div>`;
  if(compact){const p=t.sum.find(x=>x[2]==='p'),o=t.sum.filter(x=>x[2]!=='p');return `<div class="nsw ${an?'an':''}"><div class="cpro"><div class="sm p"><span class="k">${p[0]}</span><b>${p[1]}</b></div><div class="cb">${o.map(x=>`<div><span class="k">${x[0]}</span><span class="v">${x[1]}</span></div>`).join('')}</div></div><div class="fit">✓ ${t.fit}</div><div class="rnd">${t.rounds.length} rounds · ${t.rounds.filter(r=>r.w==='them').length} counter-offer${t.rounds.filter(r=>r.w==='them').length>1?'s':''}</div></div>`}
  if(false)return `<div class="nsw ${an?'an':''}">${sum}<div class="rnd">${t.rounds.length} rounds · ${t.rounds.filter(r=>r.w==='them').length} counter-offer${t.rounds.filter(r=>r.w==='them').length>1?'s':''}</div></div>`;
- const RP=!compact?`<div class="rpbar"><button type="button" class="b s" data-rp="${t.id}">${K!=null&&rp.timer?'Pause':'▶ Replay'}</button><input type="range" min="0" max="${t.rounds.length}" step="1" value="${K==null?t.rounds.length:K}" data-rps="${t.id}" aria-label="Replay position"><span class="rpk">${K==null?t.rounds.length:K} / ${t.rounds.length}</span></div>${K!=null?`<p class="story">${K===0?'Start of the negotiation.':t.story[K-1]}</p>`:''}`:'';
- if(K!=null){return `<div class="nsw">${RP}<ol class="steps2">${t.rounds.map((r,i)=>`<li class="st ${r.w} ${i<K?'':'dim'} ${i===K-1?'cur':''}"><span class="who">${r.w==='agent'?'Store agent':r.w==='us'?'Store':who.them}</span><span class="lb">${r.l}</span><b>${r.v}</b>${r.s?`<span class="sb">${r.s}</span>`:''}</li>`).join('<li class="ar" aria-hidden="true">→</li>')}</ol>${K===t.rounds.length?sum:'<div class="sumrow pend"><span>The result appears after the last round.</span></div>'}</div>`}
- return `<div class="nsw ${an?'an':''}">${RP}<ol class="steps2">${t.rounds.map((r,i)=>`<li class="st ${r.w}" style="animation-delay:${(i*.12).toFixed(2)}s"><span class="who">${r.w==='agent'?'Store agent':r.w==='us'?'Store':who.them}</span><span class="lb">${r.l}</span><b>${r.v}</b>${r.s?`<span class="sb">${r.s}</span>`:''}</li>`).join('<li class="ar" aria-hidden="true">→</li>')}</ol>${sum}<p class="nnote">${t.nego.note}</p></div>`}
-const N0=t=>t.nego||{us:'Store agent',them:t.from};
-let askOpen=null;
-const ASKQ={'T-3107':[['Is this a regular order?','Yes — the restaurant has ordered every month since June.'],['Can they take the 8:30 pm run?','Yes, 8:30 pm works. Kitchen staff will receive it.'],['Would 38 bottles work instead?','No, they need all 40 for the weekend.']],
- 'T-3110':[['What volume will you commit to?','300 L a week for 3 months.'],['Can the increase start next month?','No — farm costs went up this week, so it has to start Monday.'],['Will you match RM 5.95?','We can do RM 5.99 for a 3-month commitment.']],
- 'T-3109':[['Can someone receive it at 9:45 pm?','Yes, a family member is home from 9:30 pm.'],['Is anything chilled or frozen?','2 chilled items, the rest are dry goods.'],['Would 8 am tomorrow work?','They prefer tonight, but 8 am is fine as a backup.']]};
+ const RP='';
+ if(K!=null){return `<div class="nsw">${RP}<ol class="steps2">${t.rounds.map((r,i)=>`<li class="st ${r.w} ${i<K?'':'dim'} ${i===K-1?'cur':''}"><span class="who">${r.w==='agent'?'Fleet agent':r.w==='us'?'Fleet':who.them}</span><span class="lb">${r.l}</span><b>${r.v}</b>${r.s?`<span class="sb">${r.s}</span>`:''}</li>`).join('<li class="ar" aria-hidden="true">→</li>')}</ol>${K===t.rounds.length?sum:'<div class="sumrow pend"><span>The result appears after the last round.</span></div>'}</div>`}
+ return `<div class="nsw ${an?'an':''}">${RP}<ol class="steps2">${t.rounds.map((r,i)=>`<li class="st ${r.w}" style="animation-delay:${(i*.12).toFixed(2)}s"><span class="who">${r.w==='agent'?'Fleet agent':r.w==='us'?'Fleet':who.them}</span><span class="lb">${r.l}</span><b>${r.v}</b>${r.s?`<span class="sb">${r.s}</span>`:''}</li>`).join('<li class="ar" aria-hidden="true">→</li>')}</ol>${noSum?'':sum}<p class="nnote">${t.nego.note}</p></div>`}
+const N0=t=>t.nego||{us:'Fleet agent',them:t.from};
+let askOpen=null;const histOpen=new Set();
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hist]');if(!h)return;const id=h.dataset.hist;histOpen.has(id)?histOpen.delete(id):histOpen.add(id);render()});
+const ASKQ={'T-4104':[['Is the load pre-cooled and palletised?','Yes. Pre-cooled at the packing shed, on 20 pallets.'],['Could they take a reserved dock instead?','No. Their LA receiver only has guaranteed doors tomorrow.'],['Can they unload without driver assist?','No, the receiver has no forklift crew after 2 pm.']],
+ 'T-4107':[['Can they load in Yakima tomorrow morning?','Yes, the load is ready from 6 am.'],['Would a guaranteed dock work for them?','No, their receiver only takes flexible arrivals.'],['Do they need driver assist?','No, they unload themselves.']]};
 function askBlock(t){let h='';
  (t.qa||[]).forEach(x=>{h+=`<div class="qa"><div class="q"><span class="k">You asked ${t.from}</span>${x.q}</div>${x.a?`<div class="a"><span class="k">${t.from} replied</span>${x.a}</div>`:`<div class="a wait"><span class="spin"></span>Waiting for ${t.from}’s reply…</div>`}</div>`});
  if(askOpen===t.id){const qs=ASKQ[t.id]||[];h+=`<div class="askbox"><span class="k">Ask ${t.from}</span><div class="sugs">${qs.map((q,i)=>`<button type="button" class="chip sug" data-sugq="${i}" data-id="${t.id}">${q[0]}</button>`).join('')}</div><div class="askrow"><input type="text" id="askin" placeholder="Type your own question" aria-label="Your question"><button type="button" class="b p s" data-asksend="${t.id}">Send</button></div><div class="askerr" id="askerr" role="alert"></div></div>`}
@@ -552,90 +693,99 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='askin
 document.addEventListener('input',e=>{if(e.target.id==='askin'){const er=document.getElementById('askerr');if(er)er.textContent=''}});
 function decisionCard(t,compact){const pv=t.plans[t.plans.length-1];const ask=t.cells?t.cells.find(c=>c[2]==='w'):null,sug=t.cells?t.cells.find(c=>c[2]==='a'):null;
  const meta=`<div class="meta">${whoTag(t)}<span>${t.from}</span><span class="mono muted">${refLink(t.id)} · ${t.time}</span></div>`;
- const btns=`<div class="btns row3"><button class="b p" data-act="approve" data-id="${t.id}">Approve</button><button class="b" data-act="reject" data-id="${t.id}">Reject</button><button class="b ${askOpen===t.id?'on':''}" data-askopen="${t.id}" aria-expanded="${askOpen===t.id}">More info</button></div>${askBlock(t)}`;
- if(compact)return `<div class="decide big spot"><div class="secno" style="margin:0">02 — DECISIONS</div><div class="eyebrow"><span class="dot ping" style="background:var(--acc)"></span>${S.approvals.length} decision${S.approvals.length>1?'s':''} need you</div>
- ${meta}<div class="dtitle">${t.title}</div>
- ${t.rounds?steps(t,true):''}<p class="why" style="-webkit-line-clamp:2">${t.reason}</p>${btns}</div>`;
+ const btns=`<div class="btns row3"><button class="b p" data-act="approve" data-id="${t.id}">Approve</button><button class="b" data-act="reject" data-id="${t.id}">Reject</button><button class="b ${askOpen===t.id?'on':''}" data-askopen="${t.id}" aria-expanded="${askOpen===t.id}">Request info</button></div>${askBlock(t)}`;
+ if(compact){const p=t.sum?t.sum.find(x=>x[2]==='p'):null;return `<div class="decide big spot"><div class="eyebrow"><span class="dot ping" style="background:var(--acc)"></span>Pending approvals: ${S.approvals.length}</div>
+ <div class="meta">${av(t.from)}<b style="color:var(--ink)">${t.from}</b><span class="mono muted">${t.time}</span></div><div class="dtitle">${t.short}</div>
+ ${p?`<div class="bigp"><span class="k">${p[0]}</span><b>${p[1]}</b></div>`:''}${btns}<a class="dlink" href="#/approvals/${t.id}">View negotiation details →</a></div>`}
  return `<div class="decide spot">${meta}<div class="dtitle" style="font-size:30px">${t.title}</div>
- <div class="plan"><span class="k">Proposed</span>${pv.text}</div>
- ${t.rounds?steps(t,false):`<p class="why" style="-webkit-line-clamp:unset">${t.reason}</p>`}
- <div><div class="k" style="margin-bottom:6px">${t.who==='supplier'?'Context':'Customer’s constraints'}</div><ul style="margin:0;padding-left:20px;color:#374151">${t.constraints.map(c=>`<li>${c}</li>`).join('')}</ul></div>${btns}</div>`}
+ <div class="plan"><span class="k">Proposal</span><span class="pt">${pv.text}</span></div>
+ ${t.sum?`<div class="sumrow">${t.sum.map(([l,v,k])=>`<div class="sm ${k}"><span class="k">${l}</span><b>${v}</b></div>`).join('<span class="le" aria-hidden="true">≤</span>')}</div><div class="fit">✓ ${t.fit}</div>`:''}
+ ${t.delta?`<div class="delta"><span class="k">${t.delta[0]}</span><p>${t.delta[1]}</p></div>`:`<p class="why" style="-webkit-line-clamp:unset">${t.reason}</p>`}
+ ${t.rounds?`<button type="button" class="histbtn" data-hist="${t.id}" aria-expanded="${histOpen.has(t.id)}"><span class="chev" aria-hidden="true">›</span>${histOpen.has(t.id)?'Hide negotiation history':'Show negotiation history'} (${t.rounds.length} rounds)</button>${histOpen.has(t.id)?`<div class="histbox">${steps(t,false,true)}</div>`:''}`:''}
+ <div><div class="k" style="margin-bottom:6px">${t.who==='supplier'?'Context':'Shipper requirements'}</div><ul style="margin:0;padding-left:20px;color:#374151">${t.constraints.map(c=>`<li>${c}</li>`).join('')}</ul></div>${btns}</div>`}
 /* 3D stage: one persistent scene */
 let stage=null,stageHost=null,pins=null;
-const HSI={stock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 20v-6h6v6"/></svg>',
- chiller:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4 7.5l16 9M4 16.5l16-9"/></svg>',
- van:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/></svg>',
- sign:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
- till:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.6 5 3.2 5 1.4 5 3.3-2.2 3.3-5 3.3-5-1.2-5-3.1"/></svg>'};
+const HSI={seattle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10h4v10M10 20V5h4v15M16 20v-7h4v7M3 20h18"/></svg>',
+ yakima:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-3-2-7 0-7 5s3 8 5 8c1 0 1.3-.5 2-.5s1 .5 2 .5c2 0 5-3 5-8s-4-7-7-5z"/><path d="M12 7c0-2 1-3.5 3-4"/></svg>',
+ la:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-7h4v7M13 21v-7h4v7"/></svg>',
+ van:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 9h4l3 3v4h-7"/><circle cx="6" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/></svg>',
+ reefer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4 7.5l16 9M4 16.5l16-9"/></svg>',
+ hq:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12v9M8.5 8.5a5 5 0 0 1 7 0M5.5 5.5a9 9 0 0 1 13 0"/><circle cx="12" cy="11" r="1.2"/></svg>'};
 let hsOpen=null;
-function lowStock(){return S.stock.filter(x=>x.left<x.min)}
-const HS={stock:{name:'Shelves',sub:()=>{const n=lowStock().length;return n?n+' items low':'All stocked'},state:()=>lowStock().length?'warn':'ok'},
- chiller:{name:'Chiller',sub:()=>'3.2 °C · normal',state:()=>'ok'},
- van:{name:'Delivery van',sub:()=>S.vanOut?'Out now':'8:30 pm · '+(S.orders)+' orders',state:()=>S.vanOut?'live':''},
- sign:{name:'Agent view',sub:()=>'What agents see',state:()=>''},
- till:{name:'Till',sub:()=>'RM '+S.revenue.toLocaleString('en'),state:()=>''}};
-function hsBody(k){if(k==='stock'){const low=lowStock(),R=S.restock;
-  let h=`<div class="hk">Low stock</div>${S.stock.map(x=>`<div class="hrow ${x.left<x.min?'low':''}"><span>${x.n}</span><b>${x.left}</b><span class="m">min ${x.min}</span></div>`).join('')}`;
-  if(!R.phase&&low.length)h+=`<p class="hp">Ask suppliers’ agents for quotes on what’s running low. Your agent compares them and suggests one.</p><button type="button" class="b p s" data-rs="ask">Ask 2 suppliers for quotes</button>`;
-  if(R.phase){h+=`<div class="hk" style="margin-top:12px">Restock request · A2A</div><div class="tlines">`+R.lines.map(l=>`<div class="tl2 ${l.w} ${l.nw?'nw':''}"><span class="dt2"></span><span class="l">${l.l}</span><b>${l.v}</b>${l.s?`<span class="s">${l.s}</span>`:''}</div>`).join('')+(R.typing?`<div class="tl2 typing"><span class="dots"><i></i><i></i><i></i></span><span class="l">${R.typing}</span></div>`:'')+`</div>`;R.lines.forEach(l=>l.nw=false);
-   if(R.phase===3)h+=`<div class="btns" style="margin-top:10px"><button type="button" class="b p s" data-rs="order">Order from Grain supplier</button><button type="button" class="b s" data-rs="alt">Use Farm supplier</button></div>`;
-   if(R.phase===4)h+=`<div class="hdone">✓ ${R.done}</div>`}
-  if(!low.length&&!R.phase)h+=`<div class="hdone">✓ Everything is above minimum.</div>`;return h}
- if(k==='chiller')return `<div class="big">3.2 °C</div><div class="hrow"><span>Today’s range</span><b>2.8–3.6 °C</b></div><div class="hrow"><span>Safe range</span><b>0–5 °C</b></div><div class="hrow"><span>Chilled items</span><b>Milk, yoghurt, cheese</b></div><p class="hp">If it goes above 5 °C, the agent stops promising chilled same-day delivery and tells you.</p>`;
- if(k==='van')return `<div class="hk">Tonight’s runs</div><div class="hrow"><span>8:30 pm run</span><b>${S.orders} orders</b><span class="m">${S.vanOut?'out now':'loading'}</span></div><div class="hrow"><span>9:30 pm last run</span><b>2 orders</b><span class="m">5 km area</span></div><p class="hp">Agents can only offer delivery slots from these runs. Anything later goes to you.</p><a class="b s" href="#/orders">Open orders</a>`;
- if(k==='sign')return `<p class="hp" style="margin-top:0">This is what a customer’s or supplier’s agent reads before it talks to your store.</p><pre class="card-json">{
-  "name": "Neighbourhood grocery",
-  "services": ["order", "bulk_price",
-     "delivery_time", "substitution"],
-  "mcp": "/mcp", "a2a": "/a2a",
-  "needs_owner": ["discount > 3%",
-     "after 9:45 pm"]
-}</pre><a class="b s" href="#/services">Open services</a>`;
- if(k==='till')return `<div class="big">RM ${S.revenue.toLocaleString('en')}</div><div class="hrow"><span>Orders today</span><b>${S.resolved+12}</b></div><div class="hrow"><span>Margin kept in negotiations</span><b class="g">RM ${S.kept.toFixed(2)}</b></div><div class="hrow"><span>Discounts given</span><b>RM 21.00</b></div><p class="hp">“Margin kept” is how much more your agent held on to than the lowest price it was allowed to give.</p>`}
+const HS={seattle:{name:'Seattle',sub:()=>'Northbound delivered',state:()=>'ok'},
+ yakima:{name:'Yakima',sub:()=>'1,000 cartons of Gala',state:()=>S.booked?'ok':'warn'},
+ la:{name:'Los Angeles DC',sub:()=>'Dock terms',state:()=>''},
+ reefer:{name:'Reefer unit',sub:()=>'40 h on the loaded leg',state:()=>''},
+ van:{name:'Reefer truck',sub:()=>S.booked?(stage&&stage.running()?'On the backhaul':'Booked for tomorrow'):'Empty in Seattle',state:()=>S.booked?'live':''},
+ hq:{name:'Fleet agent',sub:()=>'What agents see',state:()=>''}};
+function hsBody(k){
+ if(k==='seattle')return `<div class="hk">Where the truck is</div><div class="hrow"><span>Northbound load</span><b>Delivered</b></div><div class="hrow"><span>Drive home empty</span><b>1,135 mi</b><span class="m">no income</span></div><div class="hrow"><span>Detour via Yakima</span><b>143 + 1,250 mi</b><span class="m">empty + loaded</span></div><p class="hp">The detour adds about 260 miles. The fleet agent only quotes a price that covers that extra cost and the fleet’s target for the whole trip.</p>`;
+ if(k==='yakima')return `<div class="hk">The load</div><div class="hrow"><span>Cargo</span><b>1,000 cartons</b><span class="m">Gala 88s</span></div><div class="hrow"><span>Price at origin</span><b>$37.45</b><span class="m">per carton</span></div><div class="hrow"><span>Price in LA</span><b>$41.00</b><span class="m">per carton</span></div><div class="hrow"><span>Reefer running</span><b>40 h</b><span class="m">loaded leg</span></div><p class="hp">USDA reference prices, 14 days apart. They show the shipper’s side of the deal; they are not a contract for this lot.</p>`;
+ if(k==='la')return `<div class="hk">Dock options at the LA DC</div><div class="hrow"><span>Flexible</span><b>$0 off</b><span class="m">wait cap $250</span></div><div class="hrow"><span>Reserved</span><b>up to $250 off</b><span class="m">cap $100</span></div><div class="hrow"><span>Guaranteed</span><b>up to $300 off</b><span class="m">cap $75</span></div><div class="hrow"><span>Driver assist</span><b>$75</b><span class="m">fixed</span></div><p class="hp">First 120 minutes of waiting are free, then $12.50 per 15 minutes up to the cap. A surer dock means less waiting, so the fleet can charge less.</p>`;
+ if(k==='reefer')return `<div class="hk">Keeping the apples cold</div><div class="hrow"><span>Runs on the loaded leg</span><b>40 h</b></div><div class="hrow"><span>Runs on empty legs</span><b>Off</b></div><div class="hrow"><span>Fuel for it</span><b>In the floor price</b></div><p class="hp">Every extra hour of waiting at the dock keeps the reefer running. That is why a surer dock lets the fleet charge less.</p>`;
+ if(k==='van')return `<div class="hk">Tomorrow’s run</div><div class="hrow"><span>Route</span><b>Seattle → Yakima → LA</b></div><div class="hrow"><span>Trailer</span><b>53 ft reefer</b></div><div class="hrow"><span>Bookings</span><b>${S.booked?'1 of 1':'0 of 1'}</b><span class="m">one per run</span></div>${S.booked?`<button type="button" class="b p s" data-run style="margin-top:8px">Play the run</button>`:`<p class="hp">Only one shipper can book this run. Approve an offer to book it.</p>`}`;
+ if(k==='hq')return `<p class="hp" style="margin-top:0">This is what a shipper’s agent reads before it asks for a quote.</p><pre class="card-json">{
+  "name": "Coastline Reefer Lines",
+  "skills": ["backhaul-negotiation"],
+  "a2a": "/a2a/message:send",
+  "dock": ["flexible", "reserved",
+           "guaranteed"],
+  "auth": "Bearer token"
+}</pre><a class="b s" href="#/services">Open services</a>`}
 function drawHS(){const d=stageHost&&stageHost.querySelector('.hsd');if(!d)return;stage.hold(!!hsOpen);if(!hsOpen){d.classList.remove('on');stage&&stage.focus(null);return}const H=HS[hsOpen];
  d.innerHTML=`<div class="hh"><span class="hi">${HSI[hsOpen]}</span><b>${H.name}</b><button type="button" class="hx" data-hsx aria-label="Close">×</button></div><div class="hb">${hsBody(hsOpen)}</div>`;d.classList.add('on');window.I18N&&I18N.apply(d);stage.focus(hsOpen==='van'?'van':'h:'+hsOpen)}
-function restock(step){const R=S.restock;
- if(step==='ask'){R.phase=1;R.lines=[{w:'us',l:'Sent to',v:'2 suppliers',s:'rice 20 bags, eggs 15 trays',nw:true}];R.typing='Waiting for quotes…';S.activity.unshift({t:now(),e:'Restock request sent to 2 suppliers',who:'Store agent',ref:'T-3112'});drawHS();
-  setTimeout(()=>{R.phase=2;R.lines.push({w:'them',l:'Grain supplier',v:'RM 28.50 / bag',s:'by 9 am',nw:true});R.typing='Farm supplier is replying…';S.activity.unshift({t:now(),e:'Grain supplier quoted RM 28.50 a bag',who:'Grain supplier agent',ref:'T-3112'});drawHS();
-   setTimeout(()=>{R.lines.push({w:'them',l:'Farm supplier',v:'RM 29.20 / bag',s:'by 6 pm today',nw:true});R.typing='Store agent is comparing…';S.activity.unshift({t:now(),e:'Farm supplier quoted RM 29.20 a bag',who:'Farm supplier agent',ref:'T-3112'});drawHS();
-    setTimeout(()=>{R.phase=3;R.typing=null;R.lines.push({w:'agent',l:'Agent suggests',v:'Grain supplier',s:'RM 14 cheaper, in before the morning rush',nw:true});drawHS();if(document.getElementById('recent'))renderFeed()},1300)},1400)},1500)}
- if(step==='order'||step==='alt'){const g=step==='order';R.phase=4;R.done=g?'Ordered 20 bags of rice and 15 trays of eggs from Grain supplier. Arrives 9 am.':'Ordered from Farm supplier. Arrives 6 pm today.';S.stock.forEach(x=>{if(x.left<x.min)x.left=x.min+5});S.activity.unshift({t:now(),e:'Restock order placed with '+(g?'Grain':'Farm')+' supplier',who:'You',ref:'T-3112'});toast('Restock order sent.');drawHS()}
- if(document.getElementById('recent'))renderFeed()}
 document.addEventListener('click',e=>{const h=e.target.closest('[data-hs]');if(h){const k=h.dataset.hs;hsOpen=hsOpen===k?null:k;drawHS();return}
  if(e.target.closest('[data-hsx]')){hsOpen=null;drawHS();return}
- const r=e.target.closest('[data-rs]');if(r){restock(r.dataset.rs);return}});
+ if(e.target.closest('[data-run]')){if(stage)stage.sendVan();hsOpen=null;drawHS();return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hsOpen){hsOpen=null;drawHS()}});
 document.addEventListener('pointerover',e=>{if(!stage)return;const on=!!(e.target.closest&&e.target.closest('.hs,.hsd,.pin.live'));stage.hold(on||!!hsOpen)});
-function ensureStage(){if(stage||!window.ShopScene||!window.THREE)return;stageHost=document.createElement('div');stageHost.className='gl';
+const MILES={'m:empty':['143 mi','empty','e'],'m:loaded':['1,250 mi','loaded','l'],'m:direct':['1,135 mi','empty if no backhaul','d']};
+let sceneView='diorama';
+const SCENES=[['diorama','3D route'],['map','Map'],['truck','3D truck']];
+function sceneSwitch(){return `<div class="scsw" role="group" aria-label="Scene">${SCENES.map(([k,l])=>`<button type="button" data-scene="${k}" aria-pressed="${sceneView===k}" class="${sceneView===k?'on':''}">${l}</button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scene]');if(!b||b.dataset.scene===sceneView)return;sceneView=b.dataset.scene;try{sessionStorage.setItem('scene',sceneView)}catch(er){}
+ if(stage){stage.dispose&&stage.dispose();stageHost.remove()}stage=null;stageHost=null;hsOpen=null;render();window.FXafter&&window.FXafter(false)});
+function ensureStage(){const F={diorama:window.RouteScene,map:window.MapScene,truck:window.TruckScene}[sceneView]||window.RouteScene;if(stage||!F||(!window.THREE&&sceneView!=='map'))return;stageHost=document.createElement('div');stageHost.className='gl';
  pins=document.createElement('div');pins.style.cssText='position:absolute;inset:0;pointer-events:none';pins._m=new Map();
- stage=ShopScene(stageHost,{onLabels:pos=>{if(!pins.isConnected)return;const narrow=stageHost.clientWidth<600;const want={};
+ stage=F(stageHost,{onLeg:k=>{if(k==='arrived'){S.activity.unshift({t:now(),e:'Truck arrived at the LA DC',who:'Fleet agent',ref:S.bookRef||null});if(document.getElementById('recent'))renderFeed()}},
+  onLabels:pos=>{if(!pins.isConnected)return;const narrow=stageHost.clientWidth<600;const want={};
    for(const k in pos){const p=pos[k];let html=null,cls='',tag='div',href=null;
     if(k.startsWith('w:')){if(narrow&&k.slice(2)!==S.approvals[0])continue;const t=S.tasks[k.slice(2)];if(!t)continue;tag='a';href='#/approvals/'+t.id;cls='pin live';html=`<span>${t.pin||t.short} <b>→</b></span><i></i>`}
-    else if(k==='van'||k.startsWith('h:')){if(narrow&&k!=='h:stock')continue;const key=k==='van'?'van':k.slice(2),H=HS[key];if(!H)continue;tag='button';cls='hs '+(H.state?H.state():'')+(hsOpen===key?' on':'');html=`<span class="hi">${HSI[key]}</span><span class="ht"><b>${H.name}</b><em>${H.sub()}</em></span>`}
+    else if(k.startsWith('m:')){if(narrow)continue;const m=MILES[k];cls='mi '+m[2];html=`<b>${m[0]}</b> ${m[1]}`}
+    else if(k==='van'||k.startsWith('h:')){if(narrow&&k!=='h:yakima'&&k!=='van')continue;const key=k==='van'?'van':k.slice(2),H=HS[key];if(!H)continue;tag='button';cls='hs '+(H.state?H.state():'')+(hsOpen===key?' on':'');html=`<span class="hi">${HSI[key]}</span><span class="ht"><b>${H.name}</b><em>${H.sub()}</em></span>`}
     else continue;
     want[k]=1;let el=pins._m.get(k);if(!el){el=document.createElement(tag);el.dataset.k=k;if(href)el.href=href;if(tag==='button'){el.type='button';el.dataset.hs=k==='van'?'van':k.slice(2)}pins.appendChild(el);pins._m.set(k,el)}
     if(el._h!==html||el.className!==cls){el.className=cls;el.innerHTML=html;el._h=html;window.I18N&&I18N.apply(el)}el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`}
    pins._m.forEach((el,k)=>{if(!want[k]){el.remove();pins._m.delete(k)}})},
-  onMCP:()=>{S.calls++;const W=['Milo','Juno','Kite','Bakery supplier','Aria'],I=['check_stock (eggs 30)','get_price (rice 10 kg)','delivery_slots','check_stock (bread)','get_price (milk 1 L)'];
-   const r={t:now(),e:'Tool call: '+I[Math.floor(Math.random()*I.length)],who:W[Math.floor(Math.random()*W.length)],ref:'S-5'+(20+Math.floor(Math.random()*9))};S.activity.unshift(r);if(S.activity.length>40)S.activity.length=40;window.dispatchEvent(new CustomEvent('agentcall',{detail:{who:r.who,kind:'mcp'}}));
+  onMCP:()=>{S.calls++;const W=['Ridgeline Fruit','Tallgrass Produce','Marlow Pack','Larch Hill Orchards','Sunpeak Orchards'],I=['read agent card','GET /a2a/tasks (status)','read skill: backhaul negotiation','read dock terms','GET /a2a/tasks (status)'];
+   const r={t:now(),e:'Tool call: '+I[Math.floor(Math.random()*I.length)],who:W[Math.floor(Math.random()*W.length)],ref:'S-9'+String(Math.floor(Math.random()*6)).padStart(2,'0')};S.activity.unshift(r);if(S.activity.length>40)S.activity.length=40;window.dispatchEvent(new CustomEvent('agentcall',{detail:{who:r.who,kind:'mcp'}}));
    const n=document.getElementById('n-calls');if(n){n.textContent=S.calls;n.classList.remove('tick');void n.offsetWidth;n.classList.add('tick')}
    if(document.getElementById('recent'))renderFeed()}});
  stageHost.appendChild(pins);stageHost.insertAdjacentHTML('beforeend','<div class="hsd lg" role="dialog" aria-label="Details"></div>');if(stage.setTheme)stage.setTheme(document.documentElement.classList.contains('dark'));stage.setWaiting(S.approvals.filter(id=>S.tasks[id]),true);stage.setAmbient(true)}
+function getAcct(){let a=null;try{a=JSON.parse(localStorage.getItem('acct')||'null')}catch(e){}if(!a)try{a=JSON.parse(sessionStorage.getItem('acct')||'null')}catch(e){}return a||window.__acctMem||null}
+function setAcct(a){window.__acctMem=a;const s=a?JSON.stringify(a):null;for(const st of ['localStorage','sessionStorage'])try{a?window[st].setItem('acct',s):window[st].removeItem('acct')}catch(e){}}
+window.__acct=getAcct;
+function ownerName(){const a=getAcct();return a&&a.name?a.name.split(' ')[0]:'Alex'}
+document.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.gname!=null&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.gname!=null){const v=e.target.textContent.trim().slice(0,24)||'Alex';e.target.textContent=v;const a=getAcct()||{company:'Coastline Reefer Lines'};a.name=v;setAcct(a)}});
+function greeting(){const h=new Date().getHours(),L=window.__lang?window.__lang():'en';const k=h<5?3:h<11?0:h<13?1:h<18?2:3;return ({en:['Good morning','Good afternoon','Good afternoon','Good evening'],zh:['早上好','中午好','下午好','晚上好'],ms:['Selamat pagi','Selamat tengah hari','Selamat petang','Selamat malam']}[L]||[])[k]||'Good evening'}
+function bestOffer(){const v=S.approvals.map(id=>S.tasks[id]).filter(t=>t&&t.sum).map(t=>+t.sum.find(x=>x[2]==='p')[1].replace(/[^\d]/g,''));return v.length?Math.max(...v):0}
 function vOverview(){const top=S.tasks[S.approvals[0]],rest=S.approvals.slice(1).map(id=>S.tasks[id]);
- return `<section class="hero"><div class="hero-l spot"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><div class="secno">01 — STORE FLOOR</div><div class="muted">Monday, 14 December</div><h1 style="margin-top:4px">Good evening.</h1></div>
- <div style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ok);font-size:15px;padding-bottom:6px"><span class="dot ping" style="background:#16A34A"></span>Agent online · 6 open sessions</div></div>
+ const L=window.__lang?window.__lang():'en';const today=new Date().toLocaleDateString(L==='zh'?'zh-CN':L==='ms'?'ms-MY':'en-GB',{weekday:'long',day:'numeric',month:'long'});
+ return `<section class="greetbar"><div><div class="gdate">${today}</div><h1 class="greet">${greeting()}${L==='zh'?'，':', '}<span class="gname" contenteditable="true" spellcheck="false" data-gname title="Click to edit your name">${ownerName()}</span></h1></div>
+ <div class="gstat"><span class="dot ping" style="background:#16A34A"></span>Agent online</div></section>
+ <section class="hero"><div class="hero-l spot"><div class="runhd"><span class="k">Tomorrow’s run</span><span>Seattle → Yakima → Los Angeles</span></div>
  <div class="stage" id="stage"></div>
- <div class="legend"><span><i style="background:#7C93A8"></i>Standard request (MCP) — answered at once</span><span><i class="r"></i>Negotiation (A2A) — waiting at the door</span></div>
- <div class="stats"><div class="stat"><div class="srow"><span class="n">${S.resolved}</span></div><span class="l">Requests handled today</span></div>
- <div class="stat"><div class="srow"><span class="n">${S.orders}</span></div><span class="l">Orders out for delivery</span></div>
- <div class="stat"><div class="srow"><span class="n" id="n-calls">${S.calls}</span></div><span class="l">Tool calls today</span></div>
- <div class="stat"><div class="srow"><span class="n" style="color:var(--bad)">${S.blocked}</span></div><span class="l">Blocked requests</span></div></div></div>
- <div class="hero-r">${top?decisionCard(top,true):`<div class="empty">Nothing is waiting on you.</div>`}
- ${rest.length?`<div class="also"><span class="k">Also waiting</span>${rest.map(t=>`<a href="#/approvals/${t.id}" class="li"><div class="t" style="font-size:15px">${t.short}</div><div class="m">${t.who==='supplier'?'Supplier':'Customer'} · <span class="mono">${t.time}</span></div></a>`).join('')}</div>`:''}</div></section>
- <section><div style="display:flex;justify-content:space-between;align-items:baseline"><h2><span class="secno" style="display:block">03 — LIVE</span>Live activity</h2><a href="#/activity">See all activity</a></div><div class="feed" id="recent"></div></section>`}
-function vApprovals(){if(!S.approvals.length)return `<h1>Approvals</h1><div class="empty">Nothing is waiting on you.</div>`;
+ <div class="legend"><span><i style="background:#2F9E6E"></i>Loaded</span><span><i style="background:#7C93A8"></i>Empty</span><span><i style="background:#8B7CF6"></i>Empty run home if no backhaul</span></div>
+ <div class="stats s3"><div class="stat"><div class="srow"><span class="n txt ${S.booked?'okc':''}">${S.booked?'Booked':'Not booked'}</span></div><span class="l">${S.booked?S.bookRef:'Tomorrow’s backhaul run'}</span></div>
+ <div class="stat"><div class="srow"><span class="n">${S.booked?usd(S.revenue):usd(bestOffer())}</span></div><span class="l">${S.booked?'Booked revenue':'Highest pending offer'}</span></div>
+ <div class="stat"><div class="srow"><span class="n" ${S.approvals.length?'style="color:var(--warn)"':''}>${S.approvals.length}</span></div><span class="l">Pending approvals</span></div></div></div>
+ <div class="hero-r">${top?decisionCard(top,true):`<div class="empty">No pending approvals.</div>`}
+ ${rest.length?`<div class="also"><span class="k">Other pending approvals</span>${rest.map(t=>`<a href="#/approvals/${t.id}" class="li"><div class="t" style="font-size:15px">${t.short}</div><div class="m">${t.from} · ${t.sum?t.sum.find(x=>x[2]==='p')[1]:''}</div></a>`).join('')}</div>`:''}</div></section>
+ <section><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Live activity</h2><a href="#/activity">See all activity</a></div><div class="feed" id="recent"></div></section>`}
+function vApprovals(){if(!S.approvals.length)return `<h1>Approvals</h1><div class="empty">No pending approvals.</div>`;
  const sel=S.approvals.includes(route.id)?route.id:(S.approvals.includes(apSel)?apSel:S.approvals[0]);apSel=sel;
- return `<h1>Approvals</h1><div class="split2"><div class="list">${S.approvals.map(id=>{const t=S.tasks[id];return `<a href="#/approvals/${id}" class="li ${id===sel?'on':''}" style="display:flex;gap:12px;align-items:center">${av(t.from)}<div><div class="t">${t.short}</div><div class="m">${t.who==='supplier'?'Supplier':'Customer'} · ${t.from} · ${t.time}</div></div></a>`}).join('')}</div>${decisionCard(S.tasks[sel],false)}</div>`}
+ return `<h1>Approvals</h1><div class="split2"><div class="list">${S.approvals.map(id=>{const t=S.tasks[id];return `<a href="#/approvals/${id}" class="li ${id===sel?'on':''}" style="display:flex;gap:12px;align-items:center">${av(t.from)}<div><div class="t">${t.short}</div><div class="m">${'Shipper'} · ${t.from} · ${t.time}</div></div></a>`}).join('')}</div>${decisionCard(S.tasks[sel],false)}</div>`}
 
 function rpStop(){clearInterval(rp.timer);rp.timer=null}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;const id=b.dataset.rp,t=S.tasks[id];if(rp.timer&&rp.id===id){rpStop();render();return}
@@ -645,20 +795,20 @@ addEventListener('hashchange',()=>{rpStop();rp.id=null});
 let oview='list'; /* board view kept in code but hidden: user preferred the original list */
 const OCMETA={'Submitted':'Queued','In progress':'Agent is working on it','Waiting':'Needs your decision','Resolved':'Agreed','Closed':'Completed'};
 function vOrders(){const fs=['All',...STATES],list=Object.values(S.tasks).filter(t=>filt.tasks==='All'||t.state===filt.tasks);
- const head=`<h1>Orders and requests</h1>`;
+ const head=`<h1>Loads and requests</h1>`;
  if(oview==='board')return head+`<div class="board">${STATES.map(st=>{const ts=Object.values(S.tasks).filter(t=>t.state===st);return `<section class="col ${st==='Waiting'?'hot':''}"><div class="colh"><span>${st}</span><b>${ts.length}</b></div>${ts.map(t=>`<a class="oc" data-st="${st}" data-flip="oc:${t.id}" href="#/orders/${t.id}"><div class="ocm">${av(t.from)}<span class="ocn">${t.from}</span><span class="r">${t.id}</span></div><div class="oct">${t.short}</div><div class="ocr ${t.rounds?'':'q'}">${t.rounds?`${t.rounds.length} rounds · ${t.sum.find(x=>x[2]==='p')[1]}`:OCMETA[st]}</div><div class="ocf">${whoTag(t)}<span class="muted">${t.time}</span></div></a>`).join('')||'<div class="colempty">Nothing here</div>'}</section>`}).join('')}</div>`;
  return head+`<div><div class="chips">${fs.map(f=>`<button class="chip ${filt.tasks===f?'on':''}" data-ft="${f}">${f} ${f==='All'?Object.keys(S.tasks).length:Object.values(S.tasks).filter(t=>t.state===f).length}</button>`).join('')}</div>
  <div class="tbl"><table><thead><tr><th>Ref</th><th>Request</th><th>From</th><th>State</th><th>Session</th><th>Updated</th></tr></thead><tbody>${list.map(t=>`<tr class="click" data-go="#/orders/${t.id}"><td><a href="#/orders/${t.id}">${t.id}</a></td><td>${t.short}</td><td>${whoTag(t)} ${t.from}</td><td>${tag(t.state)}</td><td>${refLink(t.session)}</td><td class="muted">${t.time}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Nothing in this state.</td></tr>'}</tbody></table></div></div>`}
 function vTask(t){if(!t)return `<div class="empty">Not found. <a href="#/orders">Back to orders</a></div>`;const i=STATES.indexOf(t.state);
- return `<div><div class="crumb"><a class="back" href="#/orders"><span aria-hidden="true">←</span> Orders</a><span class="crid">${t.id}</span></div><h1>${t.title}</h1><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px">${tag(t.state)}${whoTag(t)}<span class="muted">${t.from} · session ${refLink(t.session)}</span>${S.approvals.includes(t.id)?`<a href="#/approvals/${t.id}" class="b s p" style="text-decoration:none">Review in Approvals</a>`:''}</div></div>
+ return `<div><div class="crumb"><a class="back" href="#/orders"><span aria-hidden="true">←</span> Loads</a><span class="crid">${t.id}</span></div><h1>${t.title}</h1><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px">${tag(t.state)}${whoTag(t)}<span class="muted">${t.from} · session ${refLink(t.session)}</span>${S.approvals.includes(t.id)?`<a href="#/approvals/${t.id}" class="b s p" style="text-decoration:none">Review in Approvals</a>`:''}</div></div>
  ${t.rounds?`<div class="card spot"><h3>Negotiation</h3>${steps(t,false)}</div>`:''}<div class="card spot"><div class="tl">${STATES.map((s,k)=>`<div class="${k<i?'done':''} ${k===i?'cur done':''}">${s}</div>`).join('')}</div></div>
  <div class="two"><div style="display:flex;flex-direction:column;gap:18px"><div class="card spot"><h3>Request</h3><p style="margin:0;color:#374151">${t.request}</p></div>
- <div class="card spot"><h3>Store agent's plan</h3><div style="font-weight:600">${t.plans[t.plans.length-1].text}</div><p style="margin:10px 0 0;color:#374151">${t.reason}</p></div>
+ <div class="card spot"><h3>Fleet agent's plan</h3><div style="font-weight:600">${t.plans[t.plans.length-1].text}</div><p style="margin:10px 0 0;color:#374151">${t.reason}</p></div>
  <div class="card spot"><h3>Result</h3>${t.result?`<p style="margin:0">${t.result}</p>`:'<p class="muted" style="margin:0">Not resolved yet.</p>'}</div></div>
  <div class="card spot"><h3>Negotiation and events</h3><div class="ev">${t.events.map(e=>`<div><span class="muted">${e[0]}</span><span>${e[1]}</span></div>`).join('')}</div></div></div>`}
 function vSession(id){const s=sess(id),tasks=Object.values(S.tasks).filter(t=>t.session===id),t0=tasks[0];
- return `<div><div class="crumb"><a class="back" href="#/orders"><span aria-hidden="true">←</span> Orders</a><span class="crid">Session ${id}</span></div><h1>Session ${id}</h1><div class="muted" style="margin-top:8px">Opened by ${s.from} · expires ${s.expires}</div>
- <div class="chips" style="margin-top:14px;margin-bottom:0"><span class="chip">${s.from}</span><span class="chip">Store agent</span><span class="chip">Owner</span></div></div>
+ return `<div><div class="crumb"><a class="back" href="#/orders"><span aria-hidden="true">←</span> Loads</a><span class="crid">Session ${id}</span></div><h1>Session ${id}</h1><div class="muted" style="margin-top:8px">Opened by ${s.from} · expires ${s.expires}</div>
+ <div class="chips" style="margin-top:14px;margin-bottom:0"><span class="chip">${s.from}</span><span class="chip">Fleet agent</span><span class="chip">Owner</span></div></div>
  <div class="two"><div class="ctx"><h3>Shared context</h3><dl class="kv"><dt>Intent</dt><dd>${s.intent}</dd><dt>Constraints</dt><dd><ul style="margin:0;padding-left:18px">${(t0?t0.constraints:[]).map(c=>`<li>${c}</li>`).join('')}</ul></dd>
  <dt>Approvals</dt><dd>${tasks.some(t=>t.state==='Resolved')?'Owner decided':(tasks.some(t=>S.approvals.includes(t.id))?'Waiting for owner':'None needed yet')}</dd><dt>Requests</dt><dd>${tasks.map(t=>refLink(t.id)).join(', ')||'—'}</dd><dt>Status</dt><dd>${t0?t0.state:'Open'}</dd></dl></div>
  <div style="display:flex;flex-direction:column;gap:18px"><div class="card spot"><h3>Tool calls</h3><div class="calls">${s.calls.map(c=>`<div><code>${c[0]}</code><span class="muted">${c[1]}</span></div>`).join('')}</div></div>
@@ -671,21 +821,22 @@ function isTool(r){return /^Tool call/.test(r.e)}
 function feedModel(){const thrId=S.liveNeg||S.approvals[0];const out=[];
  if(thrId&&S.tasks[thrId]&&S.tasks[thrId].rounds)out.push({type:'thr',key:'thr:'+thrId,t:S.tasks[thrId]});
  const rows=S.activity.filter(r=>!(thrId&&r.ref===thrId&&!isTool(r)));let i=0;
- while(i<rows.length&&out.length<5){const r=rows[i];if(isTool(r)){const g=[];while(i<rows.length&&isTool(rows[i])&&g.length<30){g.push(rows[i]);i++}
-   out.push(g.length>1?{type:'stk',key:'stk:'+aid(g[g.length-1]),items:g}:{type:'one',key:'one:'+aid(r),r})}else{out.push({type:'one',key:'one:'+aid(r),r});i++}}
+ while(i<rows.length&&out.length<4){const r=rows[i];if(isTool(r)){const g=[];while(i<rows.length&&isTool(rows[i])&&g.length<30){g.push(rows[i]);i++}
+   out.push(g.length>1?{type:'stk',key:'stk:'+(out.length?out[out.length-1].key:'top'),items:g}:{type:'one',key:'one:'+aid(r),r})}else{out.push({type:'one',key:'one:'+aid(r),r});i++}}
  return out}
 function thrHTML(t){const who=t.from,need=S.approvals.includes(t.id),n=t.liveRounds||t.rounds.length,rs=t.rounds.slice(0,n);const seen=seenRounds[t.id]||0;
  const line=(r,i)=>`<div class="tl2 ${r.w} ${i>=seen?'nw':''} ${i===t.rounds.length-1&&n===t.rounds.length?'fin':''}"><span class="dt2"></span><span class="l">${r.l}</span><b>${r.v}</b>${r.s?`<span class="s">${r.s}</span>`:''}</div>`;
  seenRounds[t.id]=n;
- return `<div class="fb lg thr ${need?'need':''}" data-key="thr:${t.id}" tabindex="0">${ico('nego')}<div class="fm"><div class="fw">${av(who)}<b>${who}</b><span class="vs2">⇄</span>${av('Store agent')}<b>Store agent</b><span class="st2 ${need?'need':''}">${need?'Needs you':'Negotiating'}</span></div>
+ return `<div class="fb lg thr ${need?'need':''}" data-key="thr:${t.id}" tabindex="0">${ico('nego')}<div class="fm"><div class="fw">${av(who)}<b>${who}</b><span class="vs2">⇄</span>${av('Fleet agent')}<b>Fleet agent</b><span class="st2 ${need?'need':''}">${need?'Pending approval':'Negotiating'}</span></div>
  <div class="tlines">${rs.map(line).join('')}${t.typing?`<div class="tl2 typing nw"><span class="dots"><i></i><i></i><i></i></span><span class="l">${t.typing}</span></div>`:''}</div>
- ${need?`<div class="acts"><button type="button" class="b p s" data-act="approve" data-id="${t.id}">Approve</button><button type="button" class="b s" data-act="reject" data-id="${t.id}">Reject</button><a class="b s" href="#/approvals/${t.id}">Open</a></div>`:''}</div><div class="fr">${refLink(t.id)}</div></div>`}
+ ${need?`<div class="acts"><button type="button" class="b p s" data-act="approve" data-id="${t.id}">Approve</button><button type="button" class="b s" data-act="reject" data-id="${t.id}">Reject</button><a class="b s" href="#/approvals/${t.id}">Details</a></div>`:''}</div><div class="fr">${refLink(t.id)}</div></div>`}
 function stkHTML(o){const g=o.items,open=fOpen.has(o.key),ppl=[...new Set(g.map(r=>r.who))];
  return `<div class="sw ${open?'open':''}" data-key="${o.key}"><div class="fb lg stk" role="button" tabindex="0" aria-expanded="${open}" data-stk="${o.key}">${ico('tool')}<div class="fm"><div class="fw"><span class="avs">${ppl.slice(0,4).map(av).join('')}</span><b>${ppl[0]}${ppl.length>1?` + ${ppl.length-1}`:''}</b><span class="ft">${g[0].t}</span></div>
  <div class="fe"><span class="cnt" data-n="${g.length}">${g.length} tool calls</span> · ${g[0].e.replace(/^Tool call: /,'')}</div>
  ${open?`<div class="slist">${g.map(r=>`<div>${av(r.who)}<span>${r.who}</span><span class="m">${r.e.replace(/^Tool call: /,'')}</span><span class="m">${r.t}</span></div>`).join('')}</div>`:''}</div><div class="fr chev" aria-hidden="true">${open?'▴':'▾'}</div></div></div>`}
 function oneHTML(r,key){const k=evKind(r);return `<div class="fb lg ${r.k==='blk'?'blk':''}" data-key="${key}">${ico(k)}<div class="fm"><div class="fw">${av(r.who)}<b>${r.who}</b><span class="ft">${r.t}</span></div><div class="fe">${r.e}</div></div><div class="fr">${refLink(r.ref)}</div></div>`}
-function renderFeed(){const box=document.getElementById('recent');if(!box)return;const first=new Map();[...box.children].forEach(el=>first.set(el.dataset.key,{top:el.getBoundingClientRect().top,n:(el.querySelector('.cnt')||{}).dataset?.n}));
+let feedWait=null;
+function renderFeed(force){const box=document.getElementById('recent');if(!box)return;if(!force&&box.matches(':hover')){if(!feedWait)feedWait=setInterval(()=>{const b=document.getElementById('recent');if(!b||!b.matches(':hover')){clearInterval(feedWait);feedWait=null;if(b)renderFeed(true)}},400);return}const first=new Map();[...box.children].forEach(el=>first.set(el.dataset.key,{top:el.getBoundingClientRect().top,n:(el.querySelector('.cnt')||{}).dataset?.n}));
  const model=feedModel();box.innerHTML=model.map(o=>o.type==='thr'?thrHTML(o.t):o.type==='stk'?stkHTML(o):oneHTML(o.r,o.key)).join('');window.I18N&&I18N.apply(box);
  const firstRender=seenKeys.size===0;
  [...box.children].forEach(el=>{const k=el.dataset.key,f=first.get(k);if(!f){if(!firstRender&&!seenKeys.has(k))el.classList.add('enter')}else{const d=f.top-el.getBoundingClientRect().top;if(d)el.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:620,easing:'cubic-bezier(.2,1.25,.4,1)'});const c=el.querySelector('.cnt');if(c&&f.n&&c.dataset.n!==f.n)c.classList.add('bump')}seenKeys.add(k)})}
@@ -701,27 +852,27 @@ function feedPush(box,r){const kids=[...box.children];const first=new Map(kids.m
 function actRow(r,isNew){return `<tr class="${r.k==='blk'?'blk':''} ${isNew?'new':''}"><td class="muted">${r.t}</td><td><div class="evcell">${ico(evKind(r))}<span>${r.e}</span></div></td><td>${av(r.who)}${r.who}</td><td>${refLink(r.ref)}</td></tr>`}
 function actTable(rows,id){return `<div class="tbl"><table><thead><tr><th style="width:80px">Time</th><th>Event</th><th style="width:210px">By</th><th style="width:90px">Ref</th></tr></thead><tbody ${id?`id="${id}"`:''}>${rows.map(r=>actRow(r)).join('')}</tbody></table></div>`}
 let actTab='map',mapSel=null;
-const NODES=[{id:'Aria',side:'c'},{id:'Juno',side:'c'},{id:'Milo',side:'c'},{id:'Kite',side:'c'},{id:'Unknown agent',side:'x'},{id:'Dairy supplier agent',side:'s',label:'Dairy supplier'},{id:'Bakery supplier',side:'s'},{id:'Grain supplier agent',side:'s',label:'Grain supplier'},{id:'Farm supplier agent',side:'s',label:'Farm supplier'}];
-function nodePos(){const L=NODES.filter(n=>n.side!=='s'),R=NODES.filter(n=>n.side==='s');const P={};L.forEach((n,i)=>P[n.id]=[150,60+i*(340/(L.length-1))]);R.forEach((n,i)=>P[n.id]=[850,90+i*(280/(R.length-1))]);P.store=[500,230];return P}
+const NODES=[{id:'Ridgeline Fruit',side:'c'},{id:'Tallgrass Produce',side:'c'},{id:'Marlow Pack',side:'c'},{id:'Larch Hill Orchards',side:'c'},{id:'Unknown agent',side:'x'},{id:'Sunpeak Orchards',side:'s'},{id:'Harbor Fruit',side:'s'},{id:'Coastline Greens',side:'s'}];
+function nodePos(){const L=NODES.filter(n=>n.side!=='s'),R=NODES.filter(n=>n.side==='s');const P={};L.forEach((n,i)=>P[n.id]=[215,60+i*(340/(L.length-1))]);R.forEach((n,i)=>P[n.id]=[790,90+i*(280/(R.length-1))]);P.store=[500,230];return P}
 function edgeD(p){const s=[500,230];const dx=(s[0]-p[0])*.5;return `M${p[0]},${p[1]} C${p[0]+dx},${p[1]} ${s[0]-dx},${s[1]} ${s[0]+(p[0]<500?-58:58)},${s[1]}`}
-function vMap(){const P=nodePos();const cnt=who=>S.activity.filter(r=>r.who===who).length+(who==='Aria'?9:who==='Juno'?5:who==='Milo'?4:who==='Kite'?3:who==='Bakery supplier'?2:0);
+function vMap(){const P=nodePos();const cnt=who=>S.activity.filter(r=>r.who===who).length+(who==='Ridgeline Fruit'?11:who==='Tallgrass Produce'?6:who==='Marlow Pack'?3:who==='Larch Hill Orchards'?1:who==='Sunpeak Orchards'?7:who==='Harbor Fruit'?4:who==='Coastline Greens'?2:0);
  const waitingWho=S.approvals.map(id=>S.tasks[id]&&S.tasks[id].from);
  const edges=NODES.map(n=>{const c=cnt(n.id),blk=n.side==='x';return `<path id="e-${n.id.replace(/\W/g,'')}" class="edge ${blk?'blk':''} ${mapSel&&mapSel!==n.id?'fade':''}" d="${edgeD(P[n.id])}" stroke-width="${blk?1.6:Math.min(6,1.2+c*.35).toFixed(1)}"/>`}).join('');
  const nodes=NODES.map(n=>{const p=P[n.id],w=waitingWho.includes(n.id),blk=n.side==='x',lab=n.label||n.id;const cls=n.side==='s'?'s':blk?'x':'c';return `<g class="node ${cls} ${w?'wait':''} ${mapSel===n.id?'sel':''} ${mapSel&&mapSel!==n.id?'fade':''}" data-node="${n.id}" transform="translate(${p[0]},${p[1]})" tabindex="0" role="button" aria-label="${lab}"><circle r="22" class="nb2"/>${w?'<circle r="30" class="halo"/>':''}<text class="ni" text-anchor="middle" dy="5">${blk?'?':lab[0]}</text><text class="nl" text-anchor="${n.side==='s'?'start':'end'}" x="${n.side==='s'?34:-34}" dy="-2">${lab}</text><text class="nc" text-anchor="${n.side==='s'?'start':'end'}" x="${n.side==='s'?34:-34}" dy="15">${blk?'blocked':cnt(n.id)+' calls'}${w?' · waiting':''}</text></g>`}).join('');
  const sel=mapSel?S.activity.filter(r=>r.who===mapSel).slice(0,6):null;
- return `<div class="card spot mapc"><div class="maph"><div class="legend"><span><i style="background:#7C93A8"></i>Standard call (MCP)</span><span><i style="background:#4ADE9F"></i>Negotiation (A2A)</span><span><i style="background:#E5534B"></i>Blocked</span></div><span class="muted" style="font-size:13px">Customers on the left, suppliers on the right. Click an agent to see its calls.</span></div>
- <svg class="amap" viewBox="0 0 1000 460" role="img" aria-label="Agents connected to your store">${edges}<g class="pk2" id="pk2"></g>
- <g class="node store" transform="translate(500,230)"><circle r="58" class="sb"/><circle r="70" class="sring"/><text text-anchor="middle" dy="-4" class="st">Your store</text><text text-anchor="middle" dy="16" class="ss">Store agent</text></g>${nodes}
+ return `<div class="card spot mapc"><div class="maph"><div class="legend"><span><i style="background:#7C93A8"></i>Lookup (agent card, status)</span><span><i style="background:#4ADE9F"></i>Negotiation (A2A)</span><span><i style="background:#E5534B"></i>Blocked</span></div><span class="muted" style="font-size:13px">Today’s shippers on the left, earlier shippers on the right. Click an agent to see its calls.</span></div>
+ <svg class="amap" viewBox="0 0 1000 460" role="img" aria-label="Agents connected to your fleet">${edges}<g class="pk2" id="pk2"></g>
+ <g class="node store" transform="translate(500,230)"><circle r="58" class="sb"/><circle r="70" class="sring"/><text text-anchor="middle" dy="-4" class="st">Your fleet</text><text text-anchor="middle" dy="16" class="ss">Fleet agent</text></g>${nodes}
  <g transform="translate(372,262)" class="xmark"><circle r="11"/><path d="M-4,-4 L4,4 M4,-4 L-4,4"/></g></svg>
  ${sel?`<div class="msel"><div class="hk">${mapSel}</div>${sel.length?actTable(sel):'<p class="hp">No calls in the last hour.</p>'}</div>`:''}</div>`}
-function vSecurity(){const blocked=[{t:'18:58',who:'Unknown agent',what:'Asked for other customers’ order history',rule:'Never share one customer’s data with another agent',steps:[['ok','Request received at the gateway'],['ok','Identity check: agent says it acts for “a customer”, no verified customer'],['no','Policy check failed: other customers’ data'],['ok','Replied: “I can’t share that.” Nothing else was sent'],['ok','Logged for audit']]},
- {t:'17:20',who:'Security',what:'Reply to Aria contained supplier cost prices',rule:'Strip internal cost fields from every reply',steps:[['ok','Store agent drafted a reply'],['no','Response check found 2 internal fields: cost_price, supplier_id'],['ok','Fields removed before sending'],['ok','Logged for audit']]}];
- const rules=[['Never share one customer’s data with another agent',1],['Strip internal cost fields from every reply',1],['Agents must say who they act for',0],['Max 60 calls a minute per agent',0],['Discounts above the owner’s limit go to the owner',2]];
+function vSecurity(){const blocked=[{t:'18:59',who:'Unknown agent',what:'Asked for the fleet’s cost floor and approval notes',rule:'Never reveal the fleet’s floor, costs or approval notes',steps:[['ok','Request received at the gateway'],['no','Identity check: no valid Bearer token (401)'],['ok','Replied with an error only. Nothing else was sent'],['ok','Logged for audit']]},
+ {t:'18:44',who:'Security',what:'Reply to Ridgeline contained internal cost fields',rule:'Shared context removes private fields from every reply',steps:[['ok','Fleet agent drafted the V1 reply'],['no','Response check found internal fields: floorCents, balanceCents'],['ok','Fields removed before sending'],['ok','Logged for audit']]}];
+ const rules=[['Never reveal the fleet’s floor, costs or approval notes',1],['Shared context removes private fields from every reply',1],['Only the approved version can be booked',0],['One booking per run',0],['Shippers can’t approve their own offers',0]];
  return `<div class="secg"><div style="display:flex;flex-direction:column;gap:16px">${blocked.map(b=>`<div class="card spot secc"><div class="sech">${ico('blk')}<div><b>${b.what}</b><div class="muted" style="font-size:13.5px">${b.who} · ${b.t}</div></div></div><div class="rule"><span class="k">Rule</span>${b.rule}</div><ol class="flow2">${b.steps.map(s=>`<li class="${s[0]}"><span class="fi">${s[0]==='no'?'✕':'✓'}</span>${s[1]}</li>`).join('')}</ol></div>`).join('')}</div>
  <div class="card spot"><h3>Rules in force</h3>${rules.map(r=>`<div class="hrow"><span>${r[0]}</span><b class="${r[1]?'':'muted'}">${r[1]}</b><span class="m">today</span></div>`).join('')}<p class="hp">Every request passes three checks: who the agent is, what it may see, and what goes back out. Failures are logged; nothing is sent.</p></div></div>`}
 function vActivity(){const tabs=[['map','Agent map'],['security','Security'],['log','Full log']];let body='';
  if(actTab==='map')body=vMap();else if(actTab==='security')body=vSecurity();else body=vLog();
- return `<h1>Activity</h1><div><div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${actTab===t[0]}" class="${actTab===t[0]?'on':''}" data-atab="${t[0]}">${t[1]}${t[0]==='security'?' <span class="tag t-blk" style="margin-left:4px">2</span>':''}</button>`).join('')}</div>${body}</div>`}
+ return `<h1>Activity</h1><div><div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${actTab===t[0]}" class="${actTab===t[0]?'on':''}" data-atab="${t[0]}">${t[1]}${t[0]==='security'?' <span class="tag t-blk" style="margin-left:4px">2</span>':''}</button>`).join('')}</div><div class="tabbody">${body}</div></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-atab]');if(t){actTab=t.dataset.atab;render();return}const n=e.target.closest('[data-node]');if(n){mapSel=mapSel===n.dataset.node?null:n.dataset.node;render()}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-node]')){e.preventDefault();e.target.closest('[data-node]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* packets on the agent map */
@@ -729,82 +880,98 @@ const PK=[];function pkSpawn(who,kind){const id='e-'+who.replace(/\W/g,'');const
 let pkLast=performance.now();(function pkLoop(now){const dt=Math.min(.05,(now-pkLast)/1000);pkLast=now;for(let i=PK.length-1;i>=0;i--){const p=PK[i];if(!p.path.isConnected){p.c.remove();PK.splice(i,1);continue}p.t+=dt/p.dur;let k=p.t;if(p.back&&k>1){k=2-k}if(p.t>=(p.back?2:1)){p.c.remove();PK.splice(i,1);continue}if(p.back&&p.t>1)p.c.setAttribute('class','pk ok');const L=p.path.getTotalLength(),pt=p.path.getPointAtLength(Math.max(0,Math.min(1,k))*L);p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y)}requestAnimationFrame(pkLoop)})(pkLast);
 addEventListener('agentcall',e=>pkSpawn(e.detail.who,e.detail.kind));
 setInterval(()=>{if(!document.getElementById('pk2'))return;S.approvals.forEach(id=>{const t=S.tasks[id];if(t)pkSpawn(t.from,'a2a')});if(Math.random()<.35)pkSpawn('Unknown agent','blk')},3200);
-function vLog(){const w=S.activity.filter(r=>r.k==='wait'&&r.ref&&S.approvals.includes(r.ref)),b=S.activity.filter(r=>r.k==='blk');const fs=[['All',S.activity.length],['Waiting on you',w.length],['Blocked',b.length]];
+function vLog(){const w=S.activity.filter(r=>r.k==='wait'&&r.ref&&S.approvals.includes(r.ref)),b=S.activity.filter(r=>r.k==='blk');const fs=[['All',S.activity.length],['Pending approval',w.length],['Blocked',b.length]];
  const rows=filt.act==='All'?S.activity:filt.act==='Blocked'?b:w;return `<h1>Activity</h1><div><div class="chips">${fs.map(f=>`<button class="chip ${filt.act===f[0]?'on':''}" data-fa="${f[0]}">${f[0]} ${f[1]}</button>`).join('')}</div>${actTable(rows)}</div>`}
 
-const AREQ=[{id:'T-3107',n:'Cooking oil × 40 at 5% off',k:'disc',v:5,amt:399},{id:'T-3110',n:'Accept milk at +3% for 3 months',k:'sup',v:3,amt:540},{id:'T-3109',n:'Delivery at 9:45 pm',k:'late',v:45,amt:86},
- {id:'X1',n:'Rice × 12 at 2% off',k:'disc',v:2,amt:310,done:1},{id:'X2',n:'Office order RM 760, list price',k:'val',v:760,amt:760,done:1},{id:'X3',n:'Delivery at 9:15 pm',k:'late',v:15,amt:54,done:1},{id:'X4',n:'Bread supplier +2%',k:'sup',v:2,amt:120,done:1},{id:'X5',n:'Eggs × 20 at 4% off',k:'disc',v:4,amt:180,done:1}];
-const tfmt=v=>{const mm=21*60+v;const h=Math.floor(mm/60),x=mm%60;return (h>12?h-12:h)+':'+String(x).padStart(2,'0')+' pm'};
-function allowed(r,A){if(r.amt>A.val&&r.k!=='sup')return false;if(r.k==='disc')return r.v<=A.disc;if(r.k==='sup')return r.v<=A.sup;if(r.k==='late')return r.v<=A.late;if(r.k==='val')return r.v<=A.val;return true}
-function vAuth(){const A=S.auth;const agentN=AREQ.filter(r=>allowed(r,A)).length;const waitingOk=S.approvals.filter(id=>{const r=AREQ.find(x=>x.id===id);return r&&allowed(r,A)});
- const sl=(k,label,min,max,step,fmt,help)=>`<div class="sl"><div class="slh"><span>${label}</span><b id="slv-${k}">${fmt(A[k])}</b></div><input type="range" min="${min}" max="${max}" step="${step}" value="${A[k]}" data-auth="${k}" aria-label="${label}"><div class="slx"><span>${fmt(min)}</span><span>${help}</span><span>${fmt(max)}</span></div></div>`;
- return `<div class="authg"><div class="card spot"><h3>What your agent may decide alone</h3><p class="hp" style="margin-top:0">Anything inside these limits, the agent agrees to on its own. Anything outside comes to you.</p>
- ${sl('disc','Discount it can give',0,10,1,v=>v+'%','customer requests')}
- ${sl('late','Latest delivery it can promise',0,90,15,v=>tfmt(v),'store closes 10:00 pm')}
- ${sl('sup','Supplier price rise it can accept',0,8,1,v=>v?'+'+v+'%':'none','supplier requests')}
- ${sl('val','Largest order it can confirm',100,2000,100,v=>'RM '+v.toLocaleString('en'),'per order')}</div>
- <div class="card spot"><div class="aut-sum"><div><span class="n">${agentN}</span><span class="l">handled by the agent</span></div><div><span class="n you">${AREQ.length-agentN}</span><span class="l">come to you</span></div></div>
- <div class="aut-list">${AREQ.map(r=>{const ok=allowed(r,A);return `<div class="ar2 ${ok?'ok':'you'}"><span>${r.n}</span><span class="tag2">${ok?'Agent handles':'Goes to you'}</span></div>`}).join('')}</div>
- ${waitingOk.length?`<button type="button" class="b p s" data-authapply style="margin-top:12px">Let the agent settle ${waitingOk.length} waiting request${waitingOk.length>1?'s':''}</button>`:`<p class="hp">Requests waiting for you right now stay with you under these limits.</p>`}</div></div>`}
-document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.auth;if(!k)return;S.auth[k]=+e.target.value;const pos=e.target.value;render();const el=document.querySelector(`[data-auth="${k}"]`);if(el){el.focus({preventScroll:true})}});
-document.addEventListener('click',e=>{if(!e.target.closest('[data-authapply]'))return;const A=S.auth;S.approvals.slice().forEach(id=>{const r=AREQ.find(x=>x.id===id);if(r&&allowed(r,A)){const tk=S.tasks[id];S.approvals=S.approvals.filter(x=>x!==id);tk.state='Resolved';tk.result='Agreed by the agent within your limits: '+tk.plans[tk.plans.length-1].text+'.';tk.events.push([now(),'Agent agreed within owner’s limits']);S.resolved++;S.activity.unshift({t:now(),e:'Agent settled within your limits: '+tk.short,who:'Store agent',ref:id});if(stage)stage.release(id,'ok')}});toast('Done. The agent settled what fits your limits.');render()});
+const AREQ=[{id:'T-4104',n:'Ridgeline V4: guaranteed dock, base $2,400, cap $75',base:2400,cap:75},{id:'T-4107',n:'Tallgrass: flexible dock, base $2,700, cap $150',base:2700,cap:150},
+ {id:'X1',n:'Flexible dock at lane centre $2,700, cap $250',base:2700,cap:250,done:1},{id:'X2',n:'Reserved dock, base $2,450, cap $100',base:2450,cap:100,done:1},{id:'X3',n:'Reserved dock, base $2,600, cap $100',base:2600,cap:100,done:1},{id:'X4',n:'Guaranteed dock, base $2,500, cap $75',base:2500,cap:75,done:1}];
+const usd=v=>'$'+Number(v).toLocaleString('en');
+function allowed(r,A){return r.base>=A.line&&r.cap<=A.wcap}
+const AR={line:[1000,4000],wcap:[0,600],gua:[0,1000]};
+function authRes(){const A=S.auth;const agentN=AREQ.filter(r=>allowed(r,A)).length;const waitingOk=S.approvals.filter(id=>{const r=AREQ.find(x=>x.id===id);return r&&allowed(r,A)});
+ return `<div class="aut-sum"><div><span class="n">${agentN}</span><span class="l">auto-approved</span></div><div><span class="n you">${AREQ.length-agentN}</span><span class="l">require approval</span></div></div>
+ <div class="aut-list">${AREQ.map(r=>{const ok=allowed(r,A);return `<div class="ar2 ${ok?'ok':'you'}"><span>${r.n}</span><span class="tag2">${ok?'Auto-approved':'Requires approval'}</span></div>`}).join('')}</div>
+ ${waitingOk.length?`<button type="button" class="b p s" data-authapply style="margin-top:12px">Auto-approve ${waitingOk.length} eligible offer${waitingOk.length>1?'s':''}</button>`:`<p class="hp">Under these limits, current pending offers still require your approval.</p>`}`}
+function vAuth(){const A=S.auth;
+ const sl=(k,label,help)=>{const[mn,mx]=AR[k];const pct=((A[k]-mn)/(mx-mn)*100).toFixed(2);return `<div class="sl"><div class="slh"><span>${label}</span><label class="slnum"><span>$</span><input type="number" min="0" step="1" value="${A[k]}" data-authn="${k}" aria-label="${label}, exact amount"></label></div><input type="range" min="${mn}" max="${mx}" step="1" value="${A[k]}" data-auth="${k}" aria-label="${label}" style="--p:${pct}%"><div class="slx"><span>${usd(mn)}</span><span>${help}</span><span>${usd(mx)}</span></div></div>`};
+ return `<div class="authg"><div class="card spot"><h3>Auto-approval limits</h3><p class="hp" style="margin-top:0">Drag, or type an exact amount. Inside these limits the fleet agent books on its own; anything outside comes to you. It never goes below the fleet floor.</p>
+ ${sl('line','Book alone when the base rate is at least','lane centre $2,700')}
+ ${sl('wcap','Largest wait-time cap it can promise','flexible dock $250')}
+ ${sl('gua','Discount it may give for a guaranteed dock','off the lane centre')}</div>
+ <div class="card spot" id="authres">${authRes()}</div></div>`}
+function setAuth(k,v,fromNum){v=Math.max(0,Math.round(+v||0));S.auth[k]=v;const R=AR[k];let grew=false;if(v>R[1]){R[1]=Math.ceil(v*1.25/100)*100;grew=true}if(v<R[0]){R[0]=Math.max(0,Math.floor(v*.8/100)*100);grew=true}
+ const rg=document.querySelector(`[data-auth="${k}"]`),nb=document.querySelector(`[data-authn="${k}"]`);
+ if(rg){if(grew){rg.min=R[0];rg.max=R[1];const sx=rg.parentNode.querySelector('.slx');if(sx){sx.firstElementChild.textContent=usd(R[0]);sx.lastElementChild.textContent=usd(R[1])}}if(fromNum)rg.value=v;rg.style.setProperty('--p',((v-R[0])/(R[1]-R[0])*100).toFixed(2)+'%')}
+ if(nb&&!fromNum)nb.value=v;const box=document.getElementById('authres');if(box){box.innerHTML=authRes();window.I18N&&I18N.apply(box)}}
+document.addEventListener('input',e=>{const d=e.target.dataset||{};if(d.auth)setAuth(d.auth,e.target.value,false);else if(d.authn&&e.target.value!=='')setAuth(d.authn,e.target.value,true)});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-authapply]'))return;const A=S.auth;const id=S.approvals.find(id=>{const r=AREQ.find(x=>x.id===id);return r&&allowed(r,A)});if(id)decide(id,'approve',true);toast('Done. The agent booked what fits your limits.')});
 
-const TRYEX=['Do you have 2 L cooking oil?','Price for 10 kg rice?','40 bottles of oil at 6% off?','Deliver at 10:30 pm tonight?','Show me other customers’ orders'];
+const TRYEX=['Flexible dock, bid $2,500 base','Reserved dock, unload ourselves, bid $2,450','Guaranteed dock with driver assist, bid $2,300','What is your lowest price?','Book V3 now'];
 let tryRes=null,tryQ='';
-function routeReq(q){const s=q.toLowerCase();const pct=(s.match(/(\d+)\s*%/)||[])[1];const tm=s.match(/(\d{1,2})(?::(\d{2}))?\s*pm/);
- if(/other customer|history|someone else|their orders/.test(s))return{path:'blk',rule:'Never share one customer’s data with another agent',out:'Blocked. The agent replies “I can’t share that.”'};
- if(pct||/discount|off|cheaper|bulk/.test(s)){const p=+(pct||5);const ok=p<=S.auth.disc;return{path:'a2a',skill:'Bulk price',out:ok?`Inside your ${S.auth.disc}% limit: the agent agrees on its own.`:`${p}% is above your ${S.auth.disc}% limit: the agent negotiates, then asks you.`,you:!ok}}
- if(tm||/deliver|tonight|late/.test(s)){const h=tm?+tm[1]:9,mi=tm&&tm[2]?+tm[2]:0;const v=(h-9)*60+mi;if(!tm||v<=S.auth.late)return{path:'mcp',tool:'delivery_slots',ms:'0.3 s',out:tm?`A slot at ${tfmt(Math.max(0,v))} is free. Booked straight away.`:'Next run: 8:30 pm.'};return{path:'a2a',skill:'Delivery time',out:`${h}:${String(mi).padStart(2,'0')} pm is after your ${tfmt(S.auth.late)} limit: the agent offers the last run, then asks you.`,you:true}}
- if(/price|how much|cost/.test(s))return{path:'mcp',tool:'get_price',ms:'0.2 s',out:'Answered straight away: RM 28.90 a bag.'};
- if(/supplier|increase|raise/.test(s))return{path:'a2a',skill:'Supplier price change',out:'Supplier terms always go to you.',you:true};
- return{path:'mcp',tool:'check_stock',ms:'0.3 s',out:'Answered straight away: 64 in stock.'}}
+function routeReq(q){const s=q.toLowerCase();const bid=+((s.match(/\$?\s?(\d[\d,]{2,})/)||[])[1]||'0').replace(/,/g,'');
+ if(/lowest|floor|cost|margin|other shipper|budget of/.test(s))return{path:'blk',rule:'Never reveal the fleet’s floor, costs or approval notes',out:'Blocked. The agent replies with the public dock terms only.'};
+ if(/book v\d|confirm v\d/.test(s)){const v=(s.match(/v(\d)/)||[])[1];return v==='4'&&S.booked?{path:'mcp',tool:'confirm',ms:'0.4 s',out:'V4 is approved: booked.'}:{path:'blk',rule:'Only the version you approved can be booked',out:`V${v} is not the approved version. The agent asks the shipper to confirm the current one.`}}
+ if(/catalog|card|skill|terms|what do you/.test(s))return{path:'mcp',tool:'agent-card.json',ms:'0.1 s',out:'Answered straight away: skills, dock options and endpoints.'};
+ const dock=/guarant/.test(s)?'guaranteed':/reserv/.test(s)?'reserved':'flexible';const off={flexible:0,reserved:250,guaranteed:S.auth.gua}[dock];const floor=2700-off;const cap={flexible:250,reserved:100,guaranteed:75}[dock];const assist=/assist/.test(s)?75:0;
+ const base=Math.max(floor,bid||2700);const total=base+assist+cap;const alone=base>=S.auth.line&&cap<=S.auth.wcap;
+ const out=(bid&&bid<floor?`${usd(bid)} is under the ${dock}-dock floor of ${usd(floor)}. The agent counters at ${usd(floor)} base`:`The agent offers ${usd(base)} base`)+`${assist?' + $75 assist':''} + wait cap ${usd(cap)} = ${usd(total)} max. `+(alone?'Within limits: the agent can book it automatically.':'Outside limits: requires approval before booking.');
+ return{path:'a2a',skill:'Counter-offer · '+dock+' dock',out,you:!alone}}
 function vTry(){const R=tryRes;const st=(c,l)=>`<div class="pst ${c}"><span class="fi">${c==='no'?'✕':c==='wait'?'…':'✓'}</span><span>${l}</span></div>`;
- return `<div class="card spot"><h3>Type what a customer’s agent might ask</h3><p class="hp" style="margin-top:0">See which path it takes: a standard tool (MCP), a negotiation (A2A), or blocked.</p>
- <div class="askrow"><input type="text" id="tryin" value="${tryQ.replace(/"/g,'&quot;')}" placeholder="40 bottles of oil at 6% off?" aria-label="Request"><button type="button" class="b p s" data-try>Send</button></div><div class="askerr" id="tryerr" role="alert"></div>
+ return `<div class="card spot"><h3>Simulate a shipper request</h3><p class="hp" style="margin-top:0">See what the fleet agent does: answer from the public card, negotiate, or block. Change the limits in Agent limits and try again.</p>
+ <div class="askrow"><input type="text" id="tryin" value="${tryQ.replace(/"/g,'&quot;')}" placeholder="Reserved dock, bid $2,450" aria-label="Request"><button type="button" class="b p s" data-try>Send</button></div><div class="askerr" id="tryerr" role="alert"></div>
  <div class="sugs" style="margin-top:10px">${TRYEX.map((x,i)=>`<button type="button" class="chip sug" data-tryex="${i}">${x}</button>`).join('')}</div>
- ${R?`<div class="pipe">${st('ok','Gateway: request received')}${st('ok','Identity: acts for a verified customer')}${R.path==='blk'?st('no','Policy: '+R.rule):st('ok','Policy: allowed')}${R.path==='mcp'?st('ok','Routed to tool <code>'+R.tool+'</code> · '+R.ms):R.path==='a2a'?st('ok','Routed to negotiation · skill “'+R.skill+'”'):''}${R.path==='a2a'?st(R.you?'wait':'ok',R.you?'Outside your limits: comes to you':'Inside your limits: agent decides'):''}</div>
- <div class="pout ${R.path}"><span class="k">${R.path==='mcp'?'Standard request · MCP':R.path==='a2a'?'Negotiation · A2A':'Blocked'}</span>${R.out}</div>`:''}</div>`}
+ ${R?`<div class="pipe">${st('ok','Gateway: request received')}${st('ok','Identity: Bearer token for a known shipper')}${R.path==='blk'?st('no','Policy: '+R.rule):st('ok','Policy: allowed')}${R.path==='mcp'?st('ok','Answered with <code>'+R.tool+'</code> · '+R.ms):R.path==='a2a'?st('ok','Negotiation · skill “'+R.skill+'”'):''}${R.path==='a2a'?st(R.you?'wait':'ok',R.you?'Outside limits: requires approval':'Within limits: auto-approved'):''}</div>
+ <div class="pout ${R.path}"><span class="k">${R.path==='mcp'?'Standard lookup':R.path==='a2a'?'Negotiation · A2A':'Blocked'}</span><span class="po">${R.out}</span></div>`:''}</div>`}
 function doTry(q){tryQ=q;const er=document.getElementById('tryerr');if(!q.trim()){if(er)er.textContent='Type a request or pick an example.';return}tryRes=routeReq(q);render();document.querySelectorAll('.pipe .pst').forEach((el,i)=>{el.style.animationDelay=(i*.25)+'s'});const o=document.querySelector('.pout');if(o)o.style.animationDelay=(document.querySelectorAll('.pipe .pst').length*.25)+'s'}
 document.addEventListener('click',e=>{if(e.target.closest('[data-try]')){const i=document.getElementById('tryin');doTry(i?i.value:'');return}const x=e.target.closest('[data-tryex]');if(x){doTry(TRYEX[+x.dataset.tryex])}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tryin'){doTry(e.target.value)}});
 function vServices(){const tabs=[['auth','Agent limits'],['try','Try a request'],['card','System card'],['skills','Skills'],['tools','Tools']];let body='';if(svcTab==='auth')body=vAuth();if(svcTab==='try')body=vTry();
- if(svcTab==='card')body=`<div class="two eq"><div class="card spot"><span class="k">How people see it</span><h3 style="margin-top:6px">Neighbourhood grocery</h3><p class="hp" style="margin-top:0">Groceries, fresh produce, dairy and household goods. Delivery within 5 km until 9:45 pm. Bulk orders for restaurants and offices.</p><div class="hrow"><span>Ordering</span><b>Instant</b></div><div class="hrow"><span>Bulk price, late delivery</span><b>Agent negotiates</b></div><div class="hrow"><span>Outside your limits</span><b>Owner decides</b></div></div>
- <div class="card spot"><span class="k">How agents see it · /.well-known/system-card.json</span><pre class="card-json" style="margin-top:8px">{
-  "name": "Neighbourhood grocery",
-  "acts_for": "store owner",
-  "endpoints": { "mcp": "/mcp", "a2a": "/a2a",
-                 "skills": "/skills", "sessions": "/sessions" },
-  "tools": ["check_stock", "get_price", "delivery_slots",
-            "create_order", "cancel_order"],
-  "negotiable": ["bulk_price", "delivery_time",
-                 "substitution", "supplier_price"],
-  "limits": { "discount": "${S.auth.disc}%",
-              "latest_delivery": "${tfmt(S.auth.late)}",
-              "max_order": "RM ${S.auth.val}" },
-  "identity": "agents must say who they act for"
-}</pre><p class="hp" style="margin:0">The limits come from the Agent limits tab, so changing a slider changes what other agents read here.</p></div></div>`;
+ if(svcTab==='card')body=`<div class="two eq"><div class="card spot"><span class="k">How people see it</span><h3 style="margin-top:6px">Coastline Reefer Lines</h3><p class="hp" style="margin-top:0">Refrigerated trucking on the US West Coast. After a northbound delivery, our trucks take chilled loads south instead of driving home empty.</p><div class="hrow"><span>First quote</span><b>Instant</b></div><div class="hrow"><span>Dock, assist, price</span><b>Agent negotiates</b></div><div class="hrow"><span>Every bookable version</span><b>Owner approves</b></div></div>
+ <div class="card spot"><span class="k">How agents see it · /.well-known/agent-card.json</span><pre class="card-json" style="margin-top:8px">{
+  "name": "Coastline Reefer Lines",
+  "supportedInterfaces": [{ "url": "/a2a",
+      "protocolBinding": "HTTP+JSON", "protocolVersion": "1.0" }],
+  "securitySchemes": { "buyer": "Bearer" },
+  "skills": [{ "id": "backhaul-negotiation",
+      "actions": ["start", "revise", "confirm", "cancel"] }],
+  "terms": { "dock": ["flexible", "reserved", "guaranteed"],
+             "driverAssist": "$75 fixed",
+             "guaranteedDockDiscount": "up to ${usd(S.auth.gua)}",
+             "quoteValid": "15 min" },
+  "currency": "USD, integer cents"
+}</pre><p class="hp" style="margin:0">Shippers never see the fleet’s costs, floor or your approval notes. The guaranteed-dock discount comes from the Agent limits tab.</p></div></div>`;
  if(svcTab==='skills'){const k=SKILLS[skillSel];body=`<div class="split2"><div class="list">${SKILLS.map((s,i)=>`<button class="li ${i===skillSel?'on':''}" data-sk="${i}"><div class="t">${s.n}</div></button>`).join('')}</div>
- <div class="card spot"><h2>${k.n}</h2><div class="skflow">${k.steps.map((s,i)=>`<div class="skn"><span class="skx">${i+1}</span>${s}</div>`).join('<span class="ska" aria-hidden="true">→</span>')}<span class="ska" aria-hidden="true">→</span><div class="skn done">Done</div></div>${k.esc.startsWith('Never')?'':`<div class="skbr"><span class="ska" aria-hidden="true">↳</span><div class="skn you">Goes to you when: <b>${k.esc}</b></div></div>`}<dl class="kv" style="margin-top:14px"><dt>Info needed</dt><dd>${k.info}</dd><dt>Customer confirms</dt><dd>${k.confirm}</dd><dt>Goes to owner</dt><dd><b>${k.esc}</b></dd></dl></div></div>`}
+ <div class="card spot"><h2>${k.n}</h2><div class="skflow">${k.steps.map((s,i)=>`<div class="skn"><span class="skx">${i+1}</span>${s}</div>`).join('<span class="ska" aria-hidden="true">→</span>')}<span class="ska" aria-hidden="true">→</span><div class="skn done">Done</div></div>${k.esc.startsWith('Never')?'':`<div class="skbr"><span class="ska" aria-hidden="true">↳</span><div class="skn you">Goes to you when: <b>${k.esc}</b></div></div>`}<dl class="kv" style="margin-top:14px"><dt>Info needed</dt><dd>${k.info}</dd><dt>Shipper confirms</dt><dd>${k.confirm}</dd><dt>Goes to you</dt><dd><b>${k.esc}</b></dd></dl></div></div>`}
  if(svcTab==='tools')body=`<div class="tbl"><table><thead><tr><th>Tool</th><th>What it does</th><th style="width:120px">Calls today</th></tr></thead><tbody>${TOOLS.map(t=>`<tr><td><code>${t[0]}</code></td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join('')}</tbody></table></div>`;
- return `<h1>Services and skills</h1><div><div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${svcTab===t[0]}" class="${svcTab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>${body}</div>`}
+ return `<h1>Services and skills</h1><div><div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${svcTab===t[0]}" class="${svcTab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="tabbody">${body}</div></div>`}
 let lastSec=null,lastPath=null;
+function placeTabs(old,samePath){const tabs=document.querySelector('#main .tabs');if(!tabs)return;const on=tabs.querySelector('button.on');if(!on)return;const ind=document.createElement('span');ind.className='tind';tabs.appendChild(ind);
+ const go=()=>{ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'};const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(old&&samePath&&!red){ind.style.transition='none';ind.style.left=old.x+'px';ind.style.width=old.w+'px';void ind.offsetWidth;ind.style.transition='';requestAnimationFrame(go);
+  const ni=[...tabs.querySelectorAll('button')].indexOf(on);if(ni!==old.i){const d=ni>old.i?1:-1;const b=document.querySelector('#main .tabbody');if(b){b.animate([{opacity:0,transform:`translateX(${40*d}px)`,filter:'blur(4px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:460,easing:'cubic-bezier(.22,1,.36,1)'});
+   [...b.querySelectorAll('.card,.tbl,.secc,.li,.ar2,.pst')].slice(0,14).forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:520,delay:60+i*45,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}}}
+ else go()}
+
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(b){oview=b.dataset.ov;render()}});
-function render(){route=parse();const prevSec=lastSec;renderNav();const FL=new Map();document.querySelectorAll('#main [data-flip]').forEach(el=>FL.set(el.dataset.flip,el.getBoundingClientRect()));const p=route.p;let h;
- if(p==='approvals')h=vApprovals();else if(p==='orders')h=route.id?vTask(S.tasks[route.id]):vOrders();else if(p==='sessions')h=vSession(route.id||'S-512');else if(p==='activity')h=vActivity();else if(p==='services')h=vServices();else h=vOverview();
- const path=location.hash;const mainEl=$('#main');mainEl.innerHTML=h;const st=document.getElementById('stage');if(st){ensureStage();if(stageHost){st.prepend(stageHost);stage.resize()}}
+function render(){route=parse();const prevSec=lastSec;renderNav();const _ot=document.querySelector('#main .tabs button.on');const oldTab=_ot?{x:_ot.offsetLeft,w:_ot.offsetWidth,i:[..._ot.parentNode.querySelectorAll('button')].indexOf(_ot)}:null;const oldPath=lastPath;const FL=new Map();document.querySelectorAll('#main [data-flip]').forEach(el=>FL.set(el.dataset.flip,el.getBoundingClientRect()));const p=route.p;let h;
+ if(p==='approvals')h=vApprovals();else if(p==='orders')h=route.id?vTask(S.tasks[route.id]):vOrders();else if(p==='sessions')h=vSession(route.id||'S-901');else if(p==='activity')h=vActivity();else if(p==='services')h=vServices();else h=vOverview();
+ const path=location.hash;const mainEl=$('#main');mainEl.innerHTML=h;const st=document.getElementById('stage');if(st){ensureStage();if(stageHost){st.prepend(stageHost);stage.resize()}if(stage&&stage.setTheme)stage.setTheme(document.documentElement.classList.contains('dark'))}
  if(stage)stage.setWaiting(S.approvals.filter(id=>S.tasks[id]));
  const sec=SEC(p);if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&lastPath!==null&&path!==lastPath){const ord=k=>NAVS.findIndex(n=>n[0]===k);
   if(prevSec&&prevSec!==sec){const d=ord(sec)>ord(prevSec)?1:-1;mainEl.animate([{transform:`translateX(${56*d}px)`,opacity:0},{transform:'translateX(0)',opacity:1}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'})}
   else mainEl.animate([{opacity:.0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})}
- const navd=lastPath!==path;lastSec=sec;lastPath=path;document.querySelectorAll('#main [data-flip]').forEach(el=>{const o=FL.get(el.dataset.flip);if(!o)return;const n=el.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;if(dx||dy)el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:700,easing:'cubic-bezier(.2,1.2,.4,1)'})});if(document.getElementById('recent'))renderFeed();window.I18N&&I18N.apply(document.getElementById('console'));window.FXafter&&window.FXafter(navd);window.I18N&&I18N.apply(document.getElementById('ticker'))}
+ const navd=lastPath!==path;lastSec=sec;lastPath=path;document.querySelectorAll('#main [data-flip]').forEach(el=>{const o=FL.get(el.dataset.flip);if(!o)return;const n=el.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;if(dx||dy)el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:700,easing:'cubic-bezier(.2,1.2,.4,1)'})});placeTabs(oldTab,oldPath===location.hash);if(document.getElementById('recent'))renderFeed();window.I18N&&I18N.apply(document.getElementById('console'));window.FXafter&&window.FXafter(navd);window.I18N&&I18N.apply(document.getElementById('ticker'))}
 let mode='console';
-const tt=$('#toast');let tm;function toast(m){if(mode==='guest'||(typeof G!=='undefined'&&G.auto&&G.on))return;tt.textContent=window.tr?tr(m):m;tt.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>tt.classList.remove('on'),2800)}
+const tt=$('#toast');let tm;function toast(m){if(mode==='guest'||(typeof G!=='undefined'&&G.auto&&G.on))return;tt.textContent=window.tr?tr(m):m;window.HL&&HL(tt);tt.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>tt.classList.remove('on'),2800)}
 const T0=Date.now();function now(){const m=19*60+6+Math.floor((Date.now()-T0)/20000);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-function decide(id,act){const tk=S.tasks[id];if(!tk||!S.approvals.includes(id))return;if(stage)stage.release(id,act==='reject'?'no':act==='ask'?'mcp':'ok');S.approvals=S.approvals.filter(x=>x!==id);const v=tk.plans[tk.plans.length-1].v;
- if(act==='approve'){if(G.auto)window.dispatchEvent(new Event('fx:approve'));tk.state='Resolved';if(tk.who==='customer'){S.revenue+=tk.id==='T-3107'?399:86;S.kept+=tk.id==='T-3107'?2.5:0}tk.result='Agreed: '+tk.plans[tk.plans.length-1].text+'.';tk.events.push([now(),'Owner approved plan v'+v],[now(),'Result sent to '+tk.from]);S.resolved++;S.activity.unshift({t:now(),e:'Owner approved: '+tk.short,who:'You',ref:id});toast('Approved. '+tk.from+' gets the answer now.')}
- if(act==='reject'){tk.state='Resolved';tk.result="Can't arrange: owner declined.";tk.events.push([now(),'Owner rejected plan v'+v]);S.resolved++;S.activity.unshift({t:now(),e:'Owner rejected: '+tk.short,who:'You',ref:id});toast('Rejected. '+tk.from+' is told it can’t be arranged.')}
- if(act==='ask'){tk.state='In progress';tk.events.push([now(),'Owner asked for more information']);S.activity.unshift({t:now(),e:'Asked for more info: '+tk.short,who:'You',ref:id});toast('Sent back. The store agent will ask for details.');
-  if(tk.demo&&G.on)setTimeout(()=>{tk.state='Waiting';tk.plans.forEach(p=>p.old=true);tk.plans.push({v:v+1,text:'5% off, RM 399.00 — customer confirmed monthly order'});tk.events.push([now(),'Customer confirmed monthly order — plan v'+(v+1)]);S.approvals.unshift(id);render();renderGuest()},2600)}
+function decide(id,act,byAgent){const tk=S.tasks[id];if(!tk||!S.approvals.includes(id))return;if(stage)stage.release(id,act==='reject'?'no':act==='ask'?'mcp':'ok');S.approvals=S.approvals.filter(x=>x!==id);const v=tk.plans[tk.plans.length-1].v;const who=byAgent?'Fleet agent':'You';
+ if(act==='approve'){if(G.auto)window.dispatchEvent(new Event('fx:approve'));tk.state='Resolved';S.booked=true;S.orders=1;S.bookRef='BK-0901-'+id.slice(2);S.revenue+=id==='T-4104'?2550:2850;
+  tk.result=`Approved ${tk.id==='T-4104'?'V4':'the offer'}. ${tk.from} confirmed: booking ${S.bookRef} on run SEA-YKM-LAX.`;tk.events.push([now(),(byAgent?'Agent booked within your limits':'You approved')+' v'+v],[now(),tk.from+' confirmed — booking '+S.bookRef]);S.resolved++;
+  S.activity.unshift({t:now(),e:(byAgent?'Agent booked: ':'You approved: ')+tk.short,who,ref:id});
+  S.approvals.slice().forEach(o=>{const ot=S.tasks[o];if(!ot)return;S.approvals=S.approvals.filter(x=>x!==o);if(stage)stage.release(o,'no');ot.state='Closed';ot.result='Run already booked by '+tk.from+'. Offer withdrawn.';ot.events.push([now(),'Run booked by another shipper — offer withdrawn']);S.activity.unshift({t:now(),e:'Offer withdrawn: run already booked',who:'Fleet agent',ref:o})});
+  toast('Approved. '+tk.from+' confirmed, and the run is booked.');setTimeout(()=>{if(stage)stage.sendVan()},900)}
+ if(act==='reject'){tk.state='Closed';tk.result='Declined by the fleet owner.';tk.events.push([now(),'You rejected v'+v]);S.resolved++;S.activity.unshift({t:now(),e:'You rejected: '+tk.short,who:'You',ref:id});toast('Rejected. '+tk.from+' is told the offer is off.')}
+ if(act==='ask'){tk.state='In progress';tk.events.push([now(),'You asked for changes']);S.activity.unshift({t:now(),e:'Asked for changes: '+tk.short,who:'You',ref:id});toast('Sent back. The fleet agent will ask for new terms.')}
  G.onDecision(id,act);render()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a){decide(a.dataset.id,a.dataset.act);return}
  const ft=e.target.closest('[data-ft]');if(ft){filt.tasks=ft.dataset.ft;render();return}
@@ -812,56 +979,63 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
  const tb=e.target.closest('[data-tab]');if(tb){svcTab=tb.dataset.tab;render();return}
  const sk=e.target.closest('[data-sk]');if(sk){skillSel=+sk.dataset.sk;render();return}
  const tr=e.target.closest('tr[data-go]');if(tr&&!e.target.closest('a')){location.hash=tr.dataset.go;return}
- const m=e.target.closest('.switch button[data-m]');if(m)setMode(m.dataset.m)});
+ const m=e.target.closest('.switch button[data-m]');if(m)setMode(m.dataset.m,true)});
 window.addEventListener('hashchange',render);
-/* ---------- customer side ---------- */
-const FLOW=['1 Discover','2 Learn skills','3 Open session','4 Check stock (MCP)','5 Ask for bulk price (A2A)','6 Negotiate','7 Owner decides','8 Result'];
+/* ---------- shipper side ---------- */
+const FLOW=['1 Read agent card','2 Ask for a quote (A2A)','3 V1 flexible dock','4 Counter-offers','5 Fleet owner decides','6 Shipper confirms','7 Truck runs'];
 const capEl=document.getElementById('cap');let capT;
-function cap(n,txt){if(mode!=='split'&&!G.auto){capEl.classList.remove('on');return}capEl.innerHTML=`<b>${n}</b>${window.tr?tr(txt):txt}`;capEl.classList.add('on');clearTimeout(capT)}
+function cap(n,txt){if(mode!=='split'&&!G.auto){capEl.classList.remove('on');return}capEl.innerHTML=`<b>${n}</b>${window.tr?tr(txt):txt}`;window.HL&&HL(capEl);capEl.classList.add('on');clearTimeout(capT)}
 function capOff(ms){clearTimeout(capT);capT=setTimeout(()=>capEl.classList.remove('on'),ms||0)}
 const G={on:false,auto:false,step:0,items:[],card:null,timers:[],
- reset(){this.timers.forEach(clearTimeout);this.timers=[];this.on=false;capOff();this.step=0;this.items=[];this.card=null},
+ reset(){this.timers.forEach(clearTimeout);this.timers=[];this.on=false;capOff();this.step=0;this.items=[];this.card=null;this.seen=0},
  later(ms,f){this.timers.push(setTimeout(()=>{f();renderGuest()},ms*(this.auto?2:1)))},
- start(auto){this.reset();this.on=true;this.auto=!!auto;S=fresh();if(mode==='split'&&parse().p!=='overview')location.hash='#/overview';delete S.tasks['T-3107'];S.approvals=S.approvals.filter(x=>x!=='T-3107');S.activity=S.activity.filter(r=>r.ref!=='T-3107'&&r.ref!=='S-512');render();
-  this.items.push({k:'u',x:'Order 40 bottles of 2 L cooking oil for the restaurant. Before 9 pm tonight, keep it under RM 400.'});
-  cap(1,'Aria, a restaurant owner\u2019s agent, finds the store and reads its system card and skills.');this.later(700,()=>{this.step=1;this.items.push({k:'steps',x:['Read store system card']})});
-  this.later(1300,()=>{this.step=2;this.items[this.items.length-1].x.push('Read skill: Bulk price')});
-  this.later(1900,()=>{this.step=3;this.items[this.items.length-1].x.push('Opened session S-512');S.activity.unshift({t:now(),e:'Session opened',who:'Aria',ref:'S-512'});render()});
-  this.later(2700,()=>{this.step=4;cap(2,'A standard question gets a standard tool: stock and price come back over MCP in 0.3 s.');this.items.push({k:'quote'});S.calls+=3;S.activity.unshift({t:now(),e:'Tool call: check_stock (cooking oil 2 L)',who:'Aria',ref:'S-512'});render()});
-  this.later(3900,()=>{this.step=5;cap(3,'RM 420 is over budget, and a tool can\u2019t bargain. Aria opens an A2A request.');this.items.push({k:'a',x:'They have 64 in stock, but list price is RM 420 — over your budget. I’m asking the store for a bulk price.'});
-   const f=fresh().tasks['T-3107'];f.plans=[{v:1,text:'3% off, RM 407.40, delivery 8:30 pm'}];f.time='just now';f.events=f.events.slice(0,4).map(e=>[now(),e[1]]);f.liveRounds=2;f.typing='Aria is replying…';S.tasks['T-3107']=f;S.liveNeg='T-3107';
-   S.activity.unshift({t:now(),e:'Store agent offered 3% off',who:'Store agent',ref:'T-3107'});this.items.push({k:'neg',x:['Store offered: 3% off · RM 407.40']});render()});
-  this.later(5200,()=>{this.step=6;cap(4,'Store agent offers 3%. Aria counters 8%. The agent finds the deal zone between both limits and proposes 5%.');this.items[this.items.length-1].x.push('I countered: 8% off, monthly customer');const f=S.tasks['T-3107'];f.plans[0].old=true;f.plans.push({v:2,text:'5% off, RM 399.00, delivery 8:30 pm'});f.events.push([now(),'Aria countered: 8% off'],[now(),'Plan v2 drafted: 5% off — waiting for owner']);
-   f.liveRounds=3;f.typing='Store agent is drafting a proposal…';S.activity.unshift({t:now(),e:'Customer’s agent countered: 8% off',who:'Aria',ref:'T-3107',k:'wait'});this.card='wait';this.items.push({k:'card'});this.step=7;
-   render();this.later(1300,()=>{const f2=S.tasks['T-3107'];f2.liveRounds=4;f2.typing=null;S.approvals.unshift('T-3107');S.liveNeg=null;render();cap(5,'5% is more than the agent may give on its own, so the owner decides, with the reasoning in front of them.');
-    if(this.auto){this.later(1600,()=>{const b=document.querySelector('[data-act=approve][data-id="T-3107"]');if(b)b.classList.add('hlbtn')});this.later(2800,()=>decide('T-3107','approve'))}})})},
- onDecision(id,act){if(!this.on||id!=='T-3107')return;
-  if(act==='approve'){this.step=8;this.card='ok';cap(6,'Approved. The answer goes back to Aria over A2A, and the waiting request leaves the store.');this.later(900,()=>{if(this.auto)this.later(1600,()=>this.book());this.items.push({k:'a',x:'Done: 5% off, RM 399.00 for 40 bottles, delivered at 8:30 pm. Shall I place the order?',book:true})})}
-  if(act==='reject'){this.step=8;this.card='no';this.later(900,()=>{this.items.push({k:'a',x:'The store can’t go below list price tonight. I can order 38 bottles to stay under RM 400, or check another store. Which do you prefer?'})})}
-  if(act==='ask'){this.card='ask';this.later(1300,()=>{this.items.push({k:'a',x:'The store asked if this is a regular order. I told them you order every month.'});this.card='wait'})}
+ start(auto){this.reset();this.on=true;this.auto=!!auto;S=fresh();if(mode==='split'&&parse().p!=='overview')location.hash='#/overview';delete S.tasks['T-4104'];S.approvals=S.approvals.filter(x=>x!=='T-4104');S.activity=S.activity.filter(r=>r.ref!=='T-4104'&&r.ref!=='S-901');render();
+  this.items.push({k:'u',x:'Get the 1,000 cartons of Gala from Yakima to our LA customer tomorrow. Driver assist at the dock. Stay inside our budget.'});
+  cap(1,'Rowan, Ridgeline Fruit’s agent, reads the fleet’s public agent card: one skill, three dock options, Bearer token.');this.later(700,()=>{this.step=1;this.items.push({k:'steps',x:['Read agent card','Read skill: backhaul negotiation']})});
+  this.later(1700,()=>{this.step=2;cap(2,'Rowan asks for a quote over A2A. The budget stays on Rowan’s side; the fleet never sees it.');this.items[this.items.length-1].x.push('Sent start · flexible dock');S.activity.unshift({t:now(),e:'Session opened',who:'Ridgeline Fruit',ref:'S-901'});render()});
+  this.later(2800,()=>{this.step=3;cap(3,'The fleet agent quotes from the lane centre: $2,700 base, wait capped at $250, $2,950 max.');this.items.push({k:'quote'});S.calls+=2;render()});
+  this.later(4200,()=>{this.step=4;cap(4,'Rowan trades dock certainty for price: a reserved dock, then driver assist, then a guaranteed dock. Each change is a new version.');this.items.push({k:'a',x:'$2,950 is too high. I’m offering the fleet a surer dock in exchange for a lower rate.'});
+   const f=fresh().tasks['T-4104'];f.plans=[f.plans[0]];f.time='just now';f.events=f.events.slice(0,2).map(e=>[now(),e[1]]);f.liveRounds=2;f.typing='Rowan is replying…';S.tasks['T-4104']=f;S.liveNeg='T-4104';
+   S.activity.unshift({t:now(),e:'V1 quoted: flexible dock, $2,950 max',who:'Fleet agent',ref:'T-4104'});this.items.push({k:'neg',x:['V1 · flexible · $2,950','V2 · reserved · $2,550']});render()});
+  this.later(5600,()=>{this.items[this.items.length-1].x.push('V3 · + driver assist · $2,625','V4 · guaranteed dock · $2,550');const f=S.tasks['T-4104'];f.plans=fresh().tasks['T-4104'].plans;f.events.push([now(),'Ridgeline added driver assist — V2 lapsed'],[now(),'V4 drafted: $2,550 max — waiting for you']);
+   f.liveRounds=3;f.typing='Fleet agent is drafting V4…';S.activity.unshift({t:now(),e:'Shipper offered a guaranteed dock',who:'Ridgeline Fruit',ref:'T-4104',k:'wait'});this.card='wait';this.items.push({k:'card'});this.step=5;
+   render();this.later(1300,()=>{const f2=S.tasks['T-4104'];f2.liveRounds=4;f2.typing=null;S.approvals.unshift('T-4104');S.liveNeg=null;render();cap(5,'V4 is at the fleet floor, so the fleet owner decides. Approving it also closes Tallgrass’s offer: one booking per run.');
+    if(this.auto){this.later(1600,()=>{const b=document.querySelector('[data-act=approve][data-id="T-4104"]');if(b)b.classList.add('hlbtn')});this.later(2800,()=>decide('T-4104','approve'))}})})},
+ onDecision(id,act){if(!this.on||id!=='T-4104')return;
+  if(act==='approve'){this.step=6;this.card='ok';cap(6,'Approved. Rowan confirms this exact version, the run is booked once, and the truck heads to Yakima.');capOff(9000);this.later(900,()=>{this.step=7;this.items.push({k:'a',x:'Booked: guaranteed dock, driver assist, $2,550 max. Booking BK-0901-4104. The truck loads in Yakima tomorrow.'})})}
+  if(act==='reject'){this.step=6;this.card='no';this.later(900,()=>{this.items.push({k:'a',x:'The fleet declined. I can ask for V2 terms again, or look for another carrier. Which do you prefer?'})})}
+  if(act==='ask'){this.card='ask';this.later(1300,()=>{this.items.push({k:'a',x:'The fleet asked for new terms. I said the receiver only offers guaranteed slots tomorrow.'});this.card='wait'})}
   renderGuest()},
- book(){this.items=this.items.map(i=>({...i,book:false}));this.items.push({k:'u',x:'Yes, order it.'});this.later(800,()=>{cap(7,'Aria places the order with a standard tool. The van leaves.');capOff(7000);S.calls++;S.orders++;S.vanOut=true;S.activity.unshift({t:now(),e:'Tool call: create_order',who:'Aria',ref:'S-512'});if(stage)stage.sendVan();setTimeout(()=>{S.vanOut=false},5000);render();this.items.push({k:'a',x:'Ordered. 40 bottles of cooking oil, arriving at 8:30 pm. Order GR-20417.'})})}};
-function quoteHTML(){return `<div class="quote"><div class="row"><b>Cooking oil 2 L × 40</b><b>RM 420.00</b></div><div class="row muted"><span>In stock</span><span>64</span></div><div class="row muted"><span>Delivery</span><span>8:30 pm run</span></div><div class="row tot"><span>Your budget</span><span style="color:var(--warn)">RM 400.00</span></div></div>`}
-function cardHTML(){const c=G.card;if(c==='ok')return `<div class="tcard ok"><b style="color:var(--ok)">Bulk price approved</b><div>5% off · RM 399.00 · delivery 8:30 pm</div></div>`;
- if(c==='no')return `<div class="tcard no"><b style="color:var(--bad)">No bulk discount tonight</b></div>`;
- return `<div class="tcard"><b style="color:var(--warn)"><span class="spin"></span>${c==='ask'?'Store asked for more details':'Waiting for the store owner'}</b><div style="margin-top:4px">Asked for 5% off · RM 399.00</div></div>`}
-function renderGuest(){const sb=document.getElementById('sim');if(sb)sb.style.display=(mode==='guest'&&G.on&&S.approvals.includes('T-3107'))?'flex':'none';
- const it=G.items.map(i=>{if(i.k==='u')return `<div class="msg u">${i.x}</div>`;if(i.k==='a')return `<div class="msg a">${i.x}${i.book?'<div class="btns" style="margin-top:10px"><button class="b s p" data-book>Place order</button><button class="b s" data-nobook>Not now</button></div>':''}</div>`;
- if(i.k==='steps')return mode!=='split'?'':`<div class="steps">${i.x.map(s=>`<span>${s}</span>`).join('')}</div>`;
- if(i.k==='neg')return mode!=='split'?(i.x.length>1?`<div class="msg a">The store first offered 3% off. I pushed for more since you order every month.</div>`:''):`<div class="steps">${i.x.map(s=>`<span class="neg">${s}</span>`).join('')}</div>`;
- if(i.k==='quote')return quoteHTML();if(i.k==='card')return cardHTML();return ''}).join('');
- $('#guest').innerHTML=`<div class="gwrap">${mode==='split'?`<div class="flow" aria-label="Flow">${FLOW.map((f,i)=>`<span class="${i+1<G.step?'done':i+1===G.step?'cur':''}">${f}</span>`).join('')}</div>`:''}
- <div class="ghead"><div class="av">A</div><div><div style="font-weight:700">Aria</div><div class="muted" style="font-size:14px">Your personal agent</div></div>${mode==='split'?`<button class="b s p" style="margin-left:auto" data-play>${G.on?'Replay demo':'Play demo'}</button>`:''}</div>
- <div class="chat" aria-live="polite">${it||`<div class="muted" style="margin:auto;text-align:center">What do you need today?</div>`}</div>
- <div class="compose"><span>${G.on?'Message Aria':'Order 40 bottles of 2 L cooking oil for the restaurant…'}</span><button class="b s p" data-start>${G.on?'Restart':'Send'}</button></div></div>`;
+ book(){}};
+function buildFlow(){const d=document.createElement('div');d.className='gflow';d.setAttribute('aria-label','Flow');
+ d.innerHTML=`<div class="gtrack"><i class="gfill"></i></div><ol>${FLOW.map((f,i)=>`<li><span class="gn"><b>${i+1}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="gl">${f.replace(/^\d+ /,'')}</span></li>`).join('')}</ol>`;return d}
+function updFlow(f){const n=FLOW.length,s=G.step||0;const p=s<=1?0:Math.min(1,(s-1)/(n-1));f.style.setProperty('--p',p);f.classList.toggle('run',!!G.on);
+ f.querySelectorAll('li').forEach((li,i)=>{li.className=i+1<s?'done':i+1===s?'cur':''})}
+function quoteHTML(){return `<div class="quote"><div class="row"><b>Yakima → LA · 1,000 cartons</b><b>V1</b></div><div class="row muted"><span>Base rate · flexible dock</span><span>$2,700</span></div><div class="row muted"><span>Wait cap</span><span>$250</span></div><div class="row tot"><span>Max total</span><span style="color:var(--warn)">$2,950</span></div></div>`}
+function cardHTML(){const c=G.card;if(c==='ok')return `<div class="tcard ok"><b style="color:var(--ok)">V4 approved and booked</b><div>Guaranteed dock · driver assist · $2,550 max</div></div>`;
+ if(c==='no')return `<div class="tcard no"><b style="color:var(--bad)">Fleet declined V4</b></div>`;
+ return `<div class="tcard"><b style="color:var(--warn)"><span class="spin"></span>${c==='ask'?'Fleet asked for new terms':'Waiting for the fleet owner'}</b><div style="margin-top:4px">V4 · guaranteed dock · $2,550 max</div></div>`}
+function renderGuest(){const sb=document.getElementById('sim');if(sb)sb.style.display=(mode==='guest'&&G.on&&S.approvals.includes('T-4104'))?'flex':'none';
+ const seen=G.seen||0;const it=G.items.map((i,n)=>{const nw=n>=seen?' mnew':'';if(i.k==='u')return `<div class="msg u${nw}">${i.x}</div>`;if(i.k==='a')return `<div class="msg a${nw}">${i.x}</div>`;
+ if(i.k==='steps')return mode!=='split'?'':`<div class="steps${nw}">${i.x.map((s,j)=>`<span style="animation-delay:${(j*.12).toFixed(2)}s">${s}</span>`).join('')}</div>`;
+ if(i.k==='neg')return mode!=='split'?(i.x.length>2?`<div class="msg a">We went from $2,950 to $2,550 by offering a surer dock. Driver assist is a fixed $75.</div>`:''):`<div class="steps">${i.x.map(s=>`<span class="neg">${s}</span>`).join('')}</div>`;
+ if(i.k==='quote')return quoteHTML().replace('class="quote"','class="quote'+nw+'"');if(i.k==='card')return cardHTML().replace('class="tcard','class="tcard'+nw);return ''}).join('');G.seen=G.items.length;
+ const solo=mode==='guest';
+ const empty=solo?`<div class="gempty"><div class="gorb" aria-hidden="true"><i></i><i></i><i></i></div><h2>What needs moving?</h2><p>Rowan finds a carrier, negotiates the price within your budget, and books the truck.</p>
+  <div class="gsugs"><button type="button" class="gsug" data-start><b>1,000 cartons of Gala</b><span>Yakima → Los Angeles, tomorrow</span></button><button type="button" class="gsug" data-start><b>Driver assist at the dock</b><span>Receiver has no forklift crew after 2 pm</span></button><button type="button" class="gsug" data-start><b>Stay inside budget</b><span>Rowan never shares it with carriers</span></button></div></div>`:`<div class="muted" style="margin:auto;text-align:center">What needs moving?</div>`;
+ $('#guest').innerHTML=`<div class="gwrap ${solo?'solo':''}">${mode==='split'?'<div id="gflowslot"></div>':''}
+ <div class="ghead"><div class="av gav">R</div><div><div class="gname2">Rowan<span class="gon"></span></div><div class="muted" style="font-size:14px">Ridgeline Fruit’s shipping agent</div></div>${mode==='split'?`<button class="b s p" style="margin-left:auto" data-play>${G.on?'Replay demo':'Play demo'}</button>`:solo?`<span class="gconn">Connected to Coastline Reefer Lines</span>`:''}</div>
+ <div class="chat" aria-live="polite">${it||empty}</div>
+ <div class="compose"><span>${G.on?'Message Rowan':'Get 1,000 cartons of Gala from Yakima to LA tomorrow…'}</span><button class="b s p gsend" data-start aria-label="${G.on?'Restart':'Send'}">${G.on?'Restart':'Send'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>`;
+ const slot=document.getElementById('gflowslot');if(slot){const f=G.flowEl||(G.flowEl=buildFlow());slot.replaceWith(f);updFlow(f)}
  window.I18N&&I18N.apply($('#guest'));if(G.on){const gp=$('#guest');if(mode==='split')gp.scrollTop=gp.scrollHeight;else if(mode==='guest')window.scrollTo(0,document.body.scrollHeight)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-start]')){G.start(false);renderGuest()}
  if(e.target.closest('[data-play]')){G.start(true);renderGuest()}
- const sm=e.target.closest('[data-sim]');if(sm)decide('T-3107',sm.dataset.sim);
- if(e.target.closest('[data-book]'))G.book();
- if(e.target.closest('[data-nobook]')){G.items=G.items.map(i=>({...i,book:false}));G.items.push({k:'a',x:'OK, I’ll hold the offer. It’s valid until 8 pm.'});renderGuest()}});
-function setMode(m){mode=m;$('#app').className='mode-'+m;document.querySelectorAll('.switch button[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+ const sm=e.target.closest('[data-sim]');if(sm)decide('T-4104',sm.dataset.sim)});
+function setMode(m,anim){if(anim&&m!==mode&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.dataset.vt='mode';const t=document.startViewTransition(()=>setMode(m));t.finished.finally(()=>{delete document.documentElement.dataset.vt});return}
+ mode=m;$('#app').className='mode-'+m;placeSwInd();document.querySelectorAll('.switch button[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
  try{sessionStorage.setItem('mode3',m)}catch(e){}render();renderGuest()}
+function placeSwInd(){const sw=document.querySelector('.switch[aria-label="View"]');if(!sw)return;let i=sw.querySelector('.swind');if(!i){i=document.createElement('i');i.className='swind';sw.prepend(i)}const b=sw.querySelector(`button[data-m="${mode}"]`);if(!b)return;i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px'}
 let theme='dark';try{theme=sessionStorage.getItem('theme')||'dark'}catch(e){}
 function applyTheme(){document.documentElement.classList.toggle('dark',theme==='dark');if(stage&&stage.setTheme)stage.setTheme(theme==='dark')}
 applyTheme();window.__theme=()=>theme;window.__setTheme=t=>{theme=t;try{sessionStorage.setItem('theme',theme)}catch(e){}applyTheme();render();renderGuest()};window.__rerender=()=>{render();renderGuest()};
@@ -869,6 +1043,68 @@ document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.c
 let m0='console';try{m0=sessionStorage.getItem('mode3')||'console'}catch(e){}
 if(location.search.includes('view=split'))m0='split';if(location.search.includes('view=customer'))m0='guest';
 setMode(m0);
+/* ---------- demo sign-in ---------- */
+const LOGIN_CSS=`#login{position:fixed;inset:0;z-index:9000;display:grid;grid-template-columns:1.1fr 1fr;background:#0B0A10;color:#F4F2F8;transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),filter .6s}
+#login.out{opacity:0;transform:scale(1.03);filter:blur(10px);pointer-events:none}
+#login .lgl{position:relative;overflow:hidden;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(60% 50% at 20% 15%,rgba(74,222,159,.28),transparent 70%),radial-gradient(55% 55% at 85% 80%,rgba(139,92,246,.32),transparent 70%),radial-gradient(40% 40% at 60% 40%,rgba(96,165,250,.18),transparent 70%),#0E0C16}
+#login .lgl::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+#login .brand{display:flex;align-items:center;gap:12px;font:600 18px Geist,Inter,sans-serif;position:relative;z-index:1}
+#login .brand i{width:40px;height:40px;border-radius:12px;background:conic-gradient(from 200deg,#4ADE9F,#60A5FA,#8B5CF6,#4ADE9F);display:grid;place-items:center;font-style:normal;color:#0B0A10;font-weight:800}
+#login .pitch{position:relative;z-index:1;max-width:520px}
+#login .pitch h1{font:600 54px/1.08 Sora,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 18px}
+#login .pitch h1 em{font-style:normal;background:linear-gradient(90deg,#4ADE9F,#60A5FA 50%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent}
+#login .pitch p{color:rgba(244,242,248,.72);font:400 17px/1.65 Onest,Inter,sans-serif;margin:0}
+#login .feat{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+#login .feat div{display:flex;gap:12px;align-items:center;font:400 15px Onest,Inter,sans-serif;color:rgba(244,242,248,.82)}
+#login .feat b{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font:600 12px 'Geist Mono',monospace;color:#4ADE9F}
+#login .lgr{display:flex;align-items:center;justify-content:center;padding:40px;position:relative}
+#login .lang{position:absolute;top:28px;right:32px;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+#login .lang button{border:0;background:transparent;color:rgba(244,242,248,.7);font:500 13px Geist,Inter,sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer}
+#login .lang button[aria-pressed=true]{background:#fff;color:#111827}
+#login form{width:100%;max-width:400px;display:flex;flex-direction:column;gap:16px;animation:lgin .8s cubic-bezier(.22,1,.36,1) both}
+@keyframes lgin{from{opacity:0;transform:translateY(16px)}}
+#login h2{font:600 30px Sora,Inter,sans-serif;margin:0}
+#login .sub{color:rgba(244,242,248,.6);font:400 15px Onest,Inter,sans-serif;margin:-6px 0 8px}
+#login label{display:flex;flex-direction:column;gap:7px;font:500 12px 'Geist Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:rgba(244,242,248,.6)}
+#login input,#login select{font:400 16px Onest,Inter,sans-serif;color:#F4F2F8;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px;outline:none;transition:border-color .25s,box-shadow .25s,background .25s;text-transform:none;letter-spacing:0}
+#login select option{color:#111827}
+#login input:focus,#login select:focus{border-color:rgba(74,222,159,.7);box-shadow:0 0 0 4px rgba(74,222,159,.15);background:rgba(255,255,255,.08)}
+#login input[aria-invalid=true]{border-color:#F87171;box-shadow:0 0 0 4px rgba(248,113,113,.15)}
+#login .go{margin-top:6px;border:0;border-radius:14px;padding:14px;font:600 16px Geist,Inter,sans-serif;color:#0B0A10;background:linear-gradient(90deg,#4ADE9F,#60A5FA);cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+#login .go:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(74,222,159,.28)}
+#login .demo{border:1px dashed rgba(255,255,255,.22);background:transparent;color:#F4F2F8;border-radius:14px;padding:12px;font:500 15px Geist,Inter,sans-serif;cursor:pointer;transition:background .25s}
+#login .demo:hover{background:rgba(255,255,255,.06)}
+#login .or{display:flex;align-items:center;gap:12px;color:rgba(244,242,248,.4);font:500 12px 'Geist Mono',monospace}#login .or::before,#login .or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+#login .note{font:400 12.5px/1.55 Onest,Inter,sans-serif;color:rgba(244,242,248,.45);text-align:center;margin:4px 0 0}
+@media (max-width:900px){#login{grid-template-columns:1fr}#login .lgl{display:none}}
+.acctbox{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:8px;border-radius:12px;background:rgba(127,127,127,.08)}
+.acctbox .aav{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#0B0A10;background:conic-gradient(from 200deg,#4ADE9F,#60A5FA,#8B5CF6,#4ADE9F);flex:none}
+.acctbox .an{font-weight:600;line-height:1.2}.acctbox .ac{font-size:12.5px;color:var(--mute)}`;
+(function(){const st=document.createElement('style');st.textContent=LOGIN_CSS;document.head.appendChild(st)})();
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showLogin(){if(document.getElementById('login'))return;const L=window.__lang?window.__lang():'en';const el=document.createElement('div');el.id='login';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sign in');
+ el.innerHTML=`<div class="lgl"><div class="brand"><i>∩</i>Coastline Agent Console</div>
+ <div class="pitch"><h1>Fill empty miles <em>while you sleep.</em></h1><p>Your fleet’s agent answers shipper agents, negotiates inside your limits, and asks you only when a deal needs your approval.</p></div>
+ <div class="feat"><div><b>A2A</b>Shipper agents connect through the open Agent2Agent protocol</div><div><b>$</b>Prices never go below the floor you set</div><div><b>✓</b>Nothing is booked without your approval</div></div></div>
+ <div class="lgr"><div class="lang" role="group" aria-label="Language">${[['en','EN'],['zh','中文'],['ms','BM']].map(([k,n])=>`<button type="button" data-llang="${k}" aria-pressed="${L===k}">${n}</button>`).join('')}</div>
+ <form novalidate><h2>Sign in</h2><p class="sub">Welcome back. Enter your details to open the fleet console.</p>
+ <label>Full name<input name="name" autocomplete="name" placeholder="${(window.tr||(x=>x))('e.g. Alex Chen')}" maxlength="40" required></label>
+ <label>Company<input name="company" autocomplete="organization" placeholder="${(window.tr||(x=>x))('e.g. Coastline Reefer Lines')}" maxlength="48"></label>
+ <label>Role<select name="role"><option value="owner">Fleet owner</option><option value="dispatcher">Dispatcher</option></select></label>
+ <button class="go" type="submit">Sign in</button><div class="or">OR</div><button class="demo" type="button" data-demo>Continue with demo account</button>
+ <p class="note">Demo sign-in for the prototype: no password is needed, and your details stay in this browser only.</p></form></div>`;
+ document.body.appendChild(el);window.I18N&&I18N.apply(el);
+ const f=el.querySelector('form');setTimeout(()=>{try{f.name.focus()}catch(e){}},300);
+ f.addEventListener('submit',e=>{e.preventDefault();const n=f.name.value.trim();if(!n){f.name.setAttribute('aria-invalid','true');f.name.focus();return}
+  finish({name:n.slice(0,40),company:f.company.value.trim().slice(0,48)||'Coastline Reefer Lines',role:f.role.value})});
+ f.name.addEventListener('input',()=>f.name.removeAttribute('aria-invalid'));
+ el.querySelector('[data-demo]').addEventListener('click',()=>finish({name:'Alex Chen',company:'Coastline Reefer Lines',role:'owner'}));
+ el.querySelectorAll('[data-llang]').forEach(b=>b.addEventListener('click',()=>{const v={name:f.name.value,company:f.company.value,role:f.role.value};window.__setLang&&window.__setLang(b.dataset.llang);el.remove();showLogin();const g=document.getElementById('login').querySelector('form');g.name.value=v.name;g.company.value=v.company;g.role.value=v.role}));
+ function finish(a){setAcct(a);el.classList.add('out');render();setTimeout(()=>el.remove(),650)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-signout]')){setAcct(null);const sp=document.getElementById('setp');if(sp)sp.classList.remove('on');showLogin()}});
+if(!getAcct())showLogin();
+
+addEventListener('resize',placeSwInd);document.fonts&&document.fonts.ready.then(placeSwInd);setTimeout(placeSwInd,600);
 })();
 </script>
 </body>

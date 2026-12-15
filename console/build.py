@@ -2,7 +2,7 @@
 import os, pathlib
 here = pathlib.Path(__file__).parent
 src = (here/'src/console.src.html').read_text()
-parts = {'THREE': 'vendor/three.min.js', 'SHOP': 'src/shop.js', 'FX': 'src/fx.js', 'UI2': 'src/ui2.js', 'API': 'src/api-adapter.js'}
+parts = {'THREE': 'vendor/three.min.js', 'SHOP': 'src/route.js', 'FX': 'src/fx.js', 'UI2': 'src/ui2.js', 'API': 'src/api-adapter.js'}
 for k, f in parts.items():
     tag = '<script>/*%s*/</script>' % k
     assert tag in src, tag

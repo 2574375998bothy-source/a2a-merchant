@@ -16,7 +16,18 @@
 
 默认运行在演示数据上。地址加 `?api=live` 后，适配层会改为读取同源后端。读取界面的挂载点在 `console.src.html` 中 `let S=fresh()` 下方，目前是注释状态，等数据字段齐全后再打开。
 
-## 已能对齐的接口
+## 0.2.0 起对接回程车后端（4312）
+
+| 前端位置 | 后端接口 |
+| --- | --- |
+| 审批、订单列表 | 车队令牌 `GET /api/tasks`，用 `API.mapBackhaul` 转换 |
+| 批准 / 拒绝 / 补充信息 | `POST /api/tasks/{id}/review`，传 `requestId`、`version`、`action`（approve / reject / request-revision）和 `note` |
+| 系统卡片 | `GET /.well-known/agent-card.json` |
+| 分屏演示的货主一侧 | `POST /a2a/message:send`（start / revise / confirm / cancel）、`GET /a2a/tasks/{id}` |
+
+下文是 0.1.0 时针对 FreshLink 和 4310 写的对照，保留作参考。
+
+## 已能对齐的接口（0.1.0，FreshLink / 4310）
 
 | 前端位置 | 后端接口 | 说明 |
 | --- | --- | --- |

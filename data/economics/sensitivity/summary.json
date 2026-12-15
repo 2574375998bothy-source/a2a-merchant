@@ -1,0 +1,64 @@
+{
+  "configSha256LF": "1abad60e0495e9336b6d22f66f217dc31c4d215a7469c90d0471974983d33502",
+  "count": 408,
+  "counts": {
+    "B-Vc": {
+      "autonomous": {
+        "none": 56
+      },
+      "enterprise": {
+        "interval": 33,
+        "none": 17,
+        "point": 6
+      }
+    },
+    "K-S": {
+      "autonomous": {
+        "none": 72,
+        "point": 9
+      },
+      "enterprise": {
+        "interval": 36,
+        "none": 36,
+        "point": 9
+      }
+    },
+    "all": {
+      "autonomous": {
+        "infeasible": 3,
+        "interval": 41,
+        "none": 293,
+        "not_authorized": 13,
+        "point": 18,
+        "unknown": 40
+      },
+      "enterprise": {
+        "infeasible": 3,
+        "interval": 277,
+        "none": 78,
+        "point": 34,
+        "unknown": 16
+      }
+    },
+    "authority": {
+      "autonomous": {
+        "interval": 33,
+        "none": 39,
+        "not_authorized": 10,
+        "point": 8,
+        "unknown": 20
+      },
+      "enterprise": {
+        "interval": 110
+      }
+    }
+  },
+  "outputSha256LF": {
+    "B-Vc.csv": "520d2dc09879824ca9b0a493f0e0a9cc8503ec981f44a686a52559d564617c54",
+    "K-S.csv": "a95723594711a6f24d0629263737aae0a84a7c40220233261ca3206e7df92b7e",
+    "authority.csv": "5cae1744e274172a2098f5c02ac0528ed88343a50abdedb7870092b6592ce978",
+    "rows.jsonl": "c41b34f5622dcae90c2927a936fcb07bb301d4df335bc4ec4eb22ded006340e8"
+  },
+  "study": "01.5.4A",
+  "synthetic": true
+}

@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const STATES=['Submitted','In progress','Waiting','Resolved','Closed'];
 const TAGC={Submitted:'t-sub','In progress':'t-prog',Waiting:'t-wait',Resolved:'t-res',Closed:'t-clo'};
 const tag=s=>`<span class="tag ${TAGC[s]||'t-blk'}">${s}</span>`;
-  const money = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+  const money = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 })
   const time = value => new Date(value).toLocaleString(window.__lang(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })
   const t = (zh, en, ms) => ({ en, ms }[window.__lang()] || zh)
   const dock = key => ({
@@ -511,10 +511,11 @@ function vActivity(){const tabs=[['map','Agent map'],['security','Security'],['l
 document.addEventListener('click',e=>{const t=e.target.closest('[data-atab]');if(t){actTab=t.dataset.atab;render();return}const n=e.target.closest('[data-node]');if(n){mapSel=mapSel===n.dataset.node?null:n.dataset.node;render()}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-node]')){e.preventDefault();e.target.closest('[data-node]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* packets on the agent map */
-const PK=[];function pkSpawn(who,kind){const id='e-'+who.replace(/\W/g,'');const path=document.getElementById(id);const g=document.getElementById('pk2');if(!path||!g)return;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',kind==='a2a'?7:4.5);c.setAttribute('class','pk '+kind);g.appendChild(c);PK.push({c,path,t:0,dur:kind==='a2a'?2.2:1.1,kind,back:kind==='mcp'})}
-let pkLast=performance.now();(function pkLoop(now){const dt=Math.min(.05,(now-pkLast)/1000);pkLast=now;for(let i=PK.length-1;i>=0;i--){const p=PK[i];if(!p.path.isConnected){p.c.remove();PK.splice(i,1);continue}p.t+=dt/p.dur;let k=p.t;if(p.back&&k>1){k=2-k}if(p.t>=(p.back?2:1)){p.c.remove();PK.splice(i,1);continue}if(p.back&&p.t>1)p.c.setAttribute('class','pk ok');const L=p.path.getTotalLength(),pt=p.path.getPointAtLength(Math.max(0,Math.min(1,k))*L);p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y)}requestAnimationFrame(pkLoop)})(pkLast);
+const PK=[];function pkSpawn(who,kind){const id='e-'+who.replace(/\W/g,'');const path=document.getElementById(id);const g=document.getElementById('pk2');if(!path||!g)return;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',kind==='a2a'?7:4.5);c.setAttribute('class','pk '+kind);g.appendChild(c);PK.push({c,path,t:0,dur:kind==='a2a'?2.2:1.1,kind,back:kind==='mcp'});pkWake()}
+let pkLast=performance.now(),pkOn=false;function pkWake(){if(!pkOn){pkOn=true;pkLast=performance.now();requestAnimationFrame(pkLoop)}}
+function pkLoop(now){if(!PK.length){pkOn=false;return}const dt=Math.min(.05,(now-pkLast)/1000);pkLast=now;for(let i=PK.length-1;i>=0;i--){const p=PK[i];if(!p.path.isConnected){p.c.remove();PK.splice(i,1);continue}p.t+=dt/p.dur;let k=p.t;if(p.back&&k>1){k=2-k}if(p.t>=(p.back?2:1)){p.c.remove();PK.splice(i,1);continue}if(p.back&&p.t>1)p.c.setAttribute('class','pk ok');const L=p.path.getTotalLength(),pt=p.path.getPointAtLength(Math.max(0,Math.min(1,k))*L);p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y)}requestAnimationFrame(pkLoop)}
 addEventListener('agentcall',e=>pkSpawn(e.detail.who,e.detail.kind));
-setInterval(()=>{if(!document.getElementById('pk2'))return;S.approvals.forEach(id=>{const t=S.tasks[id];if(t)pkSpawn(t.from,'a2a')});if(Math.random()<.35)pkSpawn('Unknown agent','blk')},3200);
+setInterval(()=>{if(document.hidden||!document.getElementById('pk2'))return;S.approvals.forEach(id=>{const t=S.tasks[id];if(t)pkSpawn(t.from,'a2a')});if(Math.random()<.35)pkSpawn('Unknown agent','blk')},3200);
 function vLog(){const w=S.activity.filter(r=>r.k==='wait'&&r.ref&&S.approvals.includes(r.ref)),b=S.activity.filter(r=>r.k==='blk');const fs=[['All',S.activity.length],['Pending approval',w.length],['Blocked',b.length]];
  const rows=filt.act==='All'?S.activity:filt.act==='Blocked'?b:w;return `<h1>Activity</h1><div><div class="chips">${fs.map(f=>`<button class="chip ${filt.act===f[0]?'on':''}" data-fa="${f[0]}">${f[0]} ${f[1]}</button>`).join('')}</div>${actTable(rows)}</div>`}
 
@@ -723,9 +724,9 @@ const scenario=[
   {dock:'guaranteed',driverAssist:true,bidCents:240000}
 ]
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
-async function negotiate(ticket,rounds,delay,show) {
+async function negotiate(ticket,delay) {
   let row
-  for(const terms of rounds){
+  for(const terms of scenario){
     if(ticket!==visit)return
     if(row && (current()?.version!==row.version||current()?.status!=='awaiting_approval'))return
     row=await api.submit(api.buyer,row?'revise':'start',row,terms)
@@ -742,11 +743,9 @@ async function negotiate(ticket,rounds,delay,show) {
     const result=current()
     if(!result||result.status!=='awaiting_approval'||result.version!==row.version)return
     row=result
-    if(show){
-      scrollChat=true
-      syncView()
-      cap(row.version===1?3:4,'V'+row.version+' · '+termText(row.terms)+' · '+money(row.offer.maxCents))
-    }
+    scrollChat=true
+    syncView()
+    cap(row.version===1?3:4,'V'+row.version+' · '+termText(row.terms)+' · '+money(row.offer.maxCents))
     if(delay)await pause(delay)
   }
   return row
@@ -773,7 +772,7 @@ async function runExample(play) {
     await pause(700)
     if(ticket!==visit)return
     cap(2,'Rowan asks for a quote over A2A. The budget stays on Rowan’s side; the fleet never sees it.')
-    const row=await negotiate(ticket,scenario,play?1550:950,true)
+    const row=await negotiate(ticket,play?1550:950)
     if(!row||ticket!==visit)return
     cap(5,status(row))
     if(!G.auto)return
@@ -817,7 +816,7 @@ function setMode(m,anim){if(anim&&m!==mode&&document.startViewTransition&&!match
  mode=m;$('#app').className='mode-'+m;placeSwInd();document.querySelectorAll('.switch button[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
  try{sessionStorage.setItem('mode3',m)}catch(e){}render();renderGuest()}
 function placeSwInd(){const sw=document.querySelector('.switch[aria-label="View"]');if(!sw)return;let i=sw.querySelector('.swind');if(!i){i=document.createElement('i');i.className='swind';sw.prepend(i)}const b=sw.querySelector(`button[data-m="${mode}"]`);if(!b)return;i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px'}
-let theme='dark';try{theme=sessionStorage.getItem('theme')||'dark'}catch(e){}
+let theme='light';try{theme=sessionStorage.getItem('theme')||'light'}catch(e){}
 function applyTheme(){document.documentElement.classList.toggle('dark',theme==='dark');if(stage&&stage.setTheme)stage.setTheme(theme==='dark')}
 applyTheme();window.__theme=()=>theme;window.__setTheme=t=>{theme=t;try{sessionStorage.setItem('theme',theme)}catch(e){}applyTheme();render();renderGuest()};window.__rerender=()=>{syncView()};
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.spot');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
@@ -862,11 +861,12 @@ const LOGIN_CSS=`#login{position:fixed;inset:0;z-index:9000;display:grid;grid-te
 @media (max-width:900px){#login{grid-template-columns:1fr}#login .lgl{display:none}}
 .acctbox{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:8px;border-radius:12px;background:rgba(127,127,127,.08)}
 .acctbox .aav{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#0B0A10;background:conic-gradient(from 200deg,#4ADE9F,#60A5FA,#8B5CF6,#4ADE9F);flex:none}
-.acctbox .an{font-weight:600;line-height:1.2}.acctbox .ac{font-size:12.5px;color:var(--mute)}`;
+.acctbox .an{font-weight:600;line-height:1.2}.acctbox .ac{font-size:12.5px;color:var(--mute)}html:not(.dark) #login{background:#F6F5F2;color:#111827}html:not(.dark) #login .lgl{background:radial-gradient(60% 50% at 20% 15%,rgba(31,140,96,.10),transparent 70%),radial-gradient(55% 55% at 85% 80%,rgba(120,110,230,.10),transparent 70%),#EFEDE7}html:not(.dark) #login .lgl::after{background-image:radial-gradient(rgba(17,24,39,.08) 1px,transparent 1px)}html:not(.dark) #login .pitch p,html:not(.dark) #login .feat div{color:#4B5563}html:not(.dark) #login .feat b{background:#fff;border-color:#E5E7EB;color:#1F6F54}html:not(.dark) #login .pitch h1 em{background:linear-gradient(90deg,#1F6F54,#3B6FD8);-webkit-background-clip:text;background-clip:text;color:transparent}html:not(.dark) #login .brand i{color:#fff}html:not(.dark) #login .lang{background:#fff;border-color:#E5E7EB}html:not(.dark) #login .lang button{color:#6B7280}html:not(.dark) #login .lang button[aria-pressed=true]{background:#111827;color:#fff}html:not(.dark) #login .sub,html:not(.dark) #login label,html:not(.dark) #login .note,html:not(.dark) #login .or{color:#6B7280}html:not(.dark) #login .or::before,html:not(.dark) #login .or::after{background:#E5E7EB}html:not(.dark) #login input,html:not(.dark) #login select{background:#fff;color:#111827;border-color:#D9D6CE}html:not(.dark) #login input:focus,html:not(.dark) #login select:focus{border-color:#1F6F54;box-shadow:0 0 0 4px rgba(31,111,84,.12);background:#fff}html:not(.dark) #login .go{background:#111827;color:#fff}html:not(.dark) #login .go:hover{box-shadow:0 12px 30px rgba(17,24,39,.18)}html:not(.dark) #login .demo{color:#111827;border-color:#C9C5BB}html:not(.dark) #login .demo:hover{background:#fff}
+`;
 (function(){const st=document.createElement('style');st.textContent=LOGIN_CSS;document.head.appendChild(st)})();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showLogin(){if(document.getElementById('login'))return;const L=window.__lang?window.__lang():'en';const el=document.createElement('div');el.id='login';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sign in');
- el.innerHTML=`<div class="lgl"><div class="brand"><i>∩</i>Coastline Agent Console</div>
+ el.innerHTML=`<div class="lgl"><div class="brand"><i>∩</i>A2ACE</div>
  <div class="pitch"><h1>Fill empty miles <em>while you sleep.</em></h1><p>Your fleet’s agent answers shipper agents, negotiates inside your limits, and asks you only when a deal needs your approval.</p></div>
  <div class="feat"><div><b>A2A</b>Shipper agents connect through the open Agent2Agent protocol</div><div><b>$</b>Prices never go below the floor you set</div><div><b>✓</b>Nothing is booked without your approval</div></div></div>
  <div class="lgr"><div class="lang" role="group" aria-label="Language">${[['en','EN'],['zh','中文'],['ms','BM']].map(([k,n])=>`<button type="button" data-llang="${k}" aria-pressed="${L===k}">${n}</button>`).join('')}</div>
@@ -908,7 +908,12 @@ function showLogin(){if(document.getElementById('login'))return;const L=window._
     el.querySelector('[role=alert]').textContent=''
     f.querySelector('.sub').textContent=t('正在连接回程服务…','Connecting to the fleet…','Menyambung…')
     try {
-      const tokens=demo?await demoCredentials():{buyer:f.buyer.value.trim(),merchant:f.merchant.value.trim()}
+      const tokens=demo?await demoCredentials(mode==='console'?'fleet':'empty'):{buyer:f.buyer.value.trim(),merchant:f.merchant.value.trim()}
+      if(ticket!==visit)return
+      if(demo) {
+        chosen='new'
+        for(const row of tokens.initial?.buyer||[])exampleIds.add(row.id)
+      }
       await api.connect(tokens)
       if(ticket!==visit)return
       setAcct(profile)
@@ -918,14 +923,6 @@ function showLogin(){if(document.getElementById('login'))return;const L=window._
         if(!tokens.merchant)setMode('guest')
         else if(!tokens.buyer)setMode('console')
         else if(!initialView)setMode('split')
-      }
-      // The demo opens with real pending offers, never with invented approvals.
-      if(demo&&mode==='console'&&!api.buyer.rows.length) {
-        guided=true
-        await negotiate(ticket,scenario.slice(0,1),0,false)
-        await negotiate(ticket,scenario,0,false)
-        guided=false
-        chosen='new'
       }
       syncView()
       el.classList.add('out')

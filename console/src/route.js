@@ -3,13 +3,13 @@
 window.RouteScene=function(host,opts){
 const T=THREE;opts=opts||{};
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+let prMax=Math.min(window.devicePixelRatio||1,1.5);renderer.setPixelRatio(prMax);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;let shadowFrames=30;
 renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const scene=new T.Scene();
 const cam=new T.PerspectiveCamera(27,1,0.1,240);
 const hemi=new T.HemisphereLight(0xfff6e8,0xb9c4cc,1.15);scene.add(hemi);
-const sun=new T.DirectionalLight(0xfff1dc,2.0);sun.position.set(8,18,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new T.DirectionalLight(0xfff1dc,2.0);sun.position.set(8,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-13,right:13,top:10,bottom:-10,near:1,far:60});sun.shadow.bias=-0.0004;sun.shadow.radius=4;scene.add(sun);
 const fill=new T.DirectionalLight(0xdfe9ff,0.45);fill.position.set(-10,6,-4);scene.add(fill);
 const root=new T.Group();scene.add(root);
@@ -132,12 +132,16 @@ el.addEventListener('pointerup',()=>{drag=null;lastDrag=performance.now();el.sty
 el.addEventListener('dblclick',()=>{tgt=Math.round(rotY/(Math.PI*2))*Math.PI*2;tgtE=E0});
 host.appendChild(el);
 function placeCam(){const r=R0*camK;cam.position.set(look.x+r*Math.cos(curE)*Math.sin(AZ),look.y+r*Math.sin(curE),look.z+r*Math.cos(curE)*Math.cos(AZ));cam.lookAt(look)}
-function resize(){const r=host.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;camK=Math.max(.96,1.95/cam.aspect);placeCam();cam.updateProjectionMatrix()}
+function resize(){const r=host.getBoundingClientRect();if(!r.width)return;shadowFrames=Math.max(shadowFrames||0,3);renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;camK=Math.max(.96,1.95/cam.aspect);placeCam();cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(host);resize();
 /* ---------- frame ---------- */
 const v=new T.Vector3();let last=performance.now();
-let dead=false;
-function frame(t){if(dead)return;const dt=Math.min(.05,(t-last)/1000);last=t;const tm=t/1000;
+let dead=false,seen=true,lastDraw=0,slow=0;
+try{new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting}).observe(host)}catch(e){}
+function busy(){return run!==0||drag||bursts.length>0||Math.abs(tgtE-curE)>.0005||bubbles.some(o=>o.t<1)}
+function frame(t){if(dead)return;if(document.hidden||!seen||!el.isConnected){last=t;requestAnimationFrame(frame);return}
+ const gap=t-lastDraw,want=busy()?(slow>20?33:15):33;if(gap<want){requestAnimationFrame(frame);return}
+ if(gap>48&&gap<400)slow++;else if(slow>0)slow-=.25;if(slow>40&&prMax>1){prMax=1;renderer.setPixelRatio(1);resize()}lastDraw=t;const dt=Math.min(.05,(t-last)/1000);last=t;const tm=t/1000;
  fxFrame(dt,tm);focusFrame(tm);rotY+=(tgt-rotY)*.12;root.rotation.y=rotY;if(Math.abs(tgtE-curE)>.0005){curE+=(tgtE-curE)*.12;placeCam()}
  truckFrame(dt);anchors.van.copy(truck.position).add(new T.Vector3(0,.85,0));
  rl.material.emissiveIntensity=1+.8*Math.sin(tm*5);beacon.material.emissiveIntensity=.8+.6*Math.sin(tm*3);
@@ -148,7 +152,7 @@ function frame(t){if(dead)return;const dt=Math.min(.05,(t-last)/1000);last=t;con
    else if(o.phase==='back'||o.phase==='out'){root.remove(o.g);bubbles.splice(i,1);continue}
    else if(o.phase==='park'){const p=o.g.position;p.x+=(o.c.x-p.x)*.08;p.z+=(o.c.z-p.z)*.08;p.y+=(o.c.y+Math.sin(tm*2+i)*.08-p.y)*.15;if(o.g.userData.ring){o.g.userData.ring.rotation.z=tm;o.g.userData.ring.scale.setScalar(1+.12*Math.sin(tm*3+i))}}}
   if(o.kind==='a2a'&&anchors['w:'+o.id])anchors['w:'+o.id].copy(o.g.position).add(new T.Vector3(0,.3,0))}
- if(el.isConnected){renderer.render(scene,cam);if(opts.onLabels){const r=el.getBoundingClientRect(),out={};root.updateMatrixWorld();for(const k in anchors){if(k==='van'&&!truck.visible)continue;v.copy(anchors[k]).applyMatrix4(root.matrixWorld);v.project(cam);if(v.z>1)continue;out[k]={x:(v.x*.5+.5)*r.width,y:(-v.y*.5+.5)*r.height}}opts.onLabels(out)}}
+ if(el.isConnected){if(shadowFrames>0||run!==0){renderer.shadowMap.needsUpdate=true;if(shadowFrames>0)shadowFrames--}renderer.render(scene,cam);if(opts.onLabels){const r=el.getBoundingClientRect(),out={};root.updateMatrixWorld();for(const k in anchors){if(k==='van'&&!truck.visible)continue;v.copy(anchors[k]).applyMatrix4(root.matrixWorld);v.project(cam);if(v.z>1)continue;out[k]={x:(v.x*.5+.5)*r.width,y:(-v.y*.5+.5)*r.height}}opts.onLabels(out)}}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* ---------- fx: idle spin, fireflies, bursts ---------- */
@@ -176,7 +180,7 @@ const WARM={'#9FBFCD':1};const orig=new Map();
 const cityA=new T.PointLight(0xffc27a,0,6,1.6);cityA.position.set(P.sea.x,1.6,P.sea.z+.6);scene.add(cityA);
 const cityB=new T.PointLight(0xffc27a,0,6,1.6);cityB.position.set(P.la.x,1.6,P.la.z+.6);scene.add(cityB);
 const yard=new T.PointLight(0x9af0c8,0,5,1.6);yard.position.set(P.hq.x,1.4,P.hq.z+.6);scene.add(yard);
-function setTheme(dark){scene.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||!o.material.color||o.material.isMeshBasicMaterial)return;const m=o.material;if(!orig.has(m))orig.set(m,{c:'#'+m.color.getHexString().toUpperCase(),e:m.emissive?m.emissive.getHex():0,ei:m.emissiveIntensity||0});const O=orig.get(m);
+function setTheme(dark){shadowFrames=10;scene.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||!o.material.color||o.material.isMeshBasicMaterial)return;const m=o.material;if(!orig.has(m))orig.set(m,{c:'#'+m.color.getHexString().toUpperCase(),e:m.emissive?m.emissive.getHex():0,ei:m.emissiveIntensity||0});const O=orig.get(m);
   if(dark&&NIGHT[O.c])m.color.set(NIGHT[O.c]);else m.color.set(O.c);
   if(m.emissive){if(dark&&WARM[O.c]){m.emissive.set('#FFB65C');m.emissiveIntensity=.8}else if(dark&&O.ei>0){m.emissiveIntensity=Math.max(.6,O.ei*2.2)}else{m.emissive.setHex(O.e);m.emissiveIntensity=O.ei}}});
  hemi.intensity=dark?.45:1.15;hemi.color.set(dark?0x9aa6d6:0xfff6e8);hemi.groundColor.set(dark?0x1a1626:0xb9c4cc);

@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import type { BackhaulProposal } from './contracts.ts'
 import type { FleetPolicy } from './execution/capability-engine/index.ts'
+import type { BackhaulAgent } from './execution/merchant-agent/index.ts'
 import { backhaulData } from './resource/open-resources/index.ts'
 import { backhaulGateway, gateway } from './access/agent-gateway/index.ts'
 import { BackhaulManager, TaskManager, type PlanningOptions } from './coordination/task-manager/index.ts'
@@ -15,10 +16,10 @@ export function createMerchant(db: DatabaseSync, clock: () => number = Date.now,
 }
 
 // Scenario assumptions, never read from a buyer's message or represented as public market facts.
-type BackhaulOptions = Partial<FleetPolicy> & { costModel?: 'atri' | 'marten_26h1' }
+type BackhaulOptions = Partial<FleetPolicy> & { costModel?: 'atri' | 'marten_26h1'; agent?: BackhaulAgent }
 
 export function createBackhaul(db: DatabaseSync, options: BackhaulOptions = {}, clock = Date.now) {
-  const { costModel, ...overrides } = options
+  const { costModel, agent, ...overrides } = options
   const fleet: FleetPolicy = {
     outboundNetCents: 500000, reeferHours: 40, alternativeContributionCents: 0,
     extraCostCents: 0, cycleTargetCents: 0, operationsVerified: true, ...overrides
@@ -29,18 +30,21 @@ export function createBackhaul(db: DatabaseSync, options: BackhaulOptions = {}, 
     throw new Error('请检查回程演示参数')
   }
   return new BackhaulManager(new MemoryLogs<BackhaulProposal>(db, clock), new BackhaulBookings(db),
-    backhaulData(costModel), fleet)
+    backhaulData(costModel), fleet, agent)
 }
 
 if (import.meta.main && process.argv[2] === 'backhaul') {
   const buyer = process.env.A2A_BUYER_TOKEN ?? randomUUID()
   const merchant = process.env.A2A_MERCHANT_TOKEN ?? randomUUID()
   mkdirSync('.local', { recursive: true })
-  const db = openDatabase('.local/backhaul.sqlite', 'backhaul')
-  const server = backhaulGateway(createBackhaul(db), { buyer, merchant })
+  const temporary = process.argv.includes('--memory')
+  const db = openDatabase(temporary ? ':memory:' : '.local/backhaul.sqlite', 'backhaul')
+  const agent = process.argv.includes('--rules') ? 'rules' : 'mock'
+  const server = backhaulGateway(createBackhaul(db, { agent }), { buyer, merchant })
   server.listen(Number(process.env.BACKHAUL_PORT ?? 4312), '127.0.0.1', () => {
     const address = server.address()
-    if (address && typeof address !== 'string') console.log('回程车模拟 API · http://127.0.0.1:' + address.port)
+    if (address && typeof address !== 'string') console.log('回程运输控制台 · http://127.0.0.1:' + address.port,
+      temporary ? '· 临时内存库' : '· .local/backhaul.sqlite')
     if (!process.env.A2A_BUYER_TOKEN) console.log('本机临时货主令牌', buyer)
     if (!process.env.A2A_MERCHANT_TOKEN) console.log('本机临时车队令牌', merchant)
   })

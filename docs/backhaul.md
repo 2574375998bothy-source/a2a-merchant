@@ -2,6 +2,10 @@
 
 [仓库入口](../README.md) · [数据目录](../data/README.md) · [架构决定](decisions/v0.2.md#adr-015)
 
+## 浏览器协商
+
+[控制台使用说明](../console/README.md)和[四轮操作表](../console/INTEGRATION.md)对应下表。`npm run backhaul:console` 使用内存库，`npm run backhaul:start` 使用持久库。两个模式都在根路径托管同源页面。货主携带 Bearer 和 `A2A-Version: 1.0` 请求 `GET /a2a/tasks` 可取回自己的全部任务，返回 `{tasks, totalSize, nextPageToken: ""}`，每项与按 ID 获取的 A2A 任务同形。车队通过 `GET /api/tasks` 读取审核视图。
+
 ## 运行演示
 
 运行 `npm run backhaul:demo`，在本机临时端口启动车队服务。货主客户端发出真实 HTTP 请求。默认脚本模拟审批动作，两个版本分别授权。新进程使用新内存库，演示结束即关闭。可选参数放在 `--` 后面。
@@ -9,11 +13,24 @@
 | 命令 | 可验证的结果 |
 |---|---|
 | `npm run backhaul:demo -- --merchant` | 在本机并排复盘双方私有测算。货主响应看不到车队成本和审批备注 |
+| `npm run backhaul:demo -- --rules` | 切回纯规则。货主自行提出月台条件，车队只按本轮条件还价或建议送审 |
 | `npm run backhaul:demo -- --interactive` | 车队操作者先后审核 V2、V4。输入 y 批准，其他输入拒绝并停止 |
 | `npm run backhaul:demo -- --loss` | 少卖出 10 箱，预算降至 2,140 美元，预约方案超预算，取消询价 |
 | `npm run backhaul:demo -- --delay` | 两个载货段的冷机分别多运行 6 小时，V4 总价上限升到 2,550.36 美元，货主退出 |
 | `npm run backhaul:demo -- --marten` | 采用 [Marten 2026 上半年混合车队估算](../data/research/README.md)，非油料每英里 2.255538 美元。整趟保本需回程基础费 3,382.79，超出预算，未预订 |
-| `npm run backhaul:test` | 单独检查核价、旧版失效、身份、并发订车和持久化 |
+| `npm run backhaul:test` | 检查候选核价、模拟决策与回退、身份、并发订车、持久化和控制台 HTTP 接口 |
+
+## 读取和采纳车队建议
+
+默认启用[本地模拟模型](modules/execution/merchant-agent.md)。它按本轮出价、司机协助要求和月台选项计算建议，不调用外部服务。`npm run backhaul:console -- --rules` 和 `npm run backhaul:start -- --rules` 可切回纯规则。控制台保留手工改约，命令行演示会显示建议，并由货主脚本核对仓库承诺和私有预算。
+
+例如 V1 原报价仍为 295,000 美分。货主读取 A2A 任务中的 `advice.suggestion`，看到 `requiresRevision: true`、预约月台的 `terms` 和上限为 255,000 美分的 `offer`。只有顶层 `offer` 对应当前版本的审批。若货主能承诺预约月台，使用新消息标识和原任务、会话标识发送以下数据。
+
+```json
+{"action":"revise","version":1,"dock":"reserved","driverAssist":false,"bidCents":245000}
+```
+
+从 `suggestion.terms` 取出条款即可，无需回传候选标识、报价或整份建议。V2 将按实时条件重算。若报价已获批准、到期或任务结束，响应不再提供上一条建议。旧库中没有建议的版本仍可读。车队可从 `internal.decision` 核对动作、来源及回退原因。
 
 ### 本次谈判
 
@@ -63,6 +80,6 @@
 
 - 接入层 / Agent Gateway 与发现层 / System Card 负责独立的回程 A2A、商家审核接口和发现卡。
 - 协同层 / Task Manager 管理会话、版本和原子预订，Shared Context 显式裁剪私有字段。
-- 执行层 / Capability Engine 根据车队授权核算报价。审批只经过车队身份，不允许买方代批。
+- 执行层 / Capability Engine 根据车队授权核算当前报价和附条件候选。Merchant Agent 从中选择协商建议。审批只经过车队身份，不允许买方代批。
 - 资源层 / Open Resources 读取行情，Memory & Logs 保存任务、报价、回执和审批事件，Protected Business Resources 保证同班次只能订一次。
-- 安全与治理层沿用身份、操作权限、金额授权、审计。当前为确定性规则演示，无模型调用。
+- 安全与治理层沿用身份、操作权限、金额授权、审计。模拟模型无权授权或预订。

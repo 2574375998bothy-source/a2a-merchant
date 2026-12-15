@@ -1,6 +1,9 @@
 import type { Plan } from '../../contracts.ts'
 import type { Assessment } from '../capability-engine/index.ts'
 
+export { proposeBackhaul } from './backhaul.ts'
+export { mockProvider, type BackhaulAgent, type BackhaulProvider, type BackhaulModelInput } from './provider.ts'
+
 // Delegation permits proposing an exception, never granting its approval.
 export function proposeTerms({ standard, exceptions, candidates }: Assessment): Plan {
   if (!exceptions.length) return standard

@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto'
 import {
   Fault, fields, identifier, type Actor, type BackhaulProposal, type BackhaulTask, type BackhaulTerms
 } from '../../contracts.ts'
-import { backhaulRun, backhaulPlan, type FleetPolicy } from '../../execution/capability-engine/index.ts'
+import {
+  assessBackhaul, backhaulRun, isBackhaulTerms, validateBackhaulQuote, type FleetPolicy
+} from '../../execution/capability-engine/index.ts'
+import { proposeBackhaul, type BackhaulAgent } from '../../execution/merchant-agent/index.ts'
 import { reviewNote } from '../../execution/human-approver/index.ts'
 import type { BackhaulData } from '../../resource/open-resources/index.ts'
 import type { BackhaulBookings } from '../../resource/protected-business-resources/index.ts'
@@ -16,12 +19,11 @@ import { change } from './inputs.ts'
 
 function termsOf(input: Record<string, unknown>): BackhaulTerms {
   const { dock, driverAssist, bidCents } = input
-  if ((dock !== 'flexible' && dock !== 'reserved' && dock !== 'guaranteed') ||
-      typeof driverAssist !== 'boolean' || (bidCents !== undefined &&
-      (typeof bidCents !== 'number' || !Number.isSafeInteger(bidCents) || bidCents <= 0))) {
+  const terms = { dock, driverAssist, bidCents }
+  if (!isBackhaulTerms(terms)) {
     throw new Fault(400, 'INVALID_INPUT', '须提供月台条件和司机协助选项，出价为正整数美分')
   }
-  return { dock, driverAssist, bidCents }
+  return terms
 }
 
 const labels = {
@@ -35,23 +37,30 @@ export class BackhaulManager {
   readonly #bookings: BackhaulBookings
   readonly #data: BackhaulData
   readonly #fleet: FleetPolicy
+  readonly #agent: BackhaulAgent
 
   constructor(memory: MemoryLogs<BackhaulProposal>, bookings: BackhaulBookings,
-              data: BackhaulData, fleet: FleetPolicy) {
+              data: BackhaulData, fleet: FleetPolicy, agent: BackhaulAgent = 'mock') {
     this.#memory = memory
     this.#rooms = new SessionRoom(memory)
     this.#bookings = bookings
     this.#data = data
     this.#fleet = fleet
+    this.#agent = agent
   }
 
-  #read(actor: Actor, id: string, now: number): BackhaulTask {
+  #record(actor: Actor, id: string, now: number) {
     const record = this.#memory.task(actor, id)
     if (!['completed', 'cancelled', 'declined'].includes(record.status) &&
-        (Date.parse(record.proposal.expiresAt) <= now || this.#rooms.state(record.roomId, now) !== 'active')) {
+        (!(Date.parse(record.proposal.expiresAt) > now) || this.#rooms.state(record.roomId, now) !== 'active')) {
       record.status = 'expired'
       record.reason = '报价失效，请重新询价'
     }
+    return record
+  }
+
+  #read(actor: Actor, id: string, now: number): BackhaulTask {
+    const record = this.#record(actor, id, now)
     return backhaulView(actor, record, this.#memory.events(actor, record), this.#bookings.find(id))
   }
 
@@ -86,34 +95,36 @@ export class BackhaulManager {
     return this.#memory.write(actor, action, requestId, { id, contextId, version, terms, note }, now => {
       const at = new Date(now).toISOString()
       const taskId = id ?? randomUUID()
-      const current = id === undefined ? undefined : this.#read(actor, id, now)
+      const current = id === undefined ? undefined : this.#record(actor, id, now)
       if (current && action !== 'start') {
         if (contextId !== undefined && current.roomId !== contextId) {
           throw new Fault(400, 'INVALID_INPUT', '会话与任务不符')
         }
         if (current.version !== version) throw new Fault(409, 'STALE_VERSION', '请核对最新报价')
         if (current.status === 'completed' && action === 'confirm') return taskId
-        assertAction(actor, current.status, action, current.offer?.maxCents)
+        assertAction(actor, current.status, action, current.proposal.plan.offer?.maxCents)
       }
       if (terms) {
         const existing = current?.roomId ?? contextId
         const room = existing ? this.#rooms.resume(actor, existing, now) : this.#rooms.create(actor, now)
         const roomId = room.id
-        const plan = backhaulPlan(this.#data, this.#fleet, terms, this.#bookings.available(backhaulRun))
         const expiresAt = new Date(Math.min(now + 15 * 60_000, Date.parse(room.expiresAt))).toISOString()
+        const assessment = assessBackhaul(this.#data, this.#fleet, terms, this.#bookings.available(backhaulRun), expiresAt)
+        const plan = proposeBackhaul(assessment, this.#agent)
         this.#memory.saveProposal(taskId, roomId, version + 1, { terms, plan, expiresAt }, at)
       } else if (action === 'confirm' || action === 'approve') {
-        const offer = current?.offer
-        if (!offer || !this.#bookings.available(offer.runId)) {
+        const offer = current?.proposal.plan.offer
+        if (!current || !offer || !this.#bookings.available(offer.runId)) {
           throw new Fault(409, 'RUN_TAKEN', '该回程班次不可用')
         }
-        const fresh = backhaulPlan(this.#data, this.#fleet, current.terms, true)
-        if (JSON.stringify(fresh.offer) !== JSON.stringify(offer)) {
-          throw new Fault(409, 'REQUOTE_REQUIRED', '运力或计价条件已更新，请重新询价')
+        const { proposal } = current
+        const fresh = assessBackhaul(this.#data, this.#fleet, proposal.terms, true, proposal.expiresAt)
+        const candidateId = validateBackhaulQuote(proposal, fresh)
+        if (!this.#memory.matchesSelection(taskId, version, candidateId)) {
+          throw new Fault(409, 'REQUOTE_REQUIRED', '本版报价与原候选不符，请重新询价')
         }
         if (action === 'confirm') {
-          // This profile verifies the run and the full offer above, without a product candidate.
-          if (!this.#memory.hasApproval(taskId, version, null)) {
+          if (!this.#memory.hasApproval(taskId, version, candidateId)) {
             throw new Fault(409, 'MISSING_APPROVAL', '当前版本未批准')
           }
           this.#bookings.book(taskId, version, offer.runId, at)

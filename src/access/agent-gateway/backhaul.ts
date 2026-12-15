@@ -23,6 +23,10 @@ export function backhaulProtocol(req: WireRequest, manager: BackhaulManager, aut
   assertRole(actor, 'buyer')
   return serveA2a(path, () => {
     if (req.headers['a2a-version'] !== '1.0') throw new Fault(400, 'VERSION_NOT_SUPPORTED', 'A2A-Version: 1.0')
+    if (path === '/a2a/tasks' && method === 'GET') {
+      const tasks = manager.list(actor).map(asTask)
+      return { tasks, totalSize: tasks.length, nextPageToken: '' }
+    }
     const route = /^\/a2a\/tasks\/([^/:]+)(:cancel)?$/.exec(path)
     if (route && !route[2] && method === 'GET') return asTask(manager.get(actor, route[1]))
     if (route?.[2] && method === 'POST' && object(body) && object(body.metadata)) {

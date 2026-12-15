@@ -6,8 +6,8 @@
 
 | 模块 | 公开入口与职责 |
 | --- | --- |
-| [Capability Engine](capability-engine.md) | `evaluateCandidates` 区分约束并生成候选标识。`assess` 计算模拟商品报价，`validateApproval` 与 `commitOrder` 复核选中的方案。 |
-| [Merchant Agent](merchant-agent.md) | `proposeTerms` 在显式委派后生成待审批方案。默认选择最快交期，异步选择器也可指定其他可行候选。 |
+| [Capability Engine](capability-engine.md) | `evaluateCandidates` 区分约束并生成候选标识。`assessBackhaul` 计算回程报价和附条件方案，`validateBackhaulQuote` 复核当前报价。商品业务使用 `assess`、`validateApproval` 和 `commitOrder`。 |
+| [Merchant Agent](merchant-agent.md) | `proposeBackhaul` 用本地模拟模型或纯规则给出协商建议。商品业务使用 `proposeTerms` 在委派后选择交期，也可由异步选择器指定其他可行候选。 |
 | [Human Approver](human-approver.md) | `reviewOutcomes`、`reviewNote` 定义审批决定、后续状态及内部备注约束。 |
 
 ## 用同一笔需求区分三种决定

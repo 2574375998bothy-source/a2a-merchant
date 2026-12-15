@@ -9,7 +9,8 @@ const data = backhaulData()
 const lost = flags.has('--loss') ? 10 : 0
 const budget = (1000 - lost) * data.saleCents - 1000 * (data.purchaseCents + 100)
 const costModel = flags.has('--marten') ? 'marten_26h1' : 'atri'
-const client = await localBackhaul({ costModel, reeferHours: flags.has('--delay') ? 46 : 40 })
+const agent = flags.has('--rules') ? 'rules' : 'mock'
+const client = await localBackhaul({ costModel, reeferHours: flags.has('--delay') ? 46 : 40, agent })
 const prompt = flags.has('--interactive') ? createInterface({ input: process.stdin, output: process.stdout }) : null
 const answers = prompt?.[Symbol.asyncIterator]()
 
@@ -17,6 +18,20 @@ function show(task: BackhaulTask) {
   const q = task.offer!
   console.log('V' + task.version, '基础运费', usd(q.baseCents), '协助', usd(q.assistCents),
     '等候上限', usd(q.waitCapCents), '最高支付', usd(q.maxCents), '·', task.reason)
+  if (task.advice) console.log('  车队建议 ·', task.advice.action, task.advice.message)
+}
+
+// The shipper alone knows the warehouse commitment and spending limit.
+function reviseDock(task: BackhaulTask, dock: 'reserved' | 'guaranteed') {
+  const { suggestion } = task.advice ?? {}
+  const { driverAssist } = task.terms
+  if (suggestion?.terms.dock === dock && suggestion.terms.driverAssist === driverAssist &&
+      suggestion.offer.maxCents <= budget) {
+    console.log('  货主核对月台和预算后，采纳建议并重新询价。')
+    return client.send({ action: 'revise', ...suggestion.terms }, task)
+  }
+  const bidCents = budget - task.offer!.assistCents - (dock === 'reserved' ? 10000 : 7500)
+  return client.send({ action: 'revise', dock, driverAssist, bidCents }, task)
 }
 
 async function review(task: BackhaulTask) {
@@ -39,12 +54,12 @@ async function review(task: BackhaulTask) {
 
 async function demo() {
   console.log('美国西海岸回程车 · 历史模拟 ·', data.referenceDate, '· 行情', data.reportDate)
+  console.log('Merchant Agent ·', agent === 'mock' ? '本地模拟模型' : '纯规则')
   console.log('非油料成本参考 ·', costModel === 'atri' ? 'ATRI 全行业均值' : 'Marten 2026 上半年混合车队')
   console.log('货主私有 · 1,000 箱 Gala，预留 $1/箱，损耗', lost, '箱，最高总支出', usd(budget))
   let task = await client.send({ action: 'start', dock: 'flexible', driverAssist: false })
   show(task)
-  const reservedBid = budget - 10000
-  task = await client.send({ action: 'revise', dock: 'reserved', driverAssist: false, bidCents: reservedBid }, task)
+  task = await reviseDock(task, 'reserved')
   show(task)
   if (task.offer!.maxCents > budget) {
     await client.send({ action: 'cancel' }, task)
@@ -57,8 +72,7 @@ async function demo() {
   task = await client.send({ action: 'revise', ...approved.terms, driverAssist: true }, approved)
   show(task)
   console.log('  V2 批准不能沿用。货主保证月台，提议等候封顶 $75。')
-  task = await client.send({ action: 'revise', dock: 'guaranteed', driverAssist: true,
-    bidCents: budget - task.offer!.assistCents - 7500 }, task)
+  task = await reviseDock(task, 'guaranteed')
   show(task)
   if (task.offer!.maxCents > budget) {
     await client.send({ action: 'cancel' }, task)

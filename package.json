@@ -6,8 +6,9 @@
   "engines": { "node": ">=24.12" },
   "scripts": {
     "backhaul:demo": "node test/backhaul-demo.ts",
+    "backhaul:console": "node src/main.ts backhaul --memory",
     "backhaul:start": "node src/main.ts backhaul",
-    "backhaul:test": "node --test src/execution/capability-engine/backhaul.test.ts test/backhaul.test.ts",
+    "backhaul:test": "node --test src/execution/capability-engine/backhaul.test.ts src/execution/merchant-agent/backhaul.test.ts \"test/backhaul*.test.ts\"",
     "start": "node src/main.ts",
     "test": "node --test \"src/*/*/*.test.ts\" \"test/*.test.ts\"",
     "typecheck": "tsc --noEmit",

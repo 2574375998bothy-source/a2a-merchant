@@ -15,6 +15,22 @@
 
 例如，用户的预算低于最低可接受报价时，该候选同时记录价格底线和提高预算两项条件。本轮候选被排除，买家可以提高预算后再询价。
 
+## 冷链回程候选
+
+[assessBackhaul(data, fleet, terms, available, expiresAt)](../../../src/execution/capability-engine/backhaul.ts) 沿用 `backhaulPlan` 的核价规则。返回的 `plan` 保留货主本次提交的月台、协助要求和出价所对应的报价。`candidates` 里只有这组条款可以提交车队审批。其他候选需要货主进一步承诺月台条件，并通过 `revise` 生成新版本。
+
+| 货主本轮承诺 | 当前候选 `approval` | 需另行承诺的候选 `needs_revision` |
+| --- | --- | --- |
+| 灵活到仓 | 灵活到仓 | 预约月台、保证月台 |
+| 预约月台 | 预约月台 | 保证月台 |
+| 保证月台 | 保证月台 | 无 |
+
+所有候选都保留司机协助要求和本轮有效期。附条件方案的建议出价取该月台最大允许让价后的运费和车队核算底价中的较大值。每个候选都重新核算费用上限和车队内部收益。即使货主没有出价，也可以收到建议。重新提交后以当时的资源条件为准。班次已预订或调度未核实时，候选为空，`blockedBy` 分别为 `run_taken` 或 `unverified`。
+
+`isBackhaulTerms` 校验月台、司机协助和可选的正整数美分出价，并拒绝其他字段。该校验也适用于重算时读取的历史条款。
+
+候选标识绑定班次、月台、司机协助、出价、完整报价及约束。到期时间另行校验。即使总价相同，货主作出新的月台承诺后，待审批报价也会获得与原建议不同的标识。`validateBackhaulQuote(proposal, live)` 在批准和预订前核对唯一可审批候选、条款、完整报价和标识，失败时返回 `409 REQUOTE_REQUIRED`。只有未记录 `selection` 的旧报价可在其余条件均匹配时返回空标识，Task Manager 还须核对报价与批准事件。
+
 ## 模拟商品报价
 
 [assess(demand, stock, options?)](../../../src/execution/capability-engine/pricing.ts) 默认读取[模拟商品目录](../resource/open-resources.md)。返回的 `Assessment` 含全部评估结果 `candidates`、标准方案 `standard` 和可交给商家选择的 `exceptions`。折扣等级用整数金额比较，显示百分比只用于解释。
@@ -43,6 +59,7 @@
 ```sh
 node --test "src/execution/capability-engine/*.test.ts"
 node --test test/candidate-lifecycle.test.ts
+node --test test/backhaul.test.ts
 ```
 
 **待讨论**　接入外部商家后，如何处理报价锁定、预留库存和远端提交结果未知的情况。

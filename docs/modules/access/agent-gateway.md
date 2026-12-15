@@ -11,6 +11,10 @@
 3. [protocol(req)](../../../src/access/agent-gateway/protocols.ts) 优先处理公开卡片、[MCP](../../../src/access/agent-gateway/mcp.ts) 和 [A2A](../../../src/access/agent-gateway/a2a.ts)。返回 `undefined` 时主入口继续匹配公开目录和 [REST](../../../src/access/agent-gateway/rest.ts)。
 4. 受保护请求通过 [AuthN / AuthZ](../security-governance/authn-authz.md) 取得身份。适配器将业务结果编码为 HTTP 响应。
 
+## 回程控制台
+
+`backhaulGateway` 在 `/` 和 `/console/` 提供控制台，只开放白名单中的页面和本地脚本。`GET /a2a/tasks` 先核验货主身份和 A2A 1.0，再由 `BackhaulManager.list(actor)` 按货主筛选，逐条转换成 A2A 任务。当前单班次服务一次返回全量。车队身份继续使用 `GET /api/tasks`，审批和确认接口不变。详见[联调说明](../../../console/INTEGRATION.md)和 [ADR 017](../../decisions/v0.2.md#adr-017)。
+
 ## 边界与异常
 
 同一次旧版本取消在三个入口的表现不同。客户端应重新取回任务，核对当前版本和可执行动作。

@@ -17,6 +17,15 @@ const files = new Map([
   ['/style.css', ['style.css', 'text/css']]
 ])
 
+// Keep the backhaul shell separate from both the workbench and the authenticated APIs.
+const consoleFiles = new Map<string, readonly [string, string]>([
+  ['/', ['src/console.src.html', 'text/html']],
+  ['/console/', ['src/console.src.html', 'text/html']],
+  ['/console/vendor/three.min.js', ['vendor/three.min.js', 'text/javascript']],
+  ...['route', 'fx', 'ui2', 'api-adapter', 'live'].map(name =>
+    ['/console/src/' + name + '.js', ['src/' + name + '.js', 'text/javascript']] as const)
+])
+
 async function parseBody(req: IncomingMessage) {
   if (req.method !== 'POST') return undefined
   const type = req.headers['content-type']?.split(';')[0].trim().toLowerCase()
@@ -66,6 +75,16 @@ function serverFor(service: { merchant: Merchant } | { backhaul: BackhaulManager
       }
       const path = new URL(req.url!, baseUrl).pathname
       const method = req.method!
+      const asset = consoleFiles.get(path)
+      if ('backhaul' in service && method === 'GET' && asset) {
+        // The existing theme uses inline styles. All scripts and API calls stay on this origin.
+        res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+        res.setHeader('Referrer-Policy', 'no-referrer')
+        const data = readFileSync(new URL('../../../console/' + asset[0], import.meta.url))
+        res.writeHead(200, { 'Content-Type': asset[1] + '; charset=utf-8' })
+        res.end(data)
+        return
+      }
       const file = files.get(path)
       if (method === 'GET' && file && !credentials) {
         const data = readFileSync(new URL('../../../web/' + file[0], import.meta.url))

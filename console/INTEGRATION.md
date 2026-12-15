@@ -1,69 +1,26 @@
-# 商家控制台 · 前后端对接说明
+# 控制台联调与验收
 
-本目录是商家控制台的高保真前端原型。它独立运行，不改动 `src/` 和 `web/`。所有数据目前都是编造的演示数据，不含任何真实个人或商业信息。后端对接全部集中在 `src/api-adapter.js`，界面代码不直接发请求。
+## 手工验证
 
-## 目录
+在项目根目录运行 `npm run backhaul:console`。打开终端中的本机地址，分别连接货主和车队。可用 `BACKHAUL_PORT` 更换端口。若已设置 `A2A_BUYER_TOKEN` 或 `A2A_MERCHANT_TOKEN`，对应角色使用设定值，终端不会打印该值。
 
-| 文件 | 作用 |
-| --- | --- |
-| `index.html` | 构建产物，双击即可打开 |
-| `src/console.src.html` | 界面、样式、演示数据和页面逻辑 |
-| `src/api-adapter.js` | 唯一的后端接入层：请求封装、状态映射、占位接口 |
-| `src/shop.js` | three.js 杂货店 3D 模型 |
-| `src/fx.js`、`src/ui2.js` | 动效面板；拉绳主题切换、设置和多语言 |
-| `vendor/three.min.js` | three.js r160（MIT） |
-| `build.py` | `python3 build.py` 把以上文件合成 `index.html` |
+| 轮次 | 货主填写的条件 | 基础运费出价（美元） | 服务端总价上限 | 本轮操作 |
+| --- | --- | ---: | ---: | --- |
+| V1 | 灵活到仓，不勾司机协助 | 留空 | 2,950 | 发起询价，先不批 |
+| V2 | 预约月台，不勾司机协助 | 2,450 | 2,550 | 修改并重新报价，车队批准，货主暂不确认 |
+| V3 | 继续预约，勾选司机协助 | 2,450 | 2,625 | 重新报价，货主不再能确认 V2 |
+| V4 | 保证月台，保留司机协助 | 2,400 | 2,550 | 车队重新批准，货主确认 V4 |
 
-默认运行在演示数据上。地址加 `?api=live` 后，适配层会改为读取同源后端。读取界面的挂载点在 `console.src.html` 中 `let S=fresh()` 下方，目前是注释状态，等数据字段齐全后再打开。
+两个面板应显示相同的预订号、班次号和版本，协商记录包含四次报价、两次批准和一次确认。刷新后重新认证可找回任务。选择“新询价”会看到该班次已有预订。需重复演示时重启内存服务即可。持久库只有一个固定班次，请勿为重演删除数据库。
 
-## 0.2.0 起对接回程车后端（4312）
+## 数据与权限
 
-| 前端位置 | 后端接口 |
-| --- | --- |
-| 审批、订单列表 | 车队令牌 `GET /api/tasks`，用 `API.mapBackhaul` 转换 |
-| 批准 / 拒绝 / 补充信息 | `POST /api/tasks/{id}/review`，传 `requestId`、`version`、`action`（approve / reject / request-revision）和 `note` |
-| 系统卡片 | `GET /.well-known/agent-card.json` |
-| 分屏演示的货主一侧 | `POST /a2a/message:send`（start / revise / confirm / cancel）、`GET /a2a/tasks/{id}` |
+- `src/api-adapter.js` 只向同源发请求，分角色使用 Bearer 令牌。令牌只保存在当前页面内存，断开即清空。切换视图仅改变布局。请勿在已连接双方的页面向货主展示车队私有信息。
+- 货主请求带 `A2A-Version: 1.0`。`GET /a2a/tasks` 返回当前身份的任务，`POST /a2a/message:send` 送出 start、revise、confirm、cancel。后续操作传 taskId、contextId 和 version。前端将美元文本转为整数美分，报价、版本和操作权限取自后端。
+- 车队调用 `GET /api/tasks` 和 `POST /api/tasks/{id}/review`。待审列表来自 availableActions，车队底价、整趟测算和内部备注只在车队响应中。要求修改不会把私有备注当成给货主的消息发送。
+- `GET /.well-known/agent-card.json` 提供服务卡片。可见页面每 3 秒轮询任务列表，同页提交后立即刷新另一侧。网络异常会提示错误。写请求在响应丢失后使用相同请求标识重试一次。两次都失败时先刷新核对，再决定是否重提。
+- 路线是场景示意，报价来自后端历史数据及演示参数。动态仅展示任务事件。后端没有公开实时车载定位、完整安全日志或经营策略编辑接口，页面不再生成这些记录。协商历史显示事件和版本，金额按当前版本展示。
 
-下文是 0.1.0 时针对 FreshLink 和 4310 写的对照，保留作参考。
+## 回归
 
-## 已能对齐的接口（0.1.0，FreshLink / 4310）
-
-| 前端位置 | 后端接口 | 说明 |
-| --- | --- | --- |
-| 订单列表、审批列表、概览动态 | `GET /api/tasks`、`GET /api/tasks/{id}` | 4310 和 4311 都有。`API.mapTask` 把后端任务转换成前端字段 |
-| 审批卡：批准 / 拒绝 / 补充信息 | `POST /api/tasks/{id}/approve`、`/reject`、`/request-revision` | 只在 4310 工作台。需传 `requestId` 和当前 `version`。补充信息对应 `request-revision`，附 `note` |
-| 按钮是否显示 | 任务的 `availableActions` | 前端按此渲染按钮，不自行判断 |
-| 服务 · 系统卡片 | `GET /.well-known/agent-card.json` | 可直接替换右侧 JSON |
-| 服务 · 工具 | MCP `tools/list` | 需要买家令牌，后续可改为公开只读接口 |
-| 会话详情 | `GET /api/rooms/{id}` | 只在 4310 |
-| 金额 | FreshLink 使用整数 sen | 适配层统一格式化为 `RM xx.xx` |
-
-### 状态映射
-
-| 后端 status | 前端分栏 |
-| --- | --- |
-| negotiating、needs_revision、escalation_suggested | In progress（处理中） |
-| awaiting_approval | Waiting（等待中，同时进入审批页） |
-| awaiting_confirmation | Resolved（已解决，等对方确认） |
-| completed、cancelled、expired、declined、unavailable | Closed（已关闭） |
-
-## 待讨论的差异
-
-1. **场景不一致。** 前端演示的是社区杂货店，客户 Agent（Aria、Juno 等）和供应商 Agent 向店铺发请求。后端 FreshLink 是区域冷链仓，门店作为买家向仓库询价。两者结构相同，都是商家 Agent 对接多方 Agent，但商品、单位和 3D 模型的含义不同。需要组内确定比赛演示用哪一个。
-2. **两套后端。** 4310 能审批，但只有一款商品、金额是人民币。4311 有多轮协商和马币，但商家只能查询，没有审批接口。前端的审批页需要 4311 增加审批入口，或者演示时接 4310。
-3. **逐轮报价。** 前端的协商卡片和回放显示每一轮的价格。FreshLink 任务的 `events` 只有类型、标签、时间和版本，没有每轮报价。建议在商家视图的事件里附带该版本的 `offer`，类似 4310 的 `previousTerms`。
-4. **托管与安全策略。** 网关只托管 `web/` 下的 4 个固定文件，并发送 `Content-Security-Policy: default-src 'self'`，同时校验 Origin。本原型使用内联脚本、78 处内联样式、Google Fonts 和一处 data 图片，直接放进网关会被拦截。可选做法如下：
-   - 网关增加 `/console/` 路由，并放宽 `style-src 'unsafe-inline'`；
-   - 前端拆分外部脚本、本地托管字体、去掉内联样式；
-   - 开发时用本地代理转发 `/api`，并去掉 Origin 头。
-5. **暂无后端接口的页面。** 下表中的页面先使用演示数据。`api-adapter.js` 已留好同名占位函数，调用时会返回 `NOT_IMPLEMENTED`。
-
-| 前端页面 | 占位函数 | 需要的数据 |
-| --- | --- | --- |
-| 服务 · Agent 权限滑块 | `getLimits`、`setLimits` | 自动折扣上限、最晚配送、单笔上限 |
-| 动态 · 完整日志、安全 | `auditLog` | Audit 模块的记录，包括被拦截的请求 |
-| 3D 热点 · 库存 | `inventory` | 商家可见的库存摘要 |
-| 概览数字 | `stats` | 今日营收、处理量等 |
-| 服务 · 试一个请求 | `routePreview` | 只判断路由、不执行的预检接口 |
-| 实时动态 | `events` | SSE 推送，替代轮询 |
+`npm run check` 包含接入层模块测试与 Node HTTP 适配器测试。已安装 Python Playwright 和 Chromium 时，还可运行 `python test/backhaul-browser.py`。该脚本启用随机本机端口、独立内存库和一次性测试凭证，退出时关闭测试服务。

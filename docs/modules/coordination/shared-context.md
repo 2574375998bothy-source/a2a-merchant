@@ -8,6 +8,7 @@
 
 | 入口 | 调用时机 | 结果 |
 | --- | --- | --- |
+| `backhaulView` | 回程报价、审核与查询 | 原报价仍处于初始状态时展示 `advice`。审批、失效或结束后隐藏旧建议。仅车队可见 `internal.decision`，候选标识不交付给任一角色 |
 | `mergeDemand(previous, patch)` | 修改需求 | 仅替换本轮提交且已校验的字段，生成一份新的完整需求。首轮仍须给齐三个字段 |
 | `taskView(actor, record, history, readOnly)` | 读取任务或房间 | 按角色给出任务、当前需求、事件、可用动作和允许显示的条款。只读时动作列表为空 |
 | `buildContext(record, history, catalog)` | 异步决策前 | 生成单任务的 `DecisionContext` 副本，供商家内部规划使用 |

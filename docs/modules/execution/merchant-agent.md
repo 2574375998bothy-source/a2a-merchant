@@ -1,8 +1,30 @@
-# Merchant Agent · 选择委派方案
+# Merchant Agent · 回程协商建议与商品委派
 
 [模块手册](../README.md) / [执行层](README.md) · [公开入口](../../../src/execution/merchant-agent/index.ts) · [模块测试](../../../src/execution/merchant-agent/index.test.ts)
 
-## 调用与结果
+## 回程协商
+
+[proposeBackhaul(assessment, agent)](../../../src/execution/merchant-agent/backhaul.ts) 接收 [Capability Engine](capability-engine.md) 的本轮评估，保留当前报价、候选标识和审批要求，另附一条 `advice`。该建议不改变 `availableActions`。只有货主提交新的 `revise` 才能采纳另一组条款。
+
+| 条件 | 默认动作 | 业务含义 |
+| --- | --- | --- |
+| 未出价且有更便宜的月台方案 | `alternative` | 优先建议预约月台，尽量少增加承诺 |
+| 出价低于当前基础运费，承诺更严格的月台条件后可满足 | `conditional_concession` | 提出满足出价的替代条件 |
+| 出价仍无法满足 | `counter_offer` | 按当前条件还价 |
+| 已满足出价，同时需要司机协助，且有更低的总价上限 | `alternative` | 保留协助要求，建议调整月台 |
+| 其他可满足出价的情况 | `accept` | 条款可以送审，仍需车队批准 |
+| 未出价且无更优替代方案 | `clarify` | 提示货主补充出价 |
+| 调度未核实或班次被占用 | `escalate` 或 `reject` | 规则直接返回不可用，跳过模型，不产生审批或预订 |
+
+### 模拟模型边界
+
+- `createBackhaul(db, { agent: 'mock' })` 默认使用[本地模拟模型](../../../src/execution/merchant-agent/provider.ts)。`agent: 'rules'` 只按原条件建议送审或还价。两个模式均不联网，不需要模型密钥。
+- 可注入同步的 `BackhaulProvider.decide(input)` 做故障测试。输入仅含货主基础运费出价、当前选项及可选的月台方案。每个选项包含候选标识、月台、司机协助和公开费用。模型拿到独立副本，不接收底价、成本、订单、凭证、审批备注或货主预算。
+- 返回值为最多 512 个字符的 JSON 字符串，仅允许 `action` 和 `candidateId`。动作必须匹配候选类别与出价条件。程序从原候选重新读取条款和金额并生成文案。模型没有自填价格、承诺月台、批准或下单的入口。
+- 格式或决策无效、模型异常、模拟超时分别记录 `invalid_output`、`provider_error`、`timeout`，当次回退到纯规则。车队从 `internal.decision` 查看动作、来源和可选的回退类别。原始应答和异常文本不入库。
+- 当前选择器在本地写事务内同步运行，只允许快速、无副作用的测试实现。超时测试用 `TimeoutError` 模拟。真实网络超时、重试和事务外异步规划留给下一阶段。
+
+## 通用商品委派
 
 `proposeTerms(assessment)` 接收 [Capability Engine](capability-engine.md) 计算的 `Assessment`。没有例外候选时原样返回 `standard`。[同步委派](../../../src/coordination/task-manager/quotes.ts)传入全部可行候选，由本模块选出交期最短的一项。[异步规划](../../../src/coordination/task-manager/planner.ts)只传入选择器选中且通过复核的候选。
 
@@ -10,7 +32,7 @@
 
 ## 边界与异常
 
-当前使用确定性规则，模型调用和 Token 计数均为零。模块不保存任务，不修改用户约束，也没有审批或写订单的权限。买家在商家批准前看不到这份报价。确认时由能力引擎复核已选条款，无需再次选择方案。
+通用商品使用确定性规则，模型调用和 Token 计数均为零。模块不保存任务，不修改用户约束，也没有审批或写订单的权限。买家在商家批准前看不到商品特批报价。确认时由能力引擎复核已选条款，无需再次选择方案。
 
 ## 验证
 
@@ -18,6 +40,7 @@
 
 ```sh
 node --test "src/execution/merchant-agent/*.test.ts"
+node --test test/backhaul-agent.test.ts
 ```
 
-**待讨论**　如何比较交付速度、商家收益与人工介入率。若引入模型，应另行设计超时和失效方案的处理。
+回程场景的[模块测试](../../../src/execution/merchant-agent/backhaul.test.ts)覆盖策略、输入隔离和异常回退。[跨模块测试](../../../test/backhaul-agent.test.ts)覆盖建议、权限、重放与审批绑定。

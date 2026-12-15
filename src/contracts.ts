@@ -125,6 +125,17 @@ export type BackhaulOffer = {
   baseCents: number; assistCents: number; waitCapCents: number; maxCents: number
   freeMinutes: number; stepMinutes: number; stepCents: number
 }
+// Advice never changes the terms submitted for approval. A suggestion needs a new buyer revision.
+export type BackhaulAdvice = {
+  action: 'accept' | 'counter_offer' | 'conditional_concession' | 'alternative' | 'clarify' | 'escalate' | 'reject'
+  message: string
+  suggestion?: { requiresRevision: true; terms: BackhaulTerms; offer: BackhaulOffer }
+}
+export type BackhaulDecision = {
+  action: BackhaulAdvice['action']
+  source: 'rules' | 'mock' | 'fallback'
+  fallbackReason?: 'invalid_output' | 'provider_error' | 'timeout'
+}
 export type BackhaulProposal = {
   terms: BackhaulTerms
   expiresAt: string
@@ -132,15 +143,19 @@ export type BackhaulProposal = {
     status: 'awaiting_approval' | 'needs_revision' | 'unavailable'
     reason: string
     offer?: BackhaulOffer
+    selection?: Selection
+    advice?: BackhaulAdvice
     internal: {
       incrementalCents: number; cycleCostCents: number; floorCents: number
       gainCents: number; balanceCents: number
+      decision?: BackhaulDecision
     }
   }
 }
 export type BackhaulRecord = Omit<RecordState, 'proposal' | 'orderId'> & { proposal: BackhaulProposal }
 export type BackhaulTask = Omit<BackhaulRecord, 'proposal'> & {
   terms: BackhaulTerms; expiresAt: string; offer?: BackhaulOffer
+  advice?: BackhaulAdvice
   internal?: BackhaulProposal['plan']['internal']
   booking?: { id: string; version: number; runId: string }
   events: Omit<TaskEvent, 'previousTerms'>[]

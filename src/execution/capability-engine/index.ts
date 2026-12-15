@@ -78,4 +78,7 @@ export function commitOrder(current: RecordState, at: string, resources: OrderRe
   return { status: 'completed', reason: '模拟订单已生效。', type: 'ordered', label: '生成模拟订单' }
 }
 
-export { backhaulRun, backhaulPlan, type FleetPolicy } from './backhaul.ts'
+export {
+  assessBackhaul, backhaulRun, backhaulPlan, isBackhaulTerms, validateBackhaulQuote,
+  type BackhaulAssessment, type BackhaulCandidate, type FleetPolicy
+} from './backhaul.ts'

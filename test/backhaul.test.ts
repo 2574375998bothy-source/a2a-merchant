@@ -69,7 +69,7 @@ test('concurrent approvals do not reserve capacity, one transaction wins the run
   assert.match(failure?.reason.message, /RUN_TAKEN/)
 })
 
-test('schema 2 backhaul approvals survive migration without a product candidate', t => {
+test('schema 2 backhaul approvals without candidate identities survive migration', t => {
   const dir = mkdtempSync(join(tmpdir(), 'backhaul-migration-'))
   const path = join(dir, 'run.sqlite')
   let db = openDatabase(path, 'backhaul')
@@ -80,8 +80,13 @@ test('schema 2 backhaul approvals survive migration without a product candidate'
   const service = createBackhaul(db, {}, () => 0)
   const task = service.execute(buyer, { ...start, requestId: 'quote' })
   const approval = { action: 'approve', requestId: 'approval', version: 1 }
-  const approved = service.execute(merchant, approval, task.id)
-  // Reproduce the previous event layout only in this test's disposable database.
+  service.execute(merchant, approval, task.id)
+  // Reproduce both the old proposal snapshot and event layout in this disposable database.
+  db.exec(`UPDATE proposals SET snapshot = json_remove(snapshot,
+    '$.plan.selection', '$.plan.advice', '$.plan.internal.decision')`)
+  const approved = service.get(merchant, task.id)
+  assert.equal(approved.advice, undefined)
+  assert.equal(approved.internal?.decision, undefined)
   db.exec('ALTER TABLE events DROP COLUMN candidate_id; PRAGMA user_version=2')
   db.close()
   assert.throws(() => openDatabase(path), /类型/)

@@ -8,10 +8,13 @@ A2A Merchant 是一个面向商家的智能体服务。消费者通过自己的�
 
 车队在西雅图完成北上订单，绕行雅基马装载 1,000 箱 Gala 苹果返回洛杉矶。货主 Agent 通过本机 A2A 请求还价，车队按空返成本、整趟收益和月台条件报价。车队批准 V2 后，货主新增司机协助，双方继续协商至 V4。只对当前已批准版本创建模拟预订。
 
-使用 Node.js 24.12 或更新的 24.x，无需外部密钥。PowerShell 可使用 `npm.cmd`。
+**浏览器联调** 运行 `npm run backhaul:console`，打开 [回程运输控制台](http://127.0.0.1:4312/)，用启动终端的两个令牌分别连接。参见[四轮操作表](console/INTEGRATION.md)。默认使用独立内存库，需要持久化时改用 `npm run backhaul:start`。
+
+使用 Node.js 24.12 或更新的 24.x，无需外部密钥。PowerShell 可使用 `npm.cmd`。回程服务默认用[本地模拟模型](docs/modules/execution/merchant-agent.md)建议协商策略。下方命令行演示打印车队建议和货主响应，加 `--rules` 可对照纯规则结果。
 
 ```sh
 npm run backhaul:demo -- --merchant
+npm run backhaul:demo -- --rules
 npm run backhaul:demo -- --interactive
 npm run backhaul:demo -- --loss
 npm run backhaul:demo -- --delay

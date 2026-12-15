@@ -4,7 +4,7 @@
 
 每页对应一个 `src/<layer>/<module>/` 目录。阅读接口时以模块的 `index.ts` 为准。下表最后一列给出常见问题的查阅起点。
 
-苹果回程运输场景可查阅[运行步骤、接口与职责分工](../backhaul.md)和[架构决定 ADR 015](../decisions/v0.2.md#adr-015)。
+[回程控制台](../../console/README.md)由接入层 / Agent Gateway 同源托管，货主列表和车队列表沿用协同层的身份过滤及角色视图。苹果回程运输场景可查阅[运行步骤、接口与职责分工](../backhaul.md)和[架构决定 ADR 015](../decisions/v0.2.md#adr-015)。
 
 | 层级 | 模块文档 | 排查问题 |
 | --- | --- | --- |
@@ -21,6 +21,7 @@
 | --- | --- | --- |
 | 能读卡片，调用工具却失败 | [公开发现和认证范围](access/agent-gateway.md) | [身份映射](security-governance/authn-authz.md) |
 | 有例外方案却没进入审批 | [标准询价与委派](coordination/task-manager.md) | [候选选择](execution/merchant-agent.md) |
+| 回程建议比当前报价便宜，如何采纳 | [回程协商策略和回退](execution/merchant-agent.md) | [月台承诺与候选复核](execution/capability-engine.md) |
 | 同价同交期的服务变更后无法批准或下单 | [候选标识与条件复核](execution/capability-engine.md) | [核对报价和审批事件](resource/memory-logs.md) |
 | 商家已批准，买家看不到确认按钮 | [任务版本与有效期](coordination/task-manager.md) | [角色与金额上限](security-governance/policy-enforcement.md) |
 | 买家视图里出现商家备注 | [事件字段过滤](security-governance/privacy-protection.md) | [响应校验](security-governance/response-validation.md) |

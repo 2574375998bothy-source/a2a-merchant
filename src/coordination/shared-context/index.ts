@@ -8,8 +8,10 @@ export function backhaulView(actor: Actor, record: BackhaulRecord, history: Omit
   const { proposal, ...state } = record
   const { terms, expiresAt, plan } = proposal
   const merchant = actor.role === 'merchant'
+  const advice = record.status === plan.status ? plan.advice : undefined
   return {
     ...state, terms, expiresAt, offer: plan.offer, booking,
+    ...(advice && { advice }),
     ...(merchant ? { internal: plan.internal } : {}),
     events: history.map(({ type, label, actor, at, version, note }) =>
       ({ type, label, actor, at, version, ...(merchant && note ? { note } : {}) })),

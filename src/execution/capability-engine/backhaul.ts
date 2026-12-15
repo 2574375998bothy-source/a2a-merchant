@@ -1,3 +1,4 @@
+import { priceCarrierRun, type CarrierV1 } from './carrier-v1.ts'
 import { isDeepStrictEqual } from 'node:util'
 import { Fault, type BackhaulOffer, type BackhaulProposal, type BackhaulTerms, type Selection } from '../../contracts.ts'
 import { decimal, type BackhaulData } from '../../resource/open-resources/index.ts'
@@ -12,18 +13,20 @@ export type FleetPolicy = {
 
 type Dock = BackhaulTerms['dock']
 type Measure = number | string
-export type BackhaulPricing = Pick<BackhaulData, 'lowCents' | 'centerCents' | 'assistCents' | 'capCents' |
+type RateCard = Pick<BackhaulData, 'lowCents' | 'centerCents' | 'assistCents' | 'capCents' |
   'freeMinutes' | 'stepMinutes' | 'stepCents'> & {
-  [K in 'pickup' | 'returnMiles' | 'empty' | 'positioning' | 'outboundMiles' | 'nonFuel' |
-    'lightMpg' | 'heavyMpg' | 'diesel' | 'reeferGph']: Measure
-} & {
   scenario?: {
     runId: string; cartons: number; quoteValidMinutes: number
     docks: Record<Dock, { discount: number; cap: number }>
   }
 }
 
-export type FleetPricing = FleetPolicy | {
+export type BackhaulPricing = RateCard & ({ economicsV1: true } | {
+  [K in 'pickup' | 'returnMiles' | 'empty' | 'positioning' | 'outboundMiles' | 'nonFuel' |
+    'lightMpg' | 'heavyMpg' | 'diesel' | 'reeferGph']: Measure
+})
+
+export type FleetPricing = { v1: CarrierV1 } | FleetPolicy | {
   outboundNetUsd: string; reeferHours: string; alternativeContributionUsd: string
   extraCostUsd: string; cycleTargetUsd: string; incrementalTargetUsd: string; operationsVerified: boolean
 }
@@ -66,9 +69,22 @@ function dockPolicy(data: BackhaulPricing, dock: Dock, floorCents: number) {
   return { minimum: Math.max(floorCents, data.centerCents - discount), cap }
 }
 
-// Keep sub-cent precision until the final floor. Both loaded legs use the same reefer-hours assumption.
 export function backhaulPlan(data: BackhaulPricing, fleet: FleetPricing, terms: BackhaulTerms,
-                             available: boolean): BackhaulProposal['plan'] {
+                             available: boolean, alternative = false): BackhaulProposal['plan'] {
+  if ('economicsV1' in data || 'v1' in fleet) {
+    if (!('v1' in fleet) || !('economicsV1' in data) || data.scenario?.runId !== fleet.v1.run.terms.runId) requote()
+    const dock = data.scenario.docks[terms.dock]
+    const result = available ? priceCarrierRun(fleet.v1, terms, {
+      lowCents: data.lowCents, centerCents: data.centerCents, discount: dock.discount, assistCents: data.assistCents
+    }, alternative) : { reason: '该班次已有预订' }
+    if (result.reason !== undefined) {
+      // The legacy contract requires numeric internals even for unavailable plans.
+      // Omit uncomputed amounts instead of recording zeros as verified costs.
+      return { status: 'unavailable', reason: result.reason, internal: {} as BackhaulProposal['plan']['internal'] }
+    }
+    return quoted(data, result.internal, result.baseCents, result.assistCents, dock.cap)
+  }
+  // Legacy scenarios share the same reefer-hours assumption for both loaded legs.
   const dollars = (cents: number) => decimal(cents).div(100)
   const policy = 'outboundNetUsd' in fleet ? fleet : {
     outboundNetUsd: dollars(fleet.outboundNetCents), extraCostUsd: dollars(fleet.extraCostCents),
@@ -101,14 +117,19 @@ export function backhaulPlan(data: BackhaulPricing, fleet: FleetPricing, terms: 
   if (!available || !fleet.operationsVerified) {
     return { status: 'unavailable', internal, reason: available ? '调度条件尚未核实' : '该班次已有预订' }
   }
+  return quoted(data, internal, baseCents, assistCents, dock.cap)
+}
+
+function quoted(data: RateCard, internal: BackhaulProposal['plan']['internal'], baseCents: number,
+                assistCents: number, waitCapCents: number): BackhaulProposal['plan'] {
   const { freeMinutes, stepMinutes, stepCents } = data
-  const maxCents = baseCents + assistCents + dock.cap
+  const maxCents = baseCents + assistCents + waitCapCents
   if (!Number.isSafeInteger(maxCents)) throw Error('回程报价溢出')
   return {
     status: 'awaiting_approval', internal, reason: '回程报价需车队负责人批准，暂不占用运力。',
     offer: {
       runId: data.scenario?.runId ?? backhaulRun, lane: 'Yakima → Los Angeles', cargo: 'Gala · WA Extra Fancy · 88s Fine',
-      cartons: data.scenario?.cartons ?? 1000, currency: 'USD', baseCents, assistCents, waitCapCents: dock.cap,
+      cartons: data.scenario?.cartons ?? 1000, currency: 'USD', baseCents, assistCents, waitCapCents,
       maxCents, freeMinutes, stepMinutes, stepCents
     }
   }
@@ -125,18 +146,21 @@ export function assessBackhaul(data: BackhaulPricing, fleet: FleetPricing, terms
   // commitment is an invitation for the buyer to submit a new version.
   const quotes = [{ terms: { ...terms }, offer: plan.offer, internal: plan.internal }]
   for (const dock of docks.slice(docks.indexOf(terms.dock) + 1)) {
-    const bidCents = dockPolicy(data, dock, plan.internal.floorCents).minimum
-    const suggested = { dock, driverAssist: terms.driverAssist, bidCents }
-    const alternative = backhaulPlan(data, fleet, suggested, available)
-    if (alternative.offer) quotes.push({ terms: suggested, offer: alternative.offer, internal: alternative.internal })
+    const suggested: BackhaulTerms = { dock, driverAssist: terms.driverAssist }
+    if (!('v1' in fleet)) suggested.bidCents = dockPolicy(data, dock, plan.internal.floorCents).minimum
+    const alternative = backhaulPlan(data, fleet, suggested, available, true)
+    if (!alternative.offer) continue
+    if ('v1' in fleet) suggested.bidCents = alternative.offer.baseCents
+    quotes.push({ terms: suggested, offer: alternative.offer, internal: alternative.internal })
   }
-  const evaluated = evaluateCandidates(quotes.map(({ terms: option, offer }) => {
+  const evaluated = evaluateCandidates(quotes.map(({ terms: option, offer, internal }) => {
     const constraints: Constraint[] = [{ kind: 'approval', code: 'fleet_review' }]
     if (option.dock !== terms.dock) constraints.push({ kind: 'negotiable', code: 'confirm_dock' })
     return {
       resourceId: offer.runId,
-      attributes: { dock: option.dock, driverAssist: String(option.driverAssist) },
-      terms: { ...offer, bidCents: option.bidCents ?? 'unset' },
+      attributes: { dock: option.dock, driverAssist: String(option.driverAssist), ...('v1' in fleet && { pricing: 'v1' }) },
+      terms: { ...offer, bidCents: option.bidCents ?? 'unset',
+        ...('v1' in fleet && { floor: internal.floorCents, delta: internal.incrementalCents, cycle: internal.cycleCostCents }) },
       constraints
     }
   }))
@@ -157,6 +181,7 @@ export function validateBackhaulQuote(proposal: BackhaulProposal, live: Backhaul
   if (current.length !== 1 || plan.status !== 'awaiting_approval' || expiresAt !== candidate.expiresAt ||
       !isDeepStrictEqual({ bidCents: undefined, ...terms }, { bidCents: undefined, ...candidate.terms }) ||
       !isDeepStrictEqual(plan.offer, candidate.offer) ||
+      (legacy && candidate.selection.attributes.pricing === 'v1') ||
       (!legacy && !isDeepStrictEqual(plan.selection, candidate.selection))) {
     requote()
   }

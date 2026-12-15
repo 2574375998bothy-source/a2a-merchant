@@ -33,6 +33,21 @@
 
 候选标识绑定班次、月台、司机协助、出价、完整报价及约束。到期时间另行校验。即使总价相同，货主作出新的月台承诺后，待审批报价也会获得与原建议不同的标识。`validateBackhaulQuote(proposal, live)` 在批准和预订前核对唯一可审批候选、条款、完整报价和标识，失败时返回 `409 REQUOTE_REQUIRED`。只有未记录 `selection` 的旧报价可在其余条件均匹配时返回空标识，Task Manager 还须核对报价与批准事件。
 
+### 可选的车队经济模型 V1
+
+先在服务进程环境设置两个不同的本机模拟令牌 `A2A_BUYER_TOKEN` 和 `A2A_MERCHANT_TOKEN`，客户端只用买方令牌。以下命令任选一条，默认在 127.0.0.1:4312 启动内存服务。切换订单前停止原服务，或用 `BACKHAUL_PORT` 指定其他端口。
+
+```sh
+node src/main.ts scenario gala-jan --economics-v1
+node src/main.ts scenario gala-feb --economics-v1
+```
+
+程序调用用 `createScenarioBackhaul(db, id, root, clock, { economicsV1: true })`。省略选项保留原算法。V1 通过[车队资源层](../resource/protected-business-resources.md)取得决策时点快照。每次询价、改约和审批复核都按当前条款及各备选档分别检查行程、协助、成本和权限。履约失败或缺证不出该档报价。两份样例均不支持保证月台，司机协助能力未知。
+
+[分项核价](../../../src/execution/capability-engine/carrier-v1.ts)按空重里程除以各自油耗效率，再加入冷机耗油，统一乘模拟净油价。按[3B 车队账](../../economics/economic-model.md)分别求增量和整趟要求，增量目标与最佳备选取高。经济下限叠加零及显式硬政策得到企业下限，再单独核自主折扣门槛。只在最终下限向上取整到美分。首报使用市场参考价并守住门槛，改约建议以目标档允许的最低正金额生成。每版仍需审批。
+
+`node --test test/backhaul-carrier-pricing.test.ts` 验证明细隔离、同任务改约、保证档过滤和缺证停止。
+
 ## 模拟商品报价
 
 [assess(demand, stock, options?)](../../../src/execution/capability-engine/pricing.ts) 默认读取[模拟商品目录](../resource/open-resources.md)。返回的 `Assessment` 含全部评估结果 `candidates`、标准方案 `standard` 和可交给商家选择的 `exceptions`。折扣等级用整数金额比较，显示百分比只用于解释。

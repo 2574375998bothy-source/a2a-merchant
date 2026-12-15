@@ -1,0 +1,57 @@
+{
+  "synthetic": true,
+  "owner": "carrier",
+  "scenarioId": "gala-jan",
+  "runId": "SEA-YKM-LAX-20240125-gala-jan",
+  "vehicleId": "synthetic-reefer",
+  "driverId": "synthetic-driver",
+  "version": "1",
+  "source": "03B/simulated-fleet-budget",
+  "observedAt": "2024-01-25T08:00:00-08:00",
+  "validFrom": "2024-01-25T07:00:00-08:00",
+  "validUntil": "2024-01-25T23:00:00-08:00",
+  "units": "USD,mi,h,USgal",
+  "scope": "single-truck-single-run",
+  "dieselBasis": "weekly-proxy",
+  "nonFuelBasis": "excludes-fuel-wait-assist-deductions-allocation",
+  "emptyFeasible": true,
+  "emptyComparable": true,
+  "fuelCoverage": true,
+  "waitCoverage": true,
+  "allocationCoverage": true,
+  "loadedMiles": "1240",
+  "emptyReeferHours": "0",
+  "loadedReeferHours": "43",
+  "outboundReeferHours": "36",
+  "emptyNonFuelUsd": "820",
+  "emptyWaitUsd": "0",
+  "outboundNonFuelUsd": "1190",
+  "allocatedOnlyUsd": "680",
+  "settleAt": "2024-01-27T23:00:00-08:00",
+  "options": [],
+  "marketLowEnabled": false,
+  "hardFloorEnabled": false,
+  "discountEnabled": true,
+  "referenceBasis": "market-reference",
+  "mayQuote": true,
+  "docks": {
+    "flexible": {
+      "loadedNonFuelUsd": "1030",
+      "waitBurdenUsd": "60",
+      "assistAccounting": "net",
+      "assistCostUsd": "72"
+    },
+    "reserved": {
+      "loadedNonFuelUsd": "1030",
+      "waitBurdenUsd": "45",
+      "assistAccounting": "net",
+      "assistCostUsd": "72"
+    },
+    "guaranteed": {
+      "loadedNonFuelUsd": "1030",
+      "waitBurdenUsd": "60",
+      "assistAccounting": "net",
+      "assistCostUsd": "72"
+    }
+  }
+}

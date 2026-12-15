@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { fields } from '../../contracts.ts'
-import { count, dataRoot, flag, text, timestamp } from '../../resource/open-resources/index.ts'
-import { loadCarrierScenario } from '../../resource/protected-business-resources/index.ts'
+import { loadCarrierScenario, readCarrierRun as profile, projectCarrierRun } from '../../resource/protected-business-resources/index.ts'
 import {
   checkRunReadiness, collectCostEvidence, type RunFacts, type RunSegment, type RunTerms
 } from './run-readiness.ts'
@@ -13,9 +10,8 @@ type Input = { facts: RunFacts; terms: RunTerms; plan: RunSegment[]; decisionAt:
 const minutes = { calendar: 2880, drive: 1320, duty: 1590, rest: 1290 }
 const gaps = ['deadhead', 'load', 'drive', 'unload', 'next', 'grossLb', 'payloadLb', 'minF', 'maxF', 'dock.flexible']
 
-function profile(id: string) {
-  const file = new URL('economics/synthetic/carrier-runs/' + id + '.json', dataRoot)
-  return fields(JSON.parse(readFileSync(file, 'utf8')))
+function project(scenario: Scenario, supplement?: unknown): Input {
+  return projectCarrierRun(scenario, supplement)
 }
 
 function run({ facts, terms, plan, decisionAt }: Input) {
@@ -154,81 +150,4 @@ for (const [id, other, weight, day2] of [
       assert.equal(run(input).status, 'feasible')
     }
   })
-}
-
-// This adapter is private to the fixture tests. Only fields absent from the original projection can be added.
-function record(value: unknown, keys: string) {
-  const row = fields(value)
-  const allowed = keys.split(' ')
-  for (const name of Object.keys(row)) assert.ok(allowed.includes(name), 'unexpected field ' + name)
-  return row
-}
-
-function segment(value: unknown, order: Scenario['order'], driverId: string): RunSegment {
-  const { kind, startAt, endAt } = fields(value)
-  const interval = { startAt: timestamp(startAt), endAt: timestamp(endAt) }
-  const common = 'kind startAt endAt'
-  switch (kind) {
-    case 'drive': case 'deadhead': case 'transfer': {
-      const leg = record(value, common + ' from to')
-      return { kind, ...interval, from: text(leg.from), to: text(leg.to) }
-    }
-    case 'wait': case 'prepare': case 'load': case 'unload':
-      record(value, common)
-      return { kind, ...interval }
-    case 'rest': {
-      const rest = record(value, common + ' nextShift')
-      if (rest.nextShift === undefined) return { kind, ...interval }
-      const shift = record(rest.nextShift, 'runId driverId remainingDriveMinutes remainingDutyMinutes nextRestAt')
-      assert.equal(shift.runId, order.runId, 'nextShift.runId')
-      assert.equal(shift.driverId, driverId, 'nextShift.driverId')
-      return { kind, ...interval, nextShift: {
-        runId: order.runId, driverId, remainingDriveMinutes: count(shift.remainingDriveMinutes),
-        remainingDutyMinutes: count(shift.remainingDutyMinutes), nextRestAt: timestamp(shift.nextRestAt)
-      } }
-    }
-    default: throw Error('unknown segment kind')
-  }
-}
-
-function project({ order, operations: ops }: Scenario, supplement?: unknown): Input {
-  const { vehicle, order: trip, driver } = ops
-  const [pickup, destination] = order.lane.split(' → ')
-  const facts: RunFacts = {
-    observedAt: ops.observedAt, validFrom: ops.validFrom, validUntil: ops.validUntil,
-    order: { runId: trip.runId, vehicleId: trip.vehicleId, driverId: trip.driverId },
-    vehicle: { vehicleId: vehicle.vehicleId, location: vehicle.location, availableFrom: vehicle.availableFrom },
-    driver: { runId: driver.runId, driverId: driver.driverId, nextRestAt: driver.nextRestAt,
-      remainingDriveMinutes: driver.remainingDriveMinutes, remainingDutyMinutes: driver.remainingDutyMinutes }
-  }
-  const terms: RunTerms = { runId: order.runId, pickup, destination, pickupAt: order.pickupAt,
-    deliveryAt: order.deliveryAt, temperatureF: order.temperatureF, dock: 'flexible', driverAssist: false }
-  const { decisionAt } = order
-  if (supplement === undefined) return { facts, terms, decisionAt, plan: [] }
-
-  const raw = record(supplement, 'synthetic owner scenarioId runId vehicleId driverId version source ' +
-    'observedAt validFrom validUntil grossLb payloadLb minF maxF docks next plan')
-  const identity = { synthetic: true, owner: 'carrier', scenarioId: order.scenarioId, runId: order.runId,
-    vehicleId: vehicle.vehicleId, driverId: driver.driverId, version: '1' }
-  for (const [key, expected] of Object.entries(identity)) assert.equal(raw[key], expected, key)
-  text(raw.source)
-  const at = Date.parse(decisionAt)
-  assert.ok(Date.parse(timestamp(raw.observedAt)) <= at, 'observedAt')
-  assert.ok(Date.parse(timestamp(raw.validFrom)) <= at && at < Date.parse(timestamp(raw.validUntil)), 'validity')
-
-  facts.order.grossLb = count(raw.grossLb, 1)
-  facts.vehicle.payloadLb = count(raw.payloadLb)
-  assert.ok(typeof raw.minF === 'number' && Number.isFinite(raw.minF), 'minF')
-  assert.ok(typeof raw.maxF === 'number' && Number.isFinite(raw.maxF) && raw.minF <= raw.maxF, 'maxF')
-  facts.vehicle.minF = raw.minF
-  facts.vehicle.maxF = raw.maxF
-  const docks = record(raw.docks, 'flexible reserved guaranteed')
-  facts.docks = { flexible: flag(docks.flexible), reserved: flag(docks.reserved), guaranteed: flag(docks.guaranteed) }
-  if (raw.next === 'none') facts.next = 'none'
-  else if (raw.next !== undefined) {
-    const next = record(raw.next, 'location latestAt bufferMinutes')
-    facts.next = { location: text(next.location), latestAt: timestamp(next.latestAt), bufferMinutes: count(next.bufferMinutes) }
-  }
-  assert.ok(Array.isArray(raw.plan), 'plan')
-  return { facts, terms, decisionAt, plan: raw.plan.map(row => segment(row, order, driver.driverId)) }
 }

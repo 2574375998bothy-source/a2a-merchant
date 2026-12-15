@@ -1,0 +1,175 @@
+parameter_id,factor_id,owner,source_class,model_role,use_mode,required_when,missing_action,unit,derived_from,exclusion_group,visibility,rationale,implementation_priority,d_kind,binding,operation,source_id,publication_date,effective_date,conversion,parameter_name_zh,evidence_gate
+S01.wa,S01,shipper,A,market,as_of,仅限当时已发布且命中同日快照及窗口,标明缺失，依赖该参考时暂停,USD/carton,,X06,reference,发货地同规格公开报价中心，核采购价差，仅核行情，非合同、承诺或经济底价,P0,-,market.purchase.usdPerCarton,,wa,null,null,-,产地每箱参考,verified_as_of
+S01.paid,S01,shipper,D,economic,base,每批，核折让与已含服务,暂停适用方案,USD/carton,,X06,private,整批同价情境的净单价，保留原精度,P0,fact,shipper.operations.purchase.unitCostUsd,,ops,null,null,-,采购合同净单价,operating_record
+S01.goods,S01,shipper,D,cost,derive,整批同价且发票覆盖本批,缺必需依赖则暂停，未触发则跳过,USD/lot,S01.paid S02.bought,X12,private,单价乘实购量，发票合计仅对账，不能再收一次,P0,derived,computed,lot_cost,ops,null,null,-,整批货款净额,calculation
+S01.refund,S01,shipper,D,alternative,conditional,停止运输且有退货权,已证实不可行则剔除，状态未知且影响排序则暂停,USD/lot,,X12,private,仅有凭据的退款可冲减退出义务,P0,fact,shipper.gap.refund,,ops,null,null,-,停止发运可退金额,operating_record
+S02.bought,S02,shipper,D,order,base,采购批次和本单一致,暂停适用方案,carton,,X14,private,实购量核对订舱量，不从市场或库存推定,P0,fact,shipper.operations.purchase.purchasedCartons,,ops,null,null,-,采购箱数,operating_record
+S02.stock,S02,shipper,D,order,base,同批有效库存快照,暂停适用方案,carton,,X14,private,作为可装量起点,P0,fact,shipper.operations.inventory.onHandCartons,,ops,null,null,-,在库箱数,operating_record
+S02.reserved,S02,shipper,D,order,base,同批同刻,暂停适用方案,carton,,X14,private,按01剔除已锁量，若含本单先澄清,P0,fact,shipper.operations.inventory.reservedCartons,,ops,null,null,-,已锁库存,operating_record
+S02.bad,S02,shipper,D,order,base,同批同刻,暂停适用方案,carton,,X14,private,只剔除未锁的不可用量,P0,fact,shipper.operations.inventory.unusableUnreservedCartons,,ops,null,null,-,未锁不可用量,operating_record
+S02.request,S02,shipper,D,order,shared,所有方案,暂停适用方案,carton,,X14,public,唯一订舱量，私有订单本地副本仅核对,P0,fact,order.cartons,,ops,null,null,-,本次订舱数量,published_term
+S03.locked,S03,shipper,D,order,base,按同批销售合同,暂停适用方案,carton,,X04,private,锁售箱数与在库锁定为独立概念,P0,fact,shipper.operations.order.confirmedSaleCartons,,ops,null,null,-,已签销售箱数,operating_record
+S03.lockShare,S03,shipper,D,ratio,derive,订舱量为正,缺必需依赖则暂停，未触发则跳过,pct,S03.locked S02.request,X04,private,锁售量除请求量乘百，不能和未锁比例独立设定,P0,derived,computed,share,ops,null,null,-,锁售比例,calculation
+S03.net,S03,shipper,D,economic,base,按锁量和验收条件确认,暂停适用方案,USD/lot,,X05,private,按可收净额输入，未锁组不得重复归入,P0,fact,shipper.operations.order.confirmedNetSaleUsd,,ops,null,null,-,合同净销售收入,operating_record
+S03.commission,S03,shipper,D,component,deferred,改用销售毛额并存在佣金时,跳过未启用明细，影响硬条件则暂停,pct,,X05,private,基准净额覆盖，不重复扣佣金,P0,fact,shipper.gap.salesCommission,,ops,null,null,-,销售佣金率,operating_record
+S03.fee,S03,shipper,D,component,deferred,改用销售毛额且另付交易费时,跳过未启用明细，影响硬条件则暂停,USD/lot,,X05,private,须先剥离净额中相同扣款,P0,fact,shipper.gap.sellingFee,,ops,null,null,-,其他交易扣费,operating_record
+S04.la,S04,shipper,A,market,as_of,仅限当时已发布且命中同日快照及窗口,标明缺失，依赖该参考时暂停,USD/carton,,X05,reference,洛杉矶同规格一级批发报价中心，未保证采购量，仅核行情，非合同、承诺或经济底价,P0,-,market.sale.usdPerCarton,,la,null,null,-,批发每箱参考,verified_as_of
+S04.openShare,S04,shipper,D,ratio,derive,销售分组互斥且完整,缺必需依赖则暂停，未触发则跳过,pct,S03.lockShare,X04,private,用百分之百减锁售比例,P0,derived,computed,complement,ops,null,null,-,未锁售比例,calculation
+S04.openNet,S04,shipper,D,revenue,derive,仅未锁量大于零且有可执行净价证据,缺必需依赖则暂停，未触发则跳过,USD/lot,input.S.openPrice calc.S.open,X05,private,未锁箱数乘可实现净单价，01总额只作核对，全锁时该组不存在,P0,derived,computed,lot_cost,ops,null,null,-,未售货预计净收,calculation
+S05.move,S05,shipper,B,benchmark,compare,每箱报价变化绝对值，仅核对口径和时点后对照,不换算，不填入基准,USD/carton,,X05,reference,同规格销地报价整七日绝对变动,P1,-,reference.change,,change,null,null,只比较同规格恰隔七日的中心绝对差，重复报价不说明零风险,七日绝对价变,conversion_only
+S05.sizewa,S05,shipper,B,benchmark,compare,同日同包装报价中心差，仅核对口径和时点后对照,不换算，不填入基准,USD/carton,,X05,reference,同日72 Fine中心减88 Fine中心,P1,-,reference.sizewa,,sizewa,2026-08-12,null,仅同日同包装中心作差，不能转成降级折扣或跨期运价,产地72与88价差,conversion_only
+S05.sizela,S05,shipper,B,benchmark,compare,同日同等级批发价中心差，仅核对口径和时点后对照,不换算，不填入基准,USD/carton,,X05,reference,同日72 Fine中心减88 Fine中心,P1,-,reference.sizela,,sizela,2026-08-26,null,仅同日同类销地报价中心差，不能替代批次回款,销地72与88价差,conversion_only
+S05.appearance,S05,shipper,B,benchmark,compare,同日同包装报价中心差，仅核对口径和时点后对照,不换算，不填入基准,USD/carton,,X05,reference,88 Fine减未注明外观的报价中心，不能外推降级折扣,P1,-,reference.sizewa,,sizewa,2026-08-12,null,仅同日同包装中心作差，不能转成降级折扣或跨期运价,产地外观标注差,conversion_only
+S06.stressLoss,S06,shipper,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,pct,,X04,reference,仅单独测试损失暴露，不与本批损失率叠用，按原报告表格检索结果与本地档交叉核对。非美国、非本线路，不能叠加全链损失,P0,-,reference.india,,india,2022,null,-,异地运输损失对照,isolated_stress
+S06.bruised,S06,shipper,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,pct_fruit,,X04,reference,果数口径的碰伤率，不能转成损失箱率，用 USDA 存档检索对照原表摘录。异品种、路线与年代，不能折作损失箱率,P0,-,reference.bruise,,bruise,1970-04,null,-,历史碰伤果比例,isolated_stress
+S06.loss,S06,shipper,E,gap,blocked,预计损耗是方案必要条件且无可信上界,未触发跳过，触发则暂停或只给有据边界,pct,,X04,private,按出货箱数计算无法销售的损失，缺同批到货追踪，不能用均值或随机数补,P0,-,unavailable,,gap,null,null,-,本线损失箱比例,no_baseline
+S06.bruise,S06,shipper,E,gap,blocked,验收依赖碰伤果数且缺发前后同口径检验,未触发跳过，触发则暂停或只给有据边界,pct_fruit,,X04,private,到货新增碰伤需与发前同口径抽样比较，不能用均值或随机数补,P0,-,unavailable,,gap,null,null,-,本线碰伤果比例,no_baseline
+S06.downgrade,S06,shipper,E,gap,blocked,履约依赖折价去向且缺同批分级证据,未触发跳过，触发则暂停或只给有据边界,pct,,X04,private,出货中转入折价销售且未列报废的份额，不能用均值或随机数补,P0,-,unavailable,,gap,null,null,-,降级箱比例,no_baseline
+S06.discount,S06,shipper,E,gap,blocked,降级支路需估折让，已知净价时跳过,未触发跳过，触发则暂停或只给有据边界,pct,,X05,private,相对同渠道正价，需同批、同时点的实际报价，不能用均值或随机数补,P0,-,unavailable,,gap,null,null,-,降级成交折让,no_baseline
+S06.resale,S06,shipper,E,gap,blocked,考虑降级销售且无可核成交净额,未触发跳过，触发则暂停或只给有据边界,USD/carton,,X05,private,若已获净成交价则不再乘折让，不能用均值或随机数补,P0,-,unavailable,,gap,null,null,-,降级成交单价,no_baseline
+S06.salvage,S06,shipper,E,gap,blocked,残售路径需回收净值,未触发跳过，触发则暂停或只给有据边界,USD/carton,,X04,private,转加工或残售回款扣交易支出，可能为负，不能用均值或随机数补,P0,-,unavailable,,gap,null,null,-,残售净值,no_baseline
+S06.disposal,S06,shipper,D,service_cost,conditional,确有销毁箱且路径已证实,暂停适用方案,USD/carton,,X04,private,仅销毁分支，损失去向不明则暂停,P0,fact,shipper.gap.disposalCost,,ops,null,null,-,销毁支出,operating_record
+S07.inout,S07,shipper,B,benchmark,compare,冷库公开挂牌，仅核对口径和时点后对照,不换算，不填入基准,USD/pallet,,X07,reference,每标准托合并进出价，合同另计时重新核对,P1,-,reference.warehouse,,warehouse,null,null,按合同核实托型、进出、计费日、覆盖小计与保底，特殊服务仅发生时单计，不能叠加处理总额,冷库进出费,conversion_only
+S07.storage,S07,shipper,B,benchmark,compare,冷库公开挂牌，仅核对口径和时点后对照,不换算，不填入基准,USD/pallet-day,,X07,reference,按实际计费托日,P1,-,reference.warehouse,,warehouse,null,null,按合同核实托型、进出、计费日、覆盖小计与保底，特殊服务仅发生时单计，不能叠加处理总额,冷藏托日费,conversion_only
+S07.minimum,S07,shipper,B,benchmark,compare,冷库公开挂牌，仅核对口径和时点后对照,不换算，不填入基准,USD/truck,,X07,reference,仅作用于合同约定的保底覆盖项,P1,-,reference.warehouse,,warehouse,null,null,按合同核实托型、进出、计费日、覆盖小计与保底，特殊服务仅发生时单计，不能叠加处理总额,每车最低费,conversion_only
+S07.consolidate,S07,shipper,B,benchmark,compare,冷库公开挂牌，仅核对口径和时点后对照,不换算，不填入基准,USD/pallet,,X07,reference,发生拆并托才计,P1,-,reference.warehouse,,warehouse,null,null,按合同核实托型、进出、计费日、覆盖小计与保底，特殊服务仅发生时单计，不能叠加处理总额,拆并托费,conversion_only
+S07.pallet,S07,shipper,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,carton/pallet,,X14,reference,老案例的托盘折算，必须另取仓方托型，年份、设备和装车方法不同，不推断本批载重,P1,-,reference.layout,,layout,2003,null,-,历史托装箱数,isolated_stress
+S07.days,S07,shipper,D,order,deferred,按仓单重建存储明细时,跳过未启用明细，影响硬条件则暂停,pallet-day,,X07,private,期间实计托日，只能用于替换核实总额,P1,fact,shipper.gap.billablePalletDays,,ops,null,null,-,计费托日数,operating_record
+S07.storagePath,S07,shipper,D,alternative,conditional,转库方案有有效容量及全路径净支出凭证,已证实不可行则剔除，状态未知且影响排序则暂停,USD/lot,,X09,private,取整条路径净支出，若属改期则合并为一个备选,P1,fact,shipper.gap.storageQuote,,ops,null,null,-,冷库备选净支出,operating_record
+S08.sortWage,S08,shipper,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,USD/h,,X07,reference,分拣岗位工资基准，未含雇主其他支出，较早年份，不含雇主负担、设备和外包费，非司机工资,P1,-,reference.labor,,labor,2024-04-03,null,-,分级分拣平均时薪,isolated_stress
+S08.throughput,S08,shipper,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,fruit/person-h,,X07,reference,特定工况下逐果分选效率，按原报告表列与本地摘录交叉核对，仅一个历史设备工况，不能用低等级果比例当运输损耗,P1,-,reference.sort,,sort,1958,null,-,旧分选台工效,isolated_stress
+S08.whole,S08,shipper,B,benchmark,compare,整批质量及状态检验或整批仅状态检验，仅核对口径和时点后对照,不换算，不填入基准,USD/lot,,X07,reference,仅委托相应官方服务时按整批计,P1,-,reference.inspect,,inspect,2026-04-30,2026-10-01,按批次及服务类型互斥选用，生效前排除，不能覆盖仓内分拣人工,官方整批质量与状态检验,conversion_only
+S08.condition,S08,shipper,B,benchmark,compare,整批质量及状态检验或整批仅状态检验，仅核对口径和时点后对照,不换算，不填入基准,USD/lot,,X07,reference,只查状态的另选服务,P1,-,reference.inspect,,inspect,2026-04-30,2026-10-01,按批次及服务类型互斥选用，生效前排除，不能覆盖仓内分拣人工,官方整批仅状态检验,conversion_only
+S08.wrap,S08,shipper,B,benchmark,compare,冷库公开挂牌，仅核对口径和时点后对照,不换算，不填入基准,USD/pallet,,X06,reference,仅缠膜，与换箱分开,P1,-,reference.warehouse,,warehouse,null,null,按合同核实托型、进出、计费日、覆盖小计与保底，特殊服务仅发生时单计，不能叠加处理总额,托盘缠膜,conversion_only
+S08.farmPack,S08,shipper,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,USD/acre-year,,X06,reference,含收货、装箱，单位为成熟期每英亩每年，种植户成本预算，不能折为批发商二次包装费或20%运输损耗,P1,-,reference.wsu,,wsu,2025-04,null,-,果园原始包装预算,isolated_stress
+S08.repack,S08,shipper,E,gap,blocked,需要换箱且无已含费用证明,未触发跳过，触发则暂停或只给有据边界,USD/carton,,X06,private,新增纸箱耗材与换箱劳动，缺适用外包价，不能用均值或随机数补,P1,-,unavailable,,gap,null,null,-,重包装费,no_baseline
+S08.recheck,S08,shipper,D,component,deferred,另行复检且改用明细时,跳过未启用明细，影响硬条件则暂停,USD/lot,,X07,private,与处理总额中的复检互斥,P1,fact,shipper.gap.reinspection,,ops,null,null,-,实际仓内复检费,operating_record
+S08.handling,S08,shipper,D,economic,base,整批额外处理费用汇总,暂停适用方案,USD/lot,,X07,private,P1总额在首版不可少，记录覆盖表，剔除本档新增月台和临工差额,P1,fact,shipper.operations.order.additionalHandlingCostUsd,,ops,null,null,-,新增处理费合计,operating_record
+S09.liftWage,S09,shipper,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,USD/h,,X08,reference,人工搬运工工资，非完整外包价，较早年份，不含雇主负担、设备和外包费，非司机工资,P0,-,reference.labor,,labor,2024-04-03,null,-,手工装卸搬运时薪,isolated_stress
+S09.after,S09,shipper,B,benchmark,compare,冷库公开挂牌，仅核对口径和时点后对照,不换算，不填入基准,USD/event,,X08,reference,营业时间外预约进场才计，不能当月台保证价,P0,-,reference.warehouse,,warehouse,null,null,按合同核实托型、进出、计费日、覆盖小计与保底，特殊服务仅发生时单计，不能叠加处理总额,非营业时进场费,conversion_only
+S09.dock,S09,shipper,D,service_cost,conditional,选择预约或保证档,暂停适用方案,USD/site,,X08,private,相对灵活档的净占位支出，需仓方可兑现,P0,fact,shipper.gap.dockPremium,,ops,null,null,-,预约保证净成本,operating_record
+S09.avoided,S09,shipper,D,service_cost,conditional,选司机协助并主张节省时,暂停适用方案,USD/site,,X08,private,仅冲回处理总额内确实可取消的劳动,P0,fact,shipper.gap.removableLabor,,ops,null,null,-,可免临工净支出,operating_record
+S09.free,S09,shipper,B,benchmark,compare,平台经纪服务，仅核对口径和时点后对照,不换算，不填入基准,min,,X11,reference,计费等待起点另核,P0,-,reference.ufS,,ufS,null,null,仅核货主付平台的美元条款，须查预约、服务范围和进位，同单不得另加直签费或平台另一侧,平台买方免费等待,conversion_only
+S09.step,S09,shipper,B,benchmark,compare,平台经纪服务，仅核对口径和时点后对照,不换算，不填入基准,min,,X11,reference,超免后按步向上计费,P0,-,reference.ufS,,ufS,null,null,仅核货主付平台的美元条款，须查预约、服务范围和进位，同单不得另加直签费或平台另一侧,买方等待进位,conversion_only
+S09.charge,S09,shipper,B,benchmark,compare,平台经纪服务，仅核对口径和时点后对照,不换算，不填入基准,USD/h,,X11,reference,货主向平台付费,P0,-,reference.ufS,,ufS,null,null,仅核货主付平台的美元条款，须查预约、服务范围和进位，同单不得另加直签费或平台另一侧,买方等候费率,conversion_only
+S09.cap,S09,shipper,B,benchmark,compare,平台经纪服务，仅核对口径和时点后对照,不换算，不填入基准,USD/stop,,X11,reference,仅覆盖合格等候账单，需核多站适用,P0,-,reference.ufS,,ufS,null,null,仅核货主付平台的美元条款，须查预约、服务范围和进位，同单不得另加直签费或平台另一侧,买方等候封顶,conversion_only
+S09.assist,S09,shipper,B,benchmark,compare,平台经纪服务，仅核对口径和时点后对照,不换算，不填入基准,USD/site,,X11,reference,仅限约定搬托作业按设施收费,P0,-,reference.ufS,,ufS,null,null,仅核货主付平台的美元条款，须查预约、服务范围和进位，同单不得另加直签费或平台另一侧,买方司机协助收费,conversion_only
+S10.deadline,S10,shipper,D,feasibility,base,核客户硬截止与公开交付点,暂停适用方案,timestamp,,X14,private,合同验收截止可早于销售计划，必须另核,P0,fact,shipper.gap.latestAcceptance,,ops,null,null,-,最晚可验收时刻,operating_record
+S10.delay,S10,shipper,E,gap,blocked,可改约但决策依赖迟售损失,未触发跳过，触发则暂停或只给有据边界,USD/lot,,X05,private,销售推迟引起的新增折价，缺实际销售路径样本，不能用均值或随机数补,P0,-,unavailable,,gap,null,null,-,延迟销售净损失,no_baseline
+S10.penalty,S10,shipper,D,service_cost,conditional,仅可补救且有另赔义务,暂停适用方案,USD/event,,X13,private,已在净收扣款的部分不追加,P0,fact,shipper.gap.delayLiability,,ops,null,null,-,延迟交付另赔,operating_record
+S10.pickup,S10,shipper,D,order,shared,所有方案,暂停适用方案,timestamp,,X14,public,固定预约时点，用于可达性核验,P0,fact,order.pickupAt,,ops,null,null,-,约定提货时刻,published_term
+S11.cancelLoss,S11,shipper,D,alternative,conditional,客户解约时有可审计净损失结算,已证实不可行则剔除，状态未知且影响排序则暂停,USD/event,,X13,private,整笔结算仅作该路径净额，不能与原收入损失相加,P1,fact,shipper.gap.saleCancellation,,ops,null,null,-,客户取消净损失,operating_record
+S11.cancel,S11,shipper,B,benchmark,compare,平台经纪服务，仅核对口径和时点后对照,不换算，不填入基准,USD/event,,X13,reference,货主取消订车，与客户取消苹果采购分开,P1,-,reference.ufS,,ufS,null,null,仅核货主付平台的美元条款，须查预约、服务范围和进位，同单不得另加直签费或平台另一侧,平台冷藏车取消费,conversion_only
+S11.notice,S11,shipper,B,benchmark,compare,平台经纪服务，仅核对口径和时点后对照,不换算，不填入基准,h,,X13,reference,提货前通知条件，非车队收款保证,P1,-,reference.ufS,,ufS,null,null,仅核货主付平台的美元条款，须查预约、服务范围和进位，同单不得另加直签费或平台另一侧,取消免收费通知期,conversion_only
+S12.days,S12,shipper,D,economic,deferred,有账期且量化现金流,跳过未启用明细，影响硬条件则暂停,day,,X15,private,与批准账期分开，首版不估融资费,P1,fact,shipper.gap.collectionDays,,ops,null,null,-,销售回款天数,operating_record
+S12.apr,S12,shipper,D,economic,deferred,融资细算,跳过未启用明细，影响硬条件则暂停,pct/year,,X15,private,不得与同期间折现叠加,P1,fact,shipper.gap.apr,,ops,null,null,-,融资年率,operating_record
+S12.peak,S12,shipper,D,feasibility,conditional,企业有流动性硬限制,暂停适用方案,USD,,X15,private,按现金上限核实，不能由利润反推,P1,fact,shipper.gap.liquidity,,ops,null,null,-,可动用资金,operating_record
+S12.ach,S12,shipper,B,benchmark,compare,平台经纪服务，仅核对口径和时点后对照,不换算，不填入基准,day,,X15,reference,货主 ACH 发票账期，非苹果客户回款期,P1,-,reference.ufS,,ufS,null,null,仅核货主付平台的美元条款，须查预约、服务范围和进位，同单不得另加直签费或平台另一侧,平台附加费付款时限,conversion_only
+S13.target,S13,shipper,D,preference,optional,有目标偏好时,不作偏好排序,USD/lot,,X10,private,只用于解释偏好，不计支出或代替最低线,P0,policy,shipper.gap.targetLotProfit,,policy,null,null,-,目标批次利润,policy_record
+S13.minProfit,S13,shipper,D,hard_policy,base,有效的整批授权,暂停适用方案,USD/lot,,X10,private,独立保留收益约束，不作为成本,P0,policy,shipper.authorization.minLotProfitUsd,,policy,null,null,-,最低批次利润,policy_record
+S14.budget,S14,shipper,D,hard_policy,base,本单采购授权,暂停适用方案,USD/order,,X10,private,对照可同时发生的最高总额,P0,policy,shipper.authorization.maxAllInFreightUsd,,policy,null,null,-,全包采购上限,policy_record
+S15.quote,S15,shipper,D,alternative,conditional,有同服务可锁定备车时,已证实不可行则剔除，状态未知且影响排序则暂停,USD/truck,,X09,private,替代方案全包价，不叠加本单附加费,P0,fact,shipper.gap.backupQuote,,ops,null,null,-,可用备车全包价,operating_record
+S15.expires,S15,shipper,D,feasibility,conditional,有备车报价,暂停适用方案,timestamp,,X09,private,与可锁定容量共同复核，过期剔除,P0,fact,shipper.gap.backupExpiry,,ops,null,null,-,备选失效时点,operating_record
+S16.defer,S16,shipper,D,alternative,conditional,有已核实改期全包单据时,已证实不可行则剔除，状态未知且影响排序则暂停,USD/lot,,X09,private,用改期成本整体比较，含仓储时不另加转库,P1,fact,shipper.gap.deferredQuote,,ops,null,null,-,改期净支出,operating_record
+S17.local,S17,shipper,D,alternative,conditional,有有效本地收货承诺,已证实不可行则剔除，状态未知且影响排序则暂停,USD/lot,,X12,private,使用已核全部去向的净回款，覆盖不足则复核,P0,fact,shipper.gap.localBuyerNet,,ops,null,null,-,就地销售净回款,operating_record
+S17.exit,S17,shipper,D,alternative,derive,停止运输且可退和不可退义务已查明,已证实不可行则剔除，状态未知且影响排序则暂停,USD/lot,input.S.exitDue S01.refund,X12,private,退出后新增义务减可退货款，已付不可回收部分不再扣,P0,derived,computed,lot_delta,ops,null,null,-,弃运净损失,calculation
+S18.life,S18,shipper,D,feasibility,conditional,有余鲜硬约束,暂停适用方案,day,,X14,private,质检证明与收货截止共同核实,P1,fact,shipper.gap.remainingLife,,ops,null,null,-,剩余可售期限,operating_record
+S18.decay,S18,shipper,E,gap,blocked,延期路径依赖品质变化率,未触发跳过，触发则暂停或只给有据边界,pct/h,,X04,private,温度、成熟度及时间共同影响，未找到同批受控关系，不能用均值或随机数补,P1,-,unavailable,,gap,null,null,-,每小时品质变化,no_baseline
+S19.level,S19,shipper,A,market,as_of,仅限当时已发布且命中同日快照及窗口,标明缺失，依赖该参考时暂停,level,,X09,reference,区域供需等级，双方引用同一组观察，仅核行情，非合同、承诺或经济底价,P1,-,market.capacity.level,,capacity,null,null,-,回程区域运力,verified_as_of
+S20.maxLoss,S20,shipper,D,hard_policy,base,有明确收入基数的亏损敞口检查,暂停适用方案,pct,,X10,private,独立比较已核损失上界，绝非损失预测,P0,policy,shipper.authorization.risk.maxRevenueLossPct,,policy,null,null,-,可承受收入损失,policy_record
+S20.maxOpen,S20,shipper,D,hard_policy,base,每批,暂停适用方案,carton,,X10,private,核未锁量，不能当库存扣除,P0,policy,shipper.authorization.risk.maxUncommittedCartons,,policy,null,null,-,最大未锁数量,policy_record
+S20.maxExtra,S20,shipper,D,hard_policy,base,所有报价,暂停适用方案,USD/order,,X10,private,核最高附加费，不另加在预算上,P0,policy,shipper.authorization.risk.maxAccessorialsUsd,,policy,null,null,-,最高附加费,policy_record
+S21.nominal,S21,shipper,B,benchmark,compare,规格箱计数基准，仅核对口径和时点后对照,不换算，不填入基准,lb/carton,,X14,reference,规格基准，不当装车毛重,P0,-,reference.pack,,pack,null,null,规格箱重乘箱数仅得名义货重，包装托盘另核，不代替实称总重,规格标准箱重,conversion_only
+S21.tempLow,S21,shipper,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,degF,,X14,reference,多数品种带下界，仅敏感性，旧版非指定批次，端点是温度带，非独立统计样本，不能替代托运指令,P0,-,reference.temp,,temp,1995-09,null,-,旧指引温度下界,isolated_stress
+S21.tempHigh,S21,shipper,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,degF,,X14,reference,多数品种带上界，仅敏感性，旧版非指定批次，端点是温度带，非独立统计样本，不能替代托运指令,P0,-,reference.temp,,temp,1995-09,null,-,旧指引温度上界,isolated_stress
+S21.required,S21,shipper,D,order,shared,所有订单,暂停适用方案,degF,,X14,public,公开指定温度，收货和承运条件须匹配,P0,fact,order.temperatureF,,ops,null,null,-,合同温度,published_term
+S22.mayPay,S22,shipper,D,hard_policy,guard,模拟入口权限核验,禁用该权限,boolean,,X10,private,必须为false，本阶段无付款行为,P0,policy,shipper.authorization.payment.mayAutoPay,,policy,null,null,-,付款权限,policy_record
+S22.auto,S22,shipper,D,hard_policy,deferred,仅01文件模式必填，首版禁付,跳过未启用明细，影响硬条件则暂停,USD/order,,X10,private,不能将额度计入采购预算,P0,policy,shipper.authorization.payment.automaticLimitUsd,,policy,null,null,-,单笔自主授权额度,policy_record
+S22.term,S22,shipper,D,hard_policy,conditional,涉及账期约定,暂停适用方案,day,,X15,private,只核批准边界，不自动付款,P0,policy,shipper.gap.approvedTerm,,policy,null,null,-,批准付款周期,policy_record
+C01.empty,C01,carrier,B,benchmark,compare,城市间道路估算，仅核对口径和时点后对照,不换算，不填入基准,mi,,X09,reference,对照西雅图直返洛杉矶,P0,-,reference.empty,,empty,null,null,对齐起止地点和货车路线后才可对照空返，不另计城市里程,城市间直返里程,conversion_only
+C01.direct,C01,carrier,D,alternative,base,直接空返可行且终点可比,已证实不可行则剔除，状态未知且影响排序则暂停,mi,,X09,private,核实空返路线，不能拿城市里程顶替,P0,fact,carrier.operations.order.directReturnMiles,,ops,null,null,-,实际直返里程,operating_record
+C01.emptyCost,C01,carrier,D,alternative,derive,有可执行空返且空车冷机确认停机,已证实不可行则剔除，状态未知且影响排序则暂停,USD/trip,C01.direct C15.company C03.emptyMpg C03.netDiesel,X09,private,空驶非油与牵引油，其他空返费用需确认不存在或已含，作为比较基准,P0,derived,computed,empty_leg,ops,null,null,-,完整空返成本,calculation
+C02.pickup,C02,carrier,B,benchmark,compare,城市间道路估算，仅核对口径和时点后对照,不换算，不填入基准,mi,,X09,reference,西雅图至雅基马城市间道路里程,P0,-,reference.pickup,,pickup,null,null,对齐真实定位和装货点，只用于同段路线对照,接货里程参考,conversion_only
+C02.loaded,C02,carrier,B,benchmark,compare,区域线路里程估计，仅核对口径和时点后对照,不换算，不填入基准,mi,,X09,reference,市场起运区至洛杉矶,P0,-,reference.route,,route,null,null,只取同报告日回程，区域里程须换实际站点计划，同段只算一次,载货里程参考,conversion_only
+C02.deadhead,C02,carrier,D,order,base,核实当前位置至装货点,暂停适用方案,mi,,X09,private,实际空驶里程，非净绕行,P0,fact,carrier.operations.vehicle.deadheadToPickupMiles,,ops,null,null,-,实际接货空驶,operating_record
+C02.routed,C02,carrier,D,order,base,按本车路线和时段核实,暂停适用方案,mi,,X09,private,载货实际计划里程，01用市场英里，需本侧另验,P0,fact,carrier.gap.routedMiles,,ops,null,null,-,实际载货里程,operating_record
+C02.detour,C02,carrier,D,diagnostic,derive,比较同起终点路线,缺必需依赖则暂停，未触发则跳过,mi,C02.deadhead C02.routed C01.direct,X09,private,接货空驶加载货里程减直返，已逐段核价不再收费,P0,derived,computed,detour,ops,null,null,-,接货净增程,calculation
+C02.eta,C02,carrier,D,feasibility,base,按实际路线分段估时,暂停适用方案,min,,X14,private,至提货、送达和转场分别确认，休息与作业另计,P0,fact,carrier.gap.segmentMinutes,,ops,null,null,-,预计行驶时间,operating_record
+C02.maxDead,C02,carrier,D,hard_policy,base,实际空驶限制,暂停适用方案,mi,,X10,private,对应接货空驶，不拿净增程替换,P0,policy,carrier.authorization.risk.maxEmptyMiles,,policy,null,null,-,最大接货空驶,policy_record
+C03.diesel,C03,carrier,B,benchmark,compare,西海岸柴油周价，仅核对口径和时点后对照,不换算，不填入基准,USD/USgal,,X01,reference,按周、按美制加仑，PADD 5,P0,-,reference.diesel,,diesel,null,null,PADD5周价按美制加仑，比对地区、税费与折扣后只作参照，不与油卡净价叠用,区域柴油周价,conversion_only
+C03.light,C03,carrier,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,mi/USgal,,X01,reference,仅轻组参考，不将轻载等同实际空车，旧车辆平路样本，轻组不一定空车，高速山路实耗未知。无当前车次观测,P0,-,reference.mpg,,mpg,2013-02,null,-,历史轻载效率,isolated_stress
+C03.heavy,C03,carrier,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,mi/USgal,,X01,reference,只对指定重量和坡度，旧车辆平路样本，轻组不一定空车，高速山路实耗未知。无当前车次观测,P0,-,reference.mpg,,mpg,2013-02,null,-,历史重载效率,isolated_stress
+C03.emptyMpg,C03,carrier,D,economic,base,每个空驶段，效率须正且有本侧来源,暂停适用方案,mi/USgal,,X01,private,车队明确签发油耗假设，拒用C类自动回填,P0,fact,carrier.operations.order.emptyMpg,,ops,null,null,-,本车空驶效率,carrier_declared_fuel
+C03.loadedMpg,C03,carrier,D,economic,base,每个载货段，效率须正且有本侧来源,暂停适用方案,mi/USgal,,X01,private,按载重与路线明确签发，不从旧车型移植,P0,fact,carrier.operations.order.loadedMpg,,ops,null,null,-,本车实载效率,carrier_declared_fuel
+C03.netDiesel,C03,carrier,D,economic,base,油卡或有来源的独立模拟净价,暂停适用方案,USD/USgal,,X01,private,含税折扣净价，区域零售价不能直接代替,P0,fact,carrier.gap.fleetFuelPrice,,ops,null,null,-,实际购油净价,carrier_declared_fuel
+C03.fuel,C03,carrier,B,benchmark,compare,行业每英里平均分项，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X01,reference,仅综合率对账，不与重算油料叠用,P0,-,reference.parts,,parts,2026-11-10,null,分项按同一里程分母对账，含在行业总率，拆分须先移除原项,行业燃油分项,conversion_only
+C04.gph,C04,carrier,B,benchmark,compare,挂车运输制冷设备典型耗油，仅核对口径和时点后对照,不换算，不填入基准,USgal/h,,X01,reference,按设备实际运行小时,P0,-,reference.tru,,tru,2022-10,null,每开机小时乘实际机时，仅在牵引油不含冷机时可比，不代替本车假设,柴油冷机典型油耗,conversion_only
+C04.hours,C04,carrier,D,economic,base,本次南下实际计划机时,暂停适用方案,h,,X01,private,按运行小时计，不重复计已含的等候时段,P0,fact,carrier.operations.order.reeferHours,,ops,null,null,-,分段冷机时数,operating_record
+C04.extra,C04,carrier,D,service_cost,derive,有未计入回程计划机时的额外运行,缺必需依赖则暂停，未触发则跳过,USD/event,input.C.extraHours input.C.gph C03.netDiesel,X08,private,额外机时乘油耗和净油价，已入计划的时段禁加,P0,derived,computed,extra_fuel,ops,null,null,-,新增冷机费用,calculation
+C05.wages,C05,carrier,B,benchmark,compare,行业每英里平均分项，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X02,reference,该项已计入非油率,P1,-,reference.parts,,parts,2026-11-10,null,分项按同一里程分母对账，含在行业总率，拆分须先移除原项,行业司机工资,conversion_only
+C05.benefits,C05,carrier,B,benchmark,compare,行业每英里平均分项，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X02,reference,按运营里程，独立于行业工资分项,P1,-,reference.parts,,parts,2026-11-10,null,分项按同一里程分母对账，含在行业总率，拆分须先移除原项,行业司机福利,conversion_only
+C05.extraPay,C05,carrier,D,service_cost,conditional,出现综合成本未覆盖的额外工资,暂停适用方案,USD/event,,X02,private,剔除等待或协助人工中已计部分,P1,fact,carrier.gap.extraPay,,ops,null,null,-,超出保底的净增司机工资,operating_record
+C06.repairs,C06,carrier,B,benchmark,compare,行业每英里平均分项，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X02,reference,按行业成本分项,P1,-,reference.parts,,parts,2026-11-10,null,分项按同一里程分母对账，含在行业总率，拆分须先移除原项,行业维修维护,conversion_only
+C06.tires,C06,carrier,B,benchmark,compare,行业每英里平均分项，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X02,reference,按行业分项，Marten 用品维护中已含,P1,-,reference.parts,,parts,2026-11-10,null,分项按同一里程分母对账，含在行业总率，拆分须先移除原项,行业轮胎支出,conversion_only
+C06.capital,C06,carrier,B,benchmark,compare,行业每英里平均分项，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X02,reference,资本付款，不能当作会计折旧,P1,-,reference.parts,,parts,2026-11-10,null,分项按同一里程分母对账，含在行业总率，拆分须先移除原项,行业租购付款,conversion_only
+C06.depreciation,C06,carrier,B,benchmark,compare,整车分部含干货和温控，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X03,reference,整车分部折旧除总里程，已在分部综合率内,P1,-,reference.mr,,mr,2026-08-06,null,同半年整车分部千美元除千英里，含分摊，互斥替换行业率，折旧已含,财报每英里折旧,conversion_only
+C07.insurance,C07,carrier,B,benchmark,compare,行业每英里平均分项，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X02,reference,历史车辆保险，非本票责任限额,P2,-,reference.parts,,parts,2026-11-10,null,分项按同一里程分母对账，含在行业总率，拆分须先移除原项,行业保险,conversion_only
+C07.permits,C07,carrier,B,benchmark,compare,行业每英里平均分项，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X02,reference,按运营里程分摊,P2,-,reference.parts,,parts,2026-11-10,null,分项按同一里程分母对账，含在行业总率，拆分须先移除原项,行业证照,conversion_only
+C07.tolls,C07,carrier,B,benchmark,compare,行业每英里平均分项，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X02,reference,行业均值，非本线路实际过路费,P2,-,reference.parts,,parts,2026-11-10,null,分项按同一里程分母对账，含在行业总率，拆分须先移除原项,行业过路费用,conversion_only
+C07.admin,C07,carrier,D,component,deferred,另建分摊模型时,跳过未启用明细，影响硬条件则暂停,USD/truck-day,,X02,private,期间费用不直接叠入边际成本,P2,fact,carrier.gap.fixedOverhead,,ops,null,null,-,固定管理费分摊,operating_record
+C08.exposure,C08,carrier,B,benchmark,compare,司机自报滞留频率，仅核对口径和时点后对照,不换算，不填入基准,pct,,X08,reference,超过两小时的行业调查，只作风险背景,P0,-,reference.detain,,detain,2024-09-10,null,超两小时的自报频率不能转成本站等待时长、损失概率或补偿额,冷藏司机超时自报频率,conversion_only
+C08.wait,C08,carrier,D,settlement,post_event,履约后按站点凭证核算,不结算，不用于事前决策,min,,X08,private,事后实际等待不得回填报价,P0,fact,carrier.gap.eligibleMinutes,,ops,null,null,-,合格等待分钟,event_only
+C08.actual,C08,carrier,D,service_cost,conditional,存在额外可变等待成本,暂停适用方案,USD/h,,X08,private,每小时净增负担，单独计冷机时扣除其覆盖,P0,fact,carrier.gap.netWaitRate,,ops,null,null,-,车辆实际等待成本,operating_record
+C08.grace,C08,carrier,B,benchmark,compare,平台向满足条件的承运人付费，仅核对口径和时点后对照,不换算，不填入基准,min,,X11,reference,从预约时刻按合格条款计,P0,-,reference.ufC,,ufC,null,null,仅核平台给车队的合格报销，取证后按站及时间计，同段等待与过夜互斥，不代表服务成本,平台车队免等,conversion_only
+C08.waitPay,C08,carrier,B,benchmark,compare,平台向满足条件的承运人付费，仅核对口径和时点后对照,不换算，不填入基准,USD/h,,X11,reference,附带申报条件，区别于货主支付和车队支出,P0,-,reference.ufC,,ufC,null,null,仅核平台给车队的合格报销，取证后按站及时间计，同段等待与过夜互斥，不代表服务成本,平台车队等候补偿率,conversion_only
+C08.maxHours,C08,carrier,B,benchmark,compare,平台向满足条件的承运人付费，仅核对口径和时点后对照,不换算，不填入基准,h,,X11,reference,按可付小时限制，非最长可停时间,P0,-,reference.ufC,,ufC,null,null,仅核平台给车队的合格报销，取证后按站及时间计，同段等待与过夜互斥，不代表服务成本,平台可付时长上限,conversion_only
+C08.filing,C08,carrier,B,benchmark,compare,平台向满足条件的承运人付费，仅核对口径和时点后对照,不换算，不填入基准,h,,X11,reference,完成交货后提交等候索赔的时限,P0,-,reference.ufC,,ufC,null,null,仅核平台给车队的合格报销，取证后按站及时间计，同段等待与过夜互斥，不代表服务成本,申报期限,conversion_only
+C08.layover,C08,carrier,B,benchmark,compare,平台向满足条件的承运人付费，仅核对口径和时点后对照,不换算，不填入基准,USD/day,,X11,reference,同站同时间与等待补偿互斥,P0,-,reference.ufC,,ufC,null,null,仅核平台给车队的合格报销，取证后按站及时间计，同段等待与过夜互斥，不代表服务成本,平台过夜补偿,conversion_only
+C08.maxUnpaid,C08,carrier,D,hard_policy,base,所有月台档,暂停适用方案,min,,X10,private,约束无偿占车时长，与付款封顶分开,P0,policy,carrier.authorization.risk.maxUnpaidWaitMinutes,,policy,null,null,-,未补偿等待上限,policy_record
+C08.quoteFree,C08,carrier,D,service_term,base,提供等候计费时,暂停适用方案,min,,X08,private,授权表的免费分钟，报价只公开本次结果,P0,policy,carrier.authorization.fees.freeMinutes,,policy,null,null,-,本单免等时长,policy_record
+C08.quoteStep,C08,carrier,D,service_term,base,提供等候计费时,暂停适用方案,min,,X08,private,正分钟步长，不能将小时直接当步长,P0,policy,carrier.authorization.fees.stepMinutes,,policy,null,null,-,本单计费步长,policy_record
+C08.quotePrice,C08,carrier,D,service_term,base,提供等候计费时,暂停适用方案,USD/step,,X08,private,美元每步转整数美分每步，不与平台费率相加,P0,policy,carrier.authorization.fees.stepUsd,,policy,null,null,-,本单每步价格,policy_record
+C08.quoteCap,C08,carrier,D,service_term,base,选定月台档须有明确封顶,暂停适用方案,USD/order,,X08,private,随档位公开所选上限，最高暴露不代表实收,P0,policy,carrier.authorization.fees.waitCapUsd,,policy,null,null,-,本单等候费用封顶,policy_record
+C09.work,C09,carrier,D,feasibility,conditional,司机协助开启,暂停适用方案,min,,X08,private,占用值勤时间，核实站点许可,P0,fact,carrier.gap.assistMinutes,,ops,null,null,-,协助作业分钟,operating_record
+C09.cost,C09,carrier,D,service_cost,conditional,司机协助开启,暂停适用方案,USD/site,,X08,private,本侧净增加的人工及责任成本，未含报价收入,P0,fact,carrier.gap.assistCost,,ops,null,null,-,实际协助劳动成本,operating_record
+C09.receipt,C09,carrier,E,gap,blocked,拟依靠平台协助补偿，直签时不适用,未触发跳过，触发则暂停或只给有据边界,USD/site,,X11,private,未见平台明确统一付款，不能套用货主收费，不能用均值或随机数补,P0,-,unavailable,,gap,null,null,-,平台车队协助实收,no_baseline
+C09.lumper,C09,carrier,D,service_cost,conditional,另有第三方装卸,暂停适用方案,USD/site,,X08,private,凭证净支出，同一劳动不能同时列司机协助,P0,fact,carrier.gap.lumperNet,,ops,null,null,-,额外装卸支出,operating_record
+C09.quoteAssist,C09,carrier,D,service_term,conditional,本单选中司机协助,暂停适用方案,USD/order,,X08,private,固定本单服务费，无协助不触发,P0,policy,carrier.authorization.fees.assistUsd,,policy,null,null,-,本单协助服务报价,policy_record
+C10.release,C10,carrier,D,feasibility,base,车辆卸毕可用后,暂停适用方案,timestamp,,X14,private,核实最早释放时间，不等于到达时间,P0,fact,carrier.operations.vehicle.availableFrom,,ops,null,null,-,车辆释放时点,operating_record
+C10.seen,C10,carrier,D,feasibility,base,车辆定位与排班快照,暂停适用方案,timestamp,,X14,private,按时区验证观测时刻与新鲜度,P0,fact,carrier.operations.observedAt,,ops,null,null,-,定位观测时点,operating_record
+C11.drive,C11,carrier,D,feasibility,base,所有计划,暂停适用方案,min,,X14,private,正余量不足以证明可完成全程,P0,fact,carrier.operations.driver.remainingDriveMinutes,,ops,null,null,-,剩余驾驶时间,operating_record
+C11.duty,C11,carrier,D,feasibility,base,所有计划,暂停适用方案,min,,X14,private,驾驶与作业共同占用窗口,P0,fact,carrier.operations.driver.remainingDutyMinutes,,ops,null,null,-,剩余值勤时间,operating_record
+C11.rest,C11,carrier,D,feasibility,base,所有计划,暂停适用方案,timestamp,,X14,private,核对休息与跨日安排，不能用机时推算,P0,fact,carrier.operations.driver.nextRestAt,,ops,null,null,-,下次应休息时刻,operating_record
+C12.next,C12,carrier,D,feasibility,conditional,有下笔已约订单,暂停适用方案,timestamp,,X14,private,不得拿未核实后单当成没有任务,P0,fact,carrier.gap.nextCommitment,,ops,null,null,-,下一任务最晚到达,operating_record
+C12.buffer,C12,carrier,D,hard_policy,conditional,存在后续承诺时,暂停适用方案,min,,X10,private,检查衔接余量，不能用加价突破,P0,policy,carrier.authorization.risk.minScheduleBufferMinutes,,policy,null,null,-,后单最小缓冲,policy_record
+C12.nextNet,C12,carrier,D,alternative,conditional,后单可保留收入有凭证时,已证实不可行则剔除，状态未知且影响排序则暂停,USD/trip,,X09,private,采用已对账净贡献，相同后单两路径抵消,P0,fact,carrier.gap.nextNetReceipts,,ops,null,null,-,后单期内净贡献,operating_record
+C12.early,C12,carrier,D,alternative,derive,提前转场是可行备选时,已证实不可行则剔除，状态未知且影响排序则暂停,USD/trip,C12.nextNet input.C.repositionCost,X09,private,同期间后单净贡献减独立转场支出,P0,derived,computed,trip_delta,ops,null,null,-,提前转场净值,calculation
+C13.other,C13,carrier,D,alternative,conditional,其他订单有效且同车可执行,已证实不可行则剔除，状态未知且影响排序则暂停,USD/trip,,X09,private,全路径净值，含空驶与后单衔接，不能输入机会差代替,P0,fact,carrier.gap.alternativeNet,,ops,null,null,-,可执行其他订单净贡献,operating_record
+C13.search,C13,carrier,D,alternative,conditional,有截止和落空安排的等单方案,已证实不可行则剔除，状态未知且影响排序则暂停,USD/trip,,X09,private,按有效报价取得可核等待支出，不能预设获单,P0,fact,carrier.gap.searchExpense,,ops,null,null,-,等单净支出,operating_record
+C13.match,C13,carrier,E,gap,blocked,等单排序依赖未验证的获单概率,未触发跳过，触发则暂停或只给有据边界,pct,,X09,private,需同线路未获单和已获单的完整分母，不能用均值或随机数补,P0,-,unavailable,,gap,null,null,-,截止前获单概率,no_baseline
+C13.deadline,C13,carrier,D,feasibility,conditional,考虑等待其他货物,暂停适用方案,timestamp,,X09,private,须留足转入兜底路线的时间,P0,fact,carrier.gap.searchDeadline,,ops,null,null,-,最迟等单时刻,operating_record
+C13.opportunity,C13,carrier,D,alternative,derive,存在优于或可与空返比较的备选时,已证实不可行则剔除，状态未知且影响排序则暂停,USD/trip,calc.C.best calc.C.emptyNet,X09,private,可行最优净值减空返净值，01汇总字段只核对，互斥机会不相加,P0,derived,computed,advantage,ops,null,null,-,相对空返机会差,calculation
+C14.linehaul,C14,carrier,A,market,as_of,仅限当时已发布且命中同日快照及窗口,标明缺失，依赖该参考时暂停,USD/truck,,X11,reference,可核主流中心优先，否则全区间中心，仅核行情，非合同、承诺或经济底价,P0,-,market.freight.referenceUsd,,freight,null,null,-,回程运价参考中心,verified_as_of
+C14.low,C14,carrier,A,market,as_of,仅限当时已发布且命中同日快照及窗口,标明缺失，依赖该参考时暂停,USD/truck,,X11,reference,全区间低端，不能代替经营底价，仅核行情，非合同、承诺或经济底价,P0,-,market.freight.lowUsd,,freight,null,null,-,回程整车报价低端,verified_as_of
+C14.high,C14,carrier,A,market,as_of,仅限当时已发布且命中同日快照及窗口,标明缺失，依赖该参考时暂停,USD/truck,,X11,reference,全区间高端，不是可得报价，仅核行情，非合同、承诺或经济底价,P0,-,market.freight.highUsd,,freight,null,null,-,回程整车报价高端,verified_as_of
+C15.total,C15,carrier,B,benchmark,compare,行业综合运营成本，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X01,reference,行业综合运营成本，已含油料和分摊,P0,-,reference.atri,,atri,2026-07-15,null,总率含油，非油率仍含司机和设备，重估油料仅配非油率，不能与分部或企业率相加,行业含油总成本,conversion_only
+C15.nonfuel,C15,carrier,B,benchmark,compare,行业综合运营成本，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X02,reference,剔除燃油后的综合口径，仍含人工与车辆费用,P0,-,reference.atri,,atri,2026-07-15,null,总率含油，非油率仍含司机和设备，重估油料仅配非油率，不能与分部或企业率相加,行业非油运营成本,conversion_only
+C15.marten,C15,carrier,B,benchmark,compare,整车分部含干货和温控，仅核对口径和时点后对照,不换算，不填入基准,USD/mi,,X03,reference,剔除燃油和燃油税，保留设备处置抵减,P0,-,reference.mr,,mr,2026-08-06,null,同半年整车分部千美元除千英里，含分摊，互斥替换行业率，折旧已含,Marten非油运营成本,conversion_only
+C15.company,C15,carrier,D,economic,base,每英里非油成本覆盖范围已签明,暂停适用方案,USD/mi,,X03,private,按单一企业口径，固定分摊估算须注明，不能加行业率,P0,fact,carrier.operations.order.costExcludingFuelUsdPerMile,,ops,null,null,-,本企业非油成本,operating_record
+C15.outbound,C15,carrier,D,economic,base,整趟利润核验,暂停适用方案,USD/trip,,X03,private,净收声明已扣费用，剔除重复去程扣项,P0,fact,carrier.operations.order.outboundNetReceiptsUsd,,ops,null,null,-,去程净收入,operating_record
+C15.outCost,C15,carrier,D,cost,derive,去程未从净收扣除运营支出,缺必需依赖则暂停，未触发则跳过,USD/trip,input.C.positioning input.C.outMiles C15.company C03.emptyMpg C03.loadedMpg C03.netDiesel input.C.outHours input.C.gph,X03,private,定位及重载两段分别计油、机时和同口径非油成本,P0,derived,computed,loaded_leg,ops,null,null,-,去程完整支出,calculation
+C16.retention,C16,carrier,D,service_cost,conditional,合同明确存在未覆盖自留风险,暂停适用方案,USD/event,,X04,private,仅核责任净暴露，不能追加历史平均赔付,P1,fact,carrier.gap.retainedLiability,,ops,null,null,-,货损净自留成本,operating_record
+C16.claimRate,C16,carrier,E,gap,blocked,方案依赖本线索赔概率,未触发跳过，触发则暂停或只给有据边界,pct,,X04,private,需承运责任事件和同类运输样本，不能用均值或随机数补,P1,-,unavailable,,gap,null,null,-,本线运输索赔率,no_baseline
+C17.tonu,C17,carrier,B,benchmark,compare,平台向满足条件的承运人付费，仅核对口径和时点后对照,不换算，不填入基准,USD/event,,X13,reference,须满足到场、报告和放车条件,P1,-,reference.ufC,,ufC,null,null,仅核平台给车队的合格报销，取证后按站及时间计，同段等待与过夜互斥，不代表服务成本,平台冷藏车取消补偿,conversion_only
+C17.cancelRisk,C17,carrier,E,gap,blocked,方案依赖取消概率,未触发跳过，触发则暂停或只给有据边界,pct,,X13,private,需区分锁车、出发、到场及未取消样本，不能用均值或随机数补,P1,-,unavailable,,gap,null,null,-,分阶段取消概率,no_baseline
+C17.netLoss,C17,carrier,D,service_cost,derive,有可核取消分支及补偿安排,缺必需依赖则暂停，未触发则跳过,USD/event,input.C.sunkCancel input.C.recovery,X13,private,已发生支出减可收补偿和减损回收，未履约不计完整运费,P1,derived,computed,event_delta,ops,null,null,-,取消后空跑净损失,calculation
+C18.collection,C18,carrier,D,economic,deferred,需另做融资估值时,跳过未启用明细，影响硬条件则暂停,day,,X15,private,未取得应收证据时不得估计坏账,P2,fact,carrier.gap.collectionLag,,ops,null,null,-,实际回款周期,operating_record
+C18.default,C18,carrier,E,gap,blocked,信用判断依赖违约概率,未触发跳过，触发则暂停或只给有据边界,pct,,X15,private,缺同类付款方样本及真实回收数据，不能用均值或随机数补,P2,-,unavailable,,gap,null,null,-,应收违约率,no_baseline
+C19.cycle,C19,carrier,D,hard_policy,base,整趟利润授权,暂停适用方案,USD/cycle,,X10,private,独立约束，按一个去回周期核账,P0,policy,carrier.authorization.minCycleProfitUsd,,policy,null,null,-,整趟利润门槛,policy_record
+C19.increment,C19,carrier,D,hard_policy,base,回程增量授权,暂停适用方案,USD/trip,,X10,private,先确认相对基准，不能盲加机会收益,P0,policy,carrier.authorization.minIncrementalProfitUsd,,policy,null,null,-,最低增量利润,policy_record
+C20.reference,C20,carrier,D,hard_policy,base,本次让价授权,暂停适用方案,USD/truck,,X10,private,指定批准基准及版本，市场中心不自动生效,P0,policy,carrier.gap.discountBase,,policy,null,null,-,折扣授权基准,policy_record
+C20.discount,C20,carrier,D,hard_policy,base,所选月台档,暂停适用方案,USD/truck,,X10,private,每车最大让价，不能视为实际应让金额,P0,policy,carrier.authorization.discountUsd,,policy,null,null,-,分月台档最大折扣,policy_record
+C20.ttl,C20,carrier,D,hard_policy,base,有效报价,暂停适用方案,min,,X10,private,同时受授权与会话到期约束,P0,policy,carrier.authorization.quoteValidMinutes,,policy,null,null,-,报价有效期,policy_record
+C21.gross,C21,carrier,C,stress,stress_only,仅独立压力或旧演示回归,省略该压力对照,lb/carton,,X14,reference,仅历史载重敏感性，年份、设备和装车方法不同，不推断本批载重,P0,-,reference.layout,,layout,2003,null,-,历史单箱毛重,isolated_stress
+C21.capacity,C21,carrier,D,feasibility,base,车辆可用载重证据,暂停适用方案,lb,,X14,private,与含包装托盘的本批毛重比较,P0,fact,carrier.gap.verifiedPayload,,ops,null,null,-,实际车辆可用载重,operating_record
+C22.deductions,C22,carrier,D,economic,base,按约定付款方向核回程扣项,暂停适用方案,USD/trip,,X11,private,只计未在基础支出及应收中包含的部分,P0,fact,carrier.operations.order.backhaulDeductionsUsd,,ops,null,null,-,回程净收扣项,operating_record

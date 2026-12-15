@@ -1,5 +1,7 @@
 # Gala 冷链回程车 · 经营研究
 
+**01.5.3A 参数映射**　从[双方最小输入与缺失处理](model-inputs.md)开始，按研究编号查[逐项用途](../../data/economics/model-inputs.csv)与[派生依赖](../../data/economics/model-nodes.csv)。
+
 **01.5.2 已完成参数核实。** 阅读[研究报告及前期修正](parameter-research.md)、[重复计费检查表](double-counting.md)、[数据缺口与交接](data-gaps.md)和[使用及重建说明](parameter-usage.md)。可直接查[174 项参数](../../data/economics/parameters.csv)、[来源档案](../../data/economics/sources.json)、[参考范围](../../data/economics/parameter-ranges.json)及[质量报告](../../data/economics/quality.json)。
 
 **分级发生变化。** 以下 01.5.1 的字母描述原因素的不同证据。01.5.2 每个参数单独分类，其中 C 为仅压力测试，D 为企业自身输入、政策或其推导值。按因素编号联接两表，不按字母联接。优先级只决定研究次序，缺失的 P0 值仍不能自动使用。

@@ -1,0 +1,46 @@
+node_id,owner,unit,model_role,use_mode,visibility,binding,operation,derived_from,rationale,evidence_gate
+public.cartons,public,carton,contract,shared,public,order.cartons,,,同一订单数量，双方取自公开订单,published_term
+public.temperature,public,degF,contract,shared,public,order.temperatureF,,,指定温度，只用于核能力,published_term
+public.pickup,public,timestamp,contract,shared,public,order.pickupAt,,,固定提货点时间，核可达性,published_term
+public.free,public,min,contract,shared,public,offer.freeMinutes,,,当前报价免费时长,published_term
+public.step,public,min,contract,shared,public,offer.stepMinutes,,,当前报价的计费分钟步长,published_term
+public.stepPrice,public,cent/step,contract,shared,public,offer.stepCents,,,当前报价每步整数美分,published_term
+public.deliveryAt,public,timestamp,contract,shared,public,order.deliveryAt,,,交付硬时点，非可议时间窗,published_term
+public.runId,public,identifier,contract,shared,public,order.runId,,,公开班次由日期和情境号唯一确定,published_term
+public.dock,public,enum,contract,shared,public,terms.dock,,,货主选择可履行的月台档，档位变化要重核,published_term
+public.assist,public,boolean,contract,shared,public,terms.driverAssist,,,选中才触发司机协助劳动和报价,published_term
+public.bid,public,cent/truck,contract,shared,public,terms.bidCents,,,仅在提出基础费时出现，缺失表示未出价,published_term
+public.base,public,cent/order,contract,shared,public,offer.baseCents,,,已签发报价的整车基础费，与出价分离,published_term
+public.assistFee,public,cent/order,contract,shared,public,offer.assistCents,,,本版报价选中协助的费用，未选须确认不收费,published_term
+public.waitCap,public,cent/order,contract,shared,public,offer.waitCapCents,,,本版报价所选档等候封顶，当前不能单独写入,published_term
+public.maximum,public,cent/order,contract,shared,public,offer.maxCents,,,同版总额只核对，不作为额外费用,published_term
+public.expires,public,timestamp,contract,shared,public,task.expiresAt,,,核对当前版本、期限和会话,published_term
+input.S.openPrice,shipper,USD/carton,evidence,conditional,private,shipper.gap.openUnitNet,,,未锁量为正时按可兑现证据给净单价,operating_record
+input.S.exitDue,shipper,USD/lot,evidence,conditional,private,shipper.gap.remainingExitObligations,,,选择退出路径时汇总仍需承担的义务,operating_record
+input.S.lossBound,shipper,pct,evidence,base,private,shipper.gap.revenueLossBound,,,基准需核实同分母的收入损失上界，未知暂停,operating_record
+input.S.lot,shipper,identifier,evidence,base,private,shipper.operations.inventory.lotId,,,同批采购、销售、库位与处理记录的关联证据,operating_record
+input.S.options,shipper,evidence,evidence,base,private,shipper.gap.alternativeReview,,,同一批次可行备选清单与有效期，含确认不存在的证据,operating_record
+input.C.vehicle,carrier,identifier,evidence,base,private,carrier.operations.vehicle.vehicleId,,,车次与车辆绑定,operating_record
+input.C.location,carrier,location,evidence,base,private,carrier.operations.vehicle.location,,,核接货空驶路线的真实起点,operating_record
+input.C.driver,carrier,identifier,evidence,base,private,carrier.operations.driver.driverId,,,班次与司机绑定,operating_record
+input.C.dispatch,carrier,evidence,evidence,base,private,carrier.gap.dispatchProof,,,同班次路线、休息、作业、温控、后续承诺及可用性核验,operating_record
+input.C.gross,carrier,lb,evidence,base,private,carrier.gap.manifestWeight,,,核实实际货物、包装及托盘总重,operating_record
+input.C.positioning,carrier,mi,evidence,base,private,carrier.operations.order.positioningMiles,,,去程定位空驶里程,operating_record
+input.C.outMiles,carrier,mi,evidence,base,private,carrier.operations.order.outboundMiles,,,去程重载里程,operating_record
+input.C.outHours,carrier,h,evidence,base,private,carrier.gap.outboundReeferHours,,,去程独立机时，未核实时不能复制回程值,operating_record
+input.C.gph,carrier,USgal/h,evidence,base,private,carrier.operations.order.reeferUsGalPerHour,,,车队有独立来源标记的柴油冷机耗油,carrier_declared_fuel
+input.C.extraHours,carrier,h,evidence,conditional,private,carrier.gap.extraReeferHours,,,确有未覆盖新增机时才计,operating_record
+input.C.waitBound,carrier,min,evidence,base,private,carrier.gap.unpaidWaitBound,,,本方案最坏未补偿等待的可核上界,operating_record
+input.C.options,carrier,evidence,evidence,base,private,carrier.gap.alternativeReview,,,空返可行性及同期间其他已核实替代，不预设有单,operating_record
+input.C.repositionCost,carrier,USD/trip,evidence,conditional,private,carrier.gap.repositionCost,,,考虑提前赴下一单时的净转场支出,operating_record
+input.C.sunkCancel,carrier,USD/event,evidence,conditional,private,carrier.gap.cancelExpense,,,发生取消分支时已经承担的费用,operating_record
+input.C.recovery,carrier,USD/event,evidence,conditional,private,carrier.gap.cancelRecovery,,,取消分支能实际收回的补偿与减损,operating_record
+calc.S.available,shipper,carton,calculation,derive,private,computed,available,S02.stock S02.reserved S02.bad,在库减锁定减未锁次品，与实购及请求量交叉核验,calculation
+calc.S.open,shipper,carton,calculation,derive,private,computed,open,S02.request S03.locked,同批请求减锁售量，不能为负,calculation
+calc.S.max,shipper,USD/order,calculation,derive,private,computed,offer_total,public.base public.assistFee public.waitCap,单笔订单最高承诺，三项美分加总后除以 100，与公开最高额核对,calculation
+calc.C.loaded,carrier,USD/trip,calculation,derive,private,computed,loaded_leg,C02.deadhead C02.routed C15.company C03.emptyMpg C03.loadedMpg C03.netDiesel C04.hours input.C.gph,南下行程的非油、牵引和冷机费用，不含扣项或新增服务,calculation
+calc.C.return,carrier,USD/trip,calculation,derive,private,computed,trip_sum,calc.C.loaded C22.deductions,南下基准支出含一次扣项，不含可选劳动与额外机时,calculation
+calc.C.incremental,carrier,USD/trip,calculation,derive,private,computed,trip_delta,calc.C.return C01.emptyCost,南下基准支出减同终点空返成本，保留负差,calculation
+calc.C.cycle,carrier,USD/cycle,calculation,derive,private,computed,cycle,C15.outCost calc.C.return,去程加本次南下基准支出，一个往返周期,calculation
+calc.C.emptyNet,carrier,USD/trip,calculation,derive,private,computed,negate,C01.emptyCost,统一终点且未来价值相同，空返无该段收入,calculation
+calc.C.best,carrier,USD/trip,calculation,derive,private,computed,best,calc.C.emptyNet C13.other C12.early,仅在可比且证据完整的净路径中取优，不相加，其他待核可改变排序时暂停,calculation

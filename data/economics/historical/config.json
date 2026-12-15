@@ -1,0 +1,154 @@
+{
+  "study": "01.5.4B",
+  "version": 1,
+  "synthetic": true,
+  "baseline": "2fe7b3f2141ef5ad2cce6e4d45c4d4d5870f6eec",
+  "question": "Same-order enterprise overlap, binding constraints and autonomous actions only. Prior descriptive statistics and D0 diagnostics seen. No fitting.",
+  "environment": {
+    "python": "3.12.14",
+    "node": "24.16.0",
+    "zone": "America/Los_Angeles"
+  },
+  "commands": [
+    "python data/economics/test_sensitivity.py",
+    "python data/economics/sensitivity.py --check",
+    "python data/economics/verify_economics.py --check",
+    "python data/economics/historical_feasibility.py --freeze",
+    "python data/economics/historical_feasibility.py --evaluate --freeze",
+    "python data/economics/test_historical_feasibility.py",
+    "python data/economics/historical_feasibility.py --check",
+    "python data/economics/historical_feasibility.py --evaluate --check",
+    "python data/decision/audit.py --check",
+    "npm run check",
+    "git diff --check"
+  ],
+  "design": {
+    "source": "01.5.3B synthetic/*.json and formula-map.csv. 01.5.4A partial sale and pressure points. No inferred market bids or external cost estimates.",
+    "pairKey": [
+      "asOf",
+      "scenario",
+      "runId",
+      "orderId"
+    ],
+    "splits": [
+      "2023",
+      "2024",
+      "2025+"
+    ],
+    "quantiles": "p25,p50,p75 linear (n-1)p in cents, exact",
+    "point": "feasible",
+    "demo": "2026-09-01",
+    "staticVUsd": "450",
+    "costs": "synthetic verified totals only. No added fuel. No carrier split without documented cost coverage.",
+    "clock": "local 07:00 evidence / 08:00 decision / 08:30 expiry / 09:00 private end / 13:00 pickup / +2d 13:00 delivery / +31d 17:00 settlement",
+    "D0": "Complete market only. 1000 open, reference purchase and sale. Control V via P + 450. Fixed 3B clock.",
+    "D1": "Date-specific conditional totals. Partial sale from 4A. Confirmed no shipper backup. Comparable 3B other load net vs empty. Values and permissions are simulated.",
+    "D2": "One intervention relative to D1.totals unless noted. C/E values excluded.",
+    "fuelOnly": [
+      "gala-jan",
+      "gala-feb"
+    ],
+    "lag": "Additional whole calendar days held back after report day. No substitution."
+  },
+  "scenarios": {
+    "D0.2600": {
+      "B": "2600"
+    },
+    "D0.2650": {
+      "B": "2650"
+    },
+    "D1.totals": {},
+    "D1.floor": {
+      "floor": true
+    },
+    "D1.weeklyLag": {
+      "weeklyLag": 2
+    },
+    "D1.allLag": {
+      "allLag": 1
+    },
+    "D1.records": {
+      "records": true
+    },
+    "D1.split": {
+      "split": true
+    },
+    "D2.budget": {
+      "B": "2650"
+    },
+    "D2.otherLoad": {
+      "Vc": "1400"
+    },
+    "D2.dockCost": {
+      "K": "50"
+    },
+    "D2.noSaving": {
+      "S": "0"
+    },
+    "D2.cap": {
+      "W": "100"
+    },
+    "D2.dockUnavailable": {
+      "dockUnavailable": true
+    },
+    "D2.loadUnavailable": {
+      "unavailable": true
+    },
+    "D2.locked": {
+      "lock": "all"
+    },
+    "D2.open": {
+      "lock": "none"
+    },
+    "D2.driver": {
+      "driverConflict": true
+    },
+    "D2.noAuthority": {
+      "noAuthority": true
+    },
+    "D2.expiredSale": {
+      "expiredSale": true
+    },
+    "D2.confirm": {
+      "U": "2600"
+    }
+  },
+  "inputsSha256LF": {
+    "data/decision/catalog.csv": "b5399ab28c63c77671a7d7f25540cd9ace8b2239da93c46e3c24eb010f3f3a24",
+    "data/decision/04_agent/market_as_of.csv": "76c061bda22319d451547c4d028a00ac2792eb2477737fa6c8ae71e02c29bb10",
+    "data/decision/01_market/01_freight.csv": "f8c697b2b94a75a55298a258e549b133faea9033ed2de1635c76987567249db4",
+    "data/decision/01_market/02_purchase.csv": "aff59ab258f1248dba2d159243c7f2332120f28816b127bb8ba8932cca9ec6c6",
+    "data/decision/01_market/03_sale.csv": "8adb6f9560de5c2e54645f8d0a4756453e4146a38bb46ceb78694cad8f4fbefb",
+    "data/decision/01_market/04_diesel_weekly.csv": "e0c1b302b8b3af7605ef59e77363ec84f029e029c4c7e4776a8e15dd4968cafb",
+    "data/decision/01_market/05_capacity.csv": "96e24a9bb9a0c14c7ab313538988828270e5b7c6e1cce8886bf377a9f396d313",
+    "data/decision/02_operations/inputs.template.json": "41283b840ef5d252d90d4baa961cb6c668c0b927d6687c009102eefed7ead2ca",
+    "data/decision/03_authorization/rules.template.json": "f1fdbe89194fb2e93f1a62e385cadd9e4392fa177fd14b30956c16d28b003c9e",
+    "data/scenarios/gala-jan/order.json": "8f651e3062f4af3765f84c3a9788b5ee46702500ea4d43175aba35f42c272301",
+    "data/scenarios/gala-jan/carrier/operations.json": "f8f67860b0337e4a4fd5ccca1755c9f97187dc224257a259848ea8fc5c104872",
+    "data/scenarios/gala-feb/order.json": "3e41311cfb557139ba8a828ae3f4ff065da27b780563769295cb1af645308717",
+    "data/scenarios/gala-feb/carrier/operations.json": "7e488404925a5709f7260f4fc766125c5ebba3933d1dfdc5dd8cc0e6283cb2eb",
+    "src/resource/open-resources/index.ts": "85a970904391414988fd703e66026fa011d4998e694f14df1aa664c68b1ea4b8",
+    "src/resource/open-resources/market.ts": "7b175b18e94ddfbd97e7853ef496686e6f82c67e1b62331a7ed74ee04f636ee0",
+    "src/resource/open-resources/decimal.ts": "90904133e19ab59a77e7e7346f650f007aaaab8d4f5cfba5042466a11b8ab2b3",
+    "data/economics/formula-map.csv": "01a243c681391eeae2a55db375e2fccb7b7f04579e625685c8362d3d1722b30e",
+    "data/economics/sensitivity/config.json": "1abad60e0495e9336b6d22f66f217dc31c4d215a7469c90d0471974983d33502",
+    "data/economics/sensitivity/summary.json": "62ec22d5b43dbba4620f1ea2537b4e0def91a75663cd7ce1309918c57c1e3fc3",
+    "data/economics/synthetic/terms.json": "02c415ca59facc9914f172b3178ad838b7614fa62fe4e48ddb41425960388de9",
+    "data/economics/synthetic/shipper.json": "ae507357028c9f5fb3df0b968258ef5c523d60a679b648036f27cb2e3ab5d5e0",
+    "data/economics/synthetic/carrier.json": "b0a13c1b72b0ae058e03fb94ac5d9d10a4f660ad79ee06f93926811329582115",
+    "data/economics/shipper_model.py": "4ca532f0d812674071d25b07cb8597a3a679e40812205282102c2447914d89aa",
+    "data/economics/carrier_model.py": "22c518e7345d0322487c0c59c939ec80155dce6b428c35470cb1977767797a64",
+    "data/economics/economic_common.py": "444677a1a92e2b8a916fe0af6753b65cc4c44c9b9786b9f135bf1a999d65d259",
+    "data/economics/verify_economics.py": "f4e535a013c24c0a63a6181f50ae9095f7ca97ff2ad6e8b0cf3431033e556fb8"
+  },
+  "postOnly": {
+    "source": "decision/04_agent/evaluation_only.csv",
+    "sha256LF": "bac7b699dd849f3a15418e5cc72767b55c1b7bd3ef3c404fe919c18ec8de4c5c",
+    "key": "purchase_date",
+    "lagDays": [
+      2,
+      5
+    ],
+    "subset": "five current fields, then match. Open cartons only."
+  }
+}

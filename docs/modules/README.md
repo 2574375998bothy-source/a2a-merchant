@@ -6,6 +6,8 @@
 
 [回程控制台](../../console/README.md)由接入层 / Agent Gateway 同源托管，货主列表和车队列表沿用协同层的身份过滤及角色视图。苹果回程运输场景可查阅[运行步骤、接口与职责分工](../backhaul.md)和[架构决定 ADR 015](../decisions/v0.2.md#adr-015)。
 
+合成订单见[双端入口](../scenarios.md)。按日市场和共享订单由 [Open Resources](resource/open-resources.md) 提供，车队文件由 [Protected Business Resources](resource/protected-business-resources.md) 加载。外部 [货主客户端](../../clients/shipper/index.ts) 在商家 17 个模块以外，独立测试与类型检查。
+
 | 层级 | 模块文档 | 排查问题 |
 | --- | --- | --- |
 | [01 接入层](access/README.md) | [Agent Gateway](access/agent-gateway.md) | 客户端如何把请求交给后端？ |

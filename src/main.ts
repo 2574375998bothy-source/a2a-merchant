@@ -1,14 +1,14 @@
 import { mkdirSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import type { BackhaulProposal } from './contracts.ts'
+import type { BackhaulProposal, BackhaulTerms } from './contracts.ts'
 import type { FleetPolicy } from './execution/capability-engine/index.ts'
 import type { BackhaulAgent } from './execution/merchant-agent/index.ts'
-import { backhaulData } from './resource/open-resources/index.ts'
+import { backhaulData, dataRoot, decimal } from './resource/open-resources/index.ts'
 import { backhaulGateway, demoGateway, gateway } from './access/agent-gateway/index.ts'
 import { BackhaulManager, TaskManager, type BackhaulPlanningOptions, type PlanningOptions } from './coordination/task-manager/index.ts'
 import { MemoryLogs, openDatabase } from './resource/memory-logs/index.ts'
-import { BackhaulBookings, BusinessResources } from './resource/protected-business-resources/index.ts'
+import { BackhaulBookings, BusinessResources, loadCarrierScenario } from './resource/protected-business-resources/index.ts'
 
 // One connection keeps task transitions and protected business writes atomic.
 export function createMerchant(db: DatabaseSync, clock: () => number = Date.now, options?: PlanningOptions) {
@@ -37,6 +37,37 @@ export function createBackhaul(db: DatabaseSync, options: BackhaulOptions = {}, 
     backhaulData(costModel), fleet, agent, planning)
 }
 
+export function createScenarioBackhaul(db: DatabaseSync, id: string, root = dataRoot, clock = Date.now) {
+  const { order, operations, authorization } = loadCarrierScenario(id, root)
+  const { market, runId, cartons } = order
+  const { freight, diesel } = market
+  if (!freight || !diesel || market.missing.length) {
+    throw Error('情境市场参考不完整 · ' + JSON.stringify(market.missing))
+  }
+  const { order: trip, vehicle, driver } = operations
+  const { fees, quoteValidMinutes } = authorization
+  const cents = (value: string) => decimal(value).cents('exact')
+  const rate = (dock: BackhaulTerms['dock']) => ({
+    discount: cents(authorization.discountUsd[dock]), cap: cents(fees.waitCapUsd[dock])
+  })
+  return new BackhaulManager(new MemoryLogs<BackhaulProposal>(db, clock), new BackhaulBookings(db), {
+    scenario: { runId, cartons, quoteValidMinutes,
+      docks: { flexible: rate('flexible'), reserved: rate('reserved'), guaranteed: rate('guaranteed') } },
+    lowCents: cents(freight.lowUsd), centerCents: cents(freight.referenceUsd), returnMiles: freight.miles,
+    pickup: vehicle.deadheadToPickupMiles, empty: trip.directReturnMiles, positioning: trip.positioningMiles,
+    outboundMiles: trip.outboundMiles, nonFuel: trip.costExcludingFuelUsdPerMile,
+    diesel: diesel.usdPerUsGallon, lightMpg: trip.emptyMpg, heavyMpg: trip.loadedMpg, reeferGph: trip.reeferUsGalPerHour,
+    assistCents: cents(fees.assistUsd), capCents: cents(fees.waitCapUsd.flexible),
+    freeMinutes: fees.freeMinutes, stepMinutes: fees.stepMinutes, stepCents: cents(fees.stepUsd)
+  }, {
+    outboundNetUsd: trip.outboundNetReceiptsUsd, reeferHours: trip.reeferHours,
+    alternativeContributionUsd: trip.alternativeContributionUsd, extraCostUsd: trip.backhaulDeductionsUsd,
+    cycleTargetUsd: authorization.minCycleProfitUsd, incrementalTargetUsd: authorization.minIncrementalProfitUsd,
+    operationsVerified: trip.routeVerified && trip.payloadVerified && trip.temperatureVerified && driver.scheduleVerified &&
+      driver.remainingDriveMinutes > 0 && Date.parse(vehicle.availableFrom) <= Date.parse(order.pickupAt)
+  }, 'mock', {})
+}
+
 export function createDemo(origin: string) {
   return demoGateway(origin, () => {
     const db = openDatabase(':memory:', 'backhaul')
@@ -55,21 +86,22 @@ if (import.meta.main && process.argv[2] === 'public-demo') {
   server.listen(Number(process.env.BACKHAUL_PORT ?? 4312), '127.0.0.1')
   process.once('SIGTERM', () => server.close())
   process.once('SIGINT', () => server.close())
-} else if (import.meta.main && process.argv[2] === 'backhaul') {
+} else if (import.meta.main && (process.argv[2] === 'backhaul' || process.argv[2] === 'scenario')) {
+  const scenario = process.argv[2] === 'scenario'
   const buyer = process.env.A2A_BUYER_TOKEN ?? randomUUID()
   const merchant = process.env.A2A_MERCHANT_TOKEN ?? randomUUID()
-  mkdirSync('.local', { recursive: true })
-  const temporary = process.argv.includes('--memory')
+  const temporary = scenario || process.argv.includes('--memory')
+  if (!temporary) mkdirSync('.local', { recursive: true })
   const db = openDatabase(temporary ? ':memory:' : '.local/backhaul.sqlite', 'backhaul')
   const agent = process.argv.includes('--rules') ? 'rules' : 'mock'
   const planning = process.argv.includes('--async-planning') ? {} : undefined
-  const manager = createBackhaul(db, { agent, planning })
+  const manager = scenario ? createScenarioBackhaul(db, process.argv[3]) : createBackhaul(db, { agent, planning })
   const server = backhaulGateway(manager, { buyer, merchant })
   server.listen(Number(process.env.BACKHAUL_PORT ?? 4312), '127.0.0.1', () => {
     const address = server.address()
     if (address && typeof address !== 'string') console.log('回程运输控制台 · http://127.0.0.1:' + address.port,
       temporary ? '· 临时内存库' : '· .local/backhaul.sqlite',
-      agent === 'rules' ? '· 纯规则' : planning ? '· 异步模拟' : '· 同步模拟')
+      scenario ? '· 异步合成场景 ' + process.argv[3] : agent === 'rules' ? '· 纯规则' : planning ? '· 异步模拟' : '· 同步模拟')
     if (!process.env.A2A_BUYER_TOKEN) console.log('本机临时货主令牌', buyer)
     if (!process.env.A2A_MERCHANT_TOKEN) console.log('本机临时车队令牌', merchant)
   })

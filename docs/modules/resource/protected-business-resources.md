@@ -2,6 +2,10 @@
 
 [模块手册](../README.md) / [资源层](README.md) · [公开入口](../../../src/resource/protected-business-resources/index.ts) · [模块测试](../../../src/resource/protected-business-resources/index.test.ts)
 
+## 冷链回程
+
+[loadCarrierScenario(id)](../../../src/resource/protected-business-resources/scenario.ts) 通过 Open Resources 的 `index.ts` 读取共享订单，独立校验车队车辆、排班、经营与政策文件，返回 `order`、`operations` 与 `authorization`。不加载货主私有文件。`BackhaulBookings` 按本场景班次检查占用，通过任务与版本关联报价，写入由上层事务保护。[合成数据校验](../../../src/resource/protected-business-resources/scenario.test.ts) · [双端字段与命令](../../scenarios.md)
+
 ## 调用与结果
 
 `BusinessResources` 持有注入的 SQLite 连接。`stock()` 返回当前库存，`orderId(taskId)` 返回订单 ID 或 `null`。`placeOrder(record, at)` 读取已审定版本的数量、总价和天数，在库存充足时扣减并插入订单，成功返回 `true`。

@@ -23,6 +23,10 @@ npm run backhaul:demo -- --marten
 
 默认演示自动扮演审批人，`--interactive` 由操作者逐次决定。每次使用新的内存库。需要持久化和独立身份时，`npm run backhaul:start` 启动本地 API，默认端口 4312。使用历史行情和明确的情境假设，不实际派车或支付。
 
+## 01 · 独立合成订单
+
+在根目录用 `npm run backhaul:market -- 2024-01-25` 查当期参考。`npm run backhaul:scenario -- gala-jan` 启动车队内存服务，另一终端运行 `npm run backhaul:shipper -- gala-jan` 查看货主本地限额。可改用 `gala-feb`。带地址询价、数据目录、分角色接口和复现命令见[场景手册](docs/scenarios.md)。旧演示默认入口保持不变。
+
 ## Architecture v0.2
 
 后端按六层、17 个模块组织。下表可直接打开模块说明、公开入口和测试。[文档导航](docs/README.md) · [系统调用关系](docs/architecture/v0.2.md) · [架构决策](docs/decisions/README.md) · [协作约定](AGENTS.md)

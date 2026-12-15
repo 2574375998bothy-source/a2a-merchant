@@ -1,0 +1,44 @@
+{
+  "synthetic": true,
+  "scenarioId": "gala-jan",
+  "owner": "carrier",
+  "kind": "operations",
+  "source": "gala-fixture/carrier/operations",
+  "version": "1",
+  "validFrom": "2024-01-25T00:00:00-08:00",
+  "validUntil": "2024-01-25T23:00:00-08:00",
+  "observedAt": "2024-01-25T07:00:00-08:00",
+  "vehicle": {
+    "vehicleId": "synthetic-reefer",
+    "location": "Seattle",
+    "availableFrom": "2024-01-25T07:00:00-08:00",
+    "deadheadToPickupMiles": "143"
+  },
+  "order": {
+    "runId": "SEA-YKM-LAX-20240125-gala-jan",
+    "vehicleId": "synthetic-reefer",
+    "driverId": "synthetic-driver",
+    "outboundNetReceiptsUsd": "5000",
+    "alternativeContributionUsd": "0",
+    "backhaulDeductionsUsd": "0",
+    "costExcludingFuelUsdPerMile": "1.854",
+    "emptyMpg": "9.5",
+    "loadedMpg": "7.9",
+    "reeferHours": "40",
+    "reeferUsGalPerHour": "0.8",
+    "positioningMiles": "159",
+    "outboundMiles": "1050",
+    "directReturnMiles": "1135",
+    "routeVerified": true,
+    "payloadVerified": true,
+    "temperatureVerified": true
+  },
+  "driver": {
+    "driverId": "synthetic-driver",
+    "runId": "SEA-YKM-LAX-20240125-gala-jan",
+    "remainingDriveMinutes": 580,
+    "remainingDutyMinutes": 740,
+    "nextRestAt": "2024-01-25T18:00:00-08:00",
+    "scheduleVerified": true
+  }
+}

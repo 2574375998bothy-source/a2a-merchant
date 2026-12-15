@@ -31,6 +31,11 @@ test('rounds the required rate upward and counters bids below economic threshold
   assert.equal(backhaulPlan(data, fleet, { ...terms, bidCents: 1, dock: 'flexible' }, true).offer?.baseCents, 270000)
 })
 
+test('a safe base and individual fee must not overflow the all-in wire amount', () => {
+  const unsafe = { ...data, capCents: Number.MAX_SAFE_INTEGER }
+  assert.throws(() => backhaulPlan(unsafe, fleet, { dock: 'flexible', driverAssist: false }, true), /溢出/)
+})
+
 test('unverified operations and unavailable trucks cannot yield a bookable quote', () => {
   assert.equal(backhaulPlan(data, { ...fleet, operationsVerified: false }, terms, true).offer, undefined)
   assert.equal(backhaulPlan(data, fleet, terms, false).status, 'unavailable')

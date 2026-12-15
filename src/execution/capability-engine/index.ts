@@ -80,5 +80,5 @@ export function commitOrder(current: RecordState, at: string, resources: OrderRe
 
 export {
   assessBackhaul, backhaulRun, backhaulPlan, isBackhaulTerms, validateBackhaulQuote,
-  type BackhaulAssessment, type BackhaulCandidate, type FleetPolicy
+  type BackhaulAssessment, type BackhaulCandidate, type BackhaulPricing, type FleetPricing, type FleetPolicy
 } from './backhaul.ts'

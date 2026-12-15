@@ -1,0 +1,35 @@
+{
+  "synthetic": true,
+  "scenarioId": "gala-feb",
+  "owner": "carrier",
+  "kind": "authorization",
+  "source": "gala-fixture/carrier/authorization",
+  "version": "1",
+  "validFrom": "2024-02-01T00:00:00-08:00",
+  "validUntil": "2024-02-01T23:00:00-08:00",
+  "policyId": "gala-feb-fleet",
+  "minCycleProfitUsd": "0",
+  "minIncrementalProfitUsd": "0",
+  "discountUsd": {
+    "flexible": "0",
+    "reserved": "250",
+    "guaranteed": "300"
+  },
+  "quoteValidMinutes": 15,
+  "fees": {
+    "assistUsd": "75",
+    "waitCapUsd": {
+      "flexible": "250",
+      "reserved": "100",
+      "guaranteed": "75"
+    },
+    "freeMinutes": 120,
+    "stepMinutes": 15,
+    "stepUsd": "12.50"
+  },
+  "risk": {
+    "maxUnpaidWaitMinutes": 120,
+    "minScheduleBufferMinutes": 60,
+    "maxEmptyMiles": "200"
+  }
+}

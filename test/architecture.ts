@@ -27,7 +27,7 @@ const dependencies: Record<string, string[]> = {
   'execution/merchant-agent': ['execution/capability-engine'],
   'execution/human-approver': [],
   'resource/open-resources': [],
-  'resource/protected-business-resources': [],
+  'resource/protected-business-resources': ['resource/open-resources'],
   'resource/memory-logs': [],
   'security-governance/authn-authz': [],
   'security-governance/policy-enforcement': [],
@@ -72,6 +72,33 @@ test('the shared worker is independent of pricing and the history projection use
     const source = readFileSync('src/coordination/' + file, 'utf8')
     for (const { fileName } of ts.preProcessFile(source, true, true).importedFiles) {
       assert.equal(fileName, allowed, file + ' depends on ' + fileName)
+    }
+  }
+})
+
+test('external shipper uses only public inputs, and online roles cannot import offline or peer data', () => {
+  const clients = readdirSync('clients/shipper', { recursive: true, encoding: 'utf8' })
+    .filter(f => f.endsWith('.ts')).map(f => 'clients/shipper/' + f.replaceAll('\\', '/'))
+  assert.ok(clients.includes('clients/shipper/index.ts'))
+  for (const file of [...files.map(f => 'src/' + f), ...clients].filter(f => !f.endsWith('.test.ts'))) {
+    const code = readFileSync(file, 'utf8')
+    const client = file.startsWith('clients/')
+    assert.doesNotMatch(code, /evaluation_only|later_sale_usd|later_market_date|historical_example|negotiation_events|quality\.json|experiment\.md/, file)
+    assert.doesNotMatch(code, /04_agent\/(?!market_as_of\.csv)/, file)
+    assert.doesNotMatch(code, client ? /\/carrier\// : /\/shipper\//, file)
+    if (file.startsWith('src/resource/open-resources/')) assert.doesNotMatch(code, /\/carrier\/|\/shipper\//)
+    for (const { fileName } of ts.preProcessFile(code, true, true).importedFiles) {
+      if (!client) {
+        assert.ok(!fileName.includes('clients/'), file)
+        continue
+      }
+      if (fileName.startsWith('node:')) {
+        assert.ok(['node:fs', 'node:crypto', 'node:url'].includes(fileName), file)
+        continue
+      }
+      const target = posix.join(posix.dirname(file), fileName)
+      assert.ok(target.startsWith('clients/shipper/') || target === 'src/contracts.ts' ||
+        target === 'src/resource/open-resources/index.ts', file + ' → ' + target)
     }
   }
 })

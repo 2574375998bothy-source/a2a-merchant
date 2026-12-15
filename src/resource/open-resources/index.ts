@@ -16,3 +16,6 @@ export function catalog(stock: number, services: readonly ServiceOption[] = deli
 }
 
 export { backhaulData, type BackhaulData } from './backhaul.ts'
+export { decimal } from './decimal.ts'
+export { dataRoot, marketSnapshot } from './market.ts'
+export { count, flag, loadOrderScenario, quantity, scenarioSource, text, timestamp } from './scenario.ts'

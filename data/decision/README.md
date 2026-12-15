@@ -76,4 +76,10 @@ python data/research/gala/analyze.py --check
 python data/decision/build.py --check
 ```
 
-最后一条去掉 `--check` 后重建 12 份派生文件，不改源数据、数据目录或两个私有模板。[质量记录](quality.json)列出覆盖期、缺失项和排除原因。后端演示继续读取原有历史快照和研究测算，未自动加载本目录。
+最后一条去掉 `--check` 后重建 12 份派生文件，不改源数据、数据目录或两个私有模板。[质量记录](quality.json)列出覆盖期、缺失项和排除原因。
+
+## 01 订单场景与独立审计
+
+旧回程演示继续读取原有历史快照和研究测算。[显式合成模式](../../docs/scenarios.md)只从此目录读取目录单位、当期市场列和五张来源表。经营和授权样例分别位于 `data/scenarios/<id>/shipper/` 和 `data/scenarios/<id>/carrier/`。两端通过 `order.json` 核对同一订单。私有空模板仍用于描述采集口径。
+
+离线运行 `python data/decision/audit.py --check` 核对[实验说明](experiment.md)。首次基准有 136 行，其中 110 行完整、26 行缺失，按采购日与事后售价实际匹配 108 行。数据更新先说明差异，再执行 `python data/decision/audit.py` 更新实验记录。禁止将事后对照导入运行端。

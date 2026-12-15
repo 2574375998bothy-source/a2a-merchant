@@ -114,6 +114,40 @@ export type Room = {
   closedAt: string | null
 }
 
+// Online data contains only public observations and the booking request. Decimal
+// text keeps the source precision until the two parties settle their own limits.
+export type Observation = { reportDate: string; ageDays: number }
+export type MarketField = 'purchase' | 'sale' | 'freight' | 'diesel' | 'capacity'
+export type MarketGap = {
+  field: MarketField
+  reason: 'no_snapshot' | 'not_reported' | 'outside_window' | 'missing_source'
+  reportDate?: string
+  ageDays?: number
+}
+export type MarketSnapshot = {
+  asOf: string
+  purchase?: Observation & { usdPerCarton: string }
+  sale?: Observation & { usdPerCarton: string }
+  diesel?: Observation & { usdPerUsGallon: string; frequency: 'weekly' }
+  capacity?: Observation & { level: number }
+  freight?: Observation & {
+    lane: 'return'; unit: 'USD/truck'; miles: number
+    lowUsd: string; highUsd: string; rangeMidUsd: string; referenceUsd: string
+    basis: 'mostly' | 'range'; mostlyLowUsd?: string; mostlyHighUsd?: string
+    reportedMidpointUsd?: string
+  }
+  missing: MarketGap[]
+}
+
+export type ScenarioSource = {
+  synthetic: true; scenarioId: string; source: string; version: string
+  validFrom: string; validUntil: string
+}
+export type OrderScenario = ScenarioSource & {
+  decisionAt: string; runId: string; cartons: number; cargo: string; lane: string
+  pickupAt: string; deliveryAt: string; temperatureF: number; market: MarketSnapshot
+}
+
 // One cold-chain truck, USD cents. Commercial terms are deliberately separate from buyer economics.
 export type BackhaulTerms = {
   dock: 'flexible' | 'reserved' | 'guaranteed'

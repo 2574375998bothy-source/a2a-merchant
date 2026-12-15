@@ -32,3 +32,4 @@ export class BusinessResources {
 }
 
 export { BackhaulBookings } from './backhaul.ts'
+export { loadCarrierScenario } from './scenario.ts'

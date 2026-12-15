@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "scenarioId": "gala-feb",
+  "owner": "shipper",
+  "kind": "authorization",
+  "source": "gala-fixture/shipper/authorization",
+  "version": "1",
+  "validFrom": "2024-02-01T00:00:00-08:00",
+  "validUntil": "2024-02-01T23:00:00-08:00",
+  "policyId": "gala-feb-buy",
+  "minLotProfitUsd": "500",
+  "maxAllInFreightUsd": "2900",
+  "payment": {
+    "mayAutoPay": false,
+    "automaticLimitUsd": "0",
+    "approverRole": "sim-finance"
+  },
+  "risk": {
+    "maxRevenueLossPct": "1.5",
+    "maxUncommittedCartons": 0,
+    "maxAccessorialsUsd": "350"
+  }
+}

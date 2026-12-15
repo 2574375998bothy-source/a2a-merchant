@@ -3,11 +3,10 @@ import {
   Fault, fields, identifier, type Actor, type BackhaulProposal, type BackhaulTask, type BackhaulTerms
 } from '../../contracts.ts'
 import {
-  assessBackhaul, backhaulRun, isBackhaulTerms, validateBackhaulQuote, type FleetPolicy
+  assessBackhaul, backhaulRun, isBackhaulTerms, validateBackhaulQuote, type FleetPricing, type BackhaulPricing
 } from '../../execution/capability-engine/index.ts'
 import { proposeBackhaul, type BackhaulAgent } from '../../execution/merchant-agent/index.ts'
 import { reviewNote } from '../../execution/human-approver/index.ts'
-import type { BackhaulData } from '../../resource/open-resources/index.ts'
 import type { BackhaulBookings } from '../../resource/protected-business-resources/index.ts'
 import type { MemoryLogs } from '../../resource/memory-logs/index.ts'
 import { auditEntry } from '../../security-governance/audit/index.ts'
@@ -36,13 +35,13 @@ export class BackhaulManager {
   readonly #memory: MemoryLogs<BackhaulProposal>
   readonly #rooms: SessionRoom
   readonly #bookings: BackhaulBookings
-  readonly #data: BackhaulData
-  readonly #fleet: FleetPolicy
+  readonly #data: BackhaulPricing
+  readonly #fleet: FleetPricing
   readonly #agent: BackhaulAgent
   readonly #planner?: ReturnType<typeof backhaulPlanner>
 
   constructor(memory: MemoryLogs<BackhaulProposal>, bookings: BackhaulBookings,
-              data: BackhaulData, fleet: FleetPolicy, agent: BackhaulAgent = 'mock', planning?: BackhaulPlanningOptions) {
+              data: BackhaulPricing, fleet: FleetPricing, agent: BackhaulAgent = 'mock', planning?: BackhaulPlanningOptions) {
     this.#memory = memory
     this.#rooms = new SessionRoom(memory)
     this.#bookings = bookings
@@ -60,7 +59,8 @@ export class BackhaulManager {
   stop() { this.#planner?.stop() }
 
   #assess(terms: BackhaulTerms, expiresAt: string) {
-    return assessBackhaul(this.#data, this.#fleet, terms, this.#bookings.available(backhaulRun), expiresAt)
+    const runId = this.#data.scenario?.runId ?? backhaulRun
+    return assessBackhaul(this.#data, this.#fleet, terms, this.#bookings.available(runId), expiresAt)
   }
 
   #history(actor: Actor, id: string, version: number) {
@@ -144,7 +144,8 @@ export class BackhaulManager {
         const existing = current?.roomId ?? contextId
         const room = existing ? this.#rooms.resume(actor, existing, now) : this.#rooms.create(actor, now)
         const roomId = room.id
-        const expiresAt = new Date(Math.min(now + 15 * 60_000, Date.parse(room.expiresAt))).toISOString()
+        const minutes = this.#data.scenario?.quoteValidMinutes ?? 15
+        const expiresAt = new Date(Math.min(now + minutes * 60_000, Date.parse(room.expiresAt))).toISOString()
         this.#quote(actor, taskId, roomId, version + 1, terms, expiresAt, now)
       } else if (action === 'confirm' || action === 'approve') {
         const offer = current?.proposal.plan.offer

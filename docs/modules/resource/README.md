@@ -10,6 +10,8 @@
 | [Protected Business Resources](protected-business-resources.md) | `BusinessResources` 管库存核减、订单落库与订单标识查询。 |
 | [Memory & Logs](memory-logs.md) | `openDatabase`、`MemoryLogs` 管数据库初始化、事务、会话、任务、版本、事件和请求回执。 |
 
+合成订单新增 `marketSnapshot` 与 `loadOrderScenario`。受保护业务资源通过公开资源入口复用公共场景，再用 `loadCarrierScenario` 取得车队一侧。货主通过自己的客户端加载另一侧。见[场景字段与分工](../../scenarios.md)。
+
 ## 数据归属与事务
 
 | 事实 | 存放位置 | 负责写入 |

@@ -6,11 +6,14 @@
   "engines": { "node": ">=24.12" },
   "scripts": {
     "backhaul:demo": "node test/backhaul-demo.ts",
+    "backhaul:market": "node src/resource/open-resources/market.ts",
+    "backhaul:scenario": "node src/main.ts scenario",
+    "backhaul:shipper": "node clients/shipper/index.ts",
     "backhaul:console": "node src/main.ts backhaul --memory --async-planning",
     "backhaul:start": "node src/main.ts backhaul",
-    "backhaul:test": "node --test src/execution/capability-engine/backhaul.test.ts src/execution/merchant-agent/backhaul.test.ts \"test/backhaul*.test.ts\"",
+    "backhaul:test": "node --test src/execution/capability-engine/backhaul.test.ts src/execution/merchant-agent/backhaul.test.ts \"src/resource/*/scenario.test.ts\" \"clients/shipper/*.test.ts\" \"test/backhaul*.test.ts\"",
     "start": "node src/main.ts",
-    "test": "node --test \"src/*/*/*.test.ts\" \"test/*.test.ts\"",
+    "test": "node --test \"src/*/*/*.test.ts\" \"clients/shipper/*.test.ts\" \"test/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "check:architecture": "node --test test/architecture.ts",
     "check": "npm run typecheck && npm run check:architecture && npm test"

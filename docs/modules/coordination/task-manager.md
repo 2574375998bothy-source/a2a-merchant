@@ -26,6 +26,8 @@
 
 ## 冷链回程
 
+[订单场景](../../scenarios.md)下占用检查、异步复核、审批及预订使用同一场景班次。报价时限来自车队合成授权，受会话截止约束。旧例继续使用固定班次和 15 分钟报价时限。
+
 [BackhaulManager](../../../src/coordination/task-manager/backhaul.ts) 对每次新的 `start` 和 `revise` 计算当前候选和附条件候选。货主提交完整条款才能采纳建议。批准和确认都重新核价、比对原始报价事件的候选标识。确认还要求同任务、同版本和同一候选的批准。重放、审批及确认均不重新请求决策。
 
 `createBackhaul(db, { planning: {} })` 使用异步模拟模型。可注入 `planning.decide(input, signal)` 返回 `Promise<string>`，输出契约见 [Merchant Agent](../execution/merchant-agent.md)。省略 `planning` 保留同步调用。`agent: 'rules'` 始终同步处理。控制台和持久化服务的启动方式见[回程场景](../../backhaul.md)。

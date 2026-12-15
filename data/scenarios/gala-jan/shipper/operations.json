@@ -1,0 +1,37 @@
+{
+  "synthetic": true,
+  "scenarioId": "gala-jan",
+  "owner": "shipper",
+  "kind": "operations",
+  "source": "gala-fixture/shipper/operations",
+  "version": "1",
+  "validFrom": "2024-01-25T00:00:00-08:00",
+  "validUntil": "2024-01-25T23:00:00-08:00",
+  "observedAt": "2024-01-25T07:00:00-08:00",
+  "inventory": {
+    "lotId": "gala-jan-lot",
+    "warehouseId": "synthetic-wa",
+    "onHandCartons": 1050,
+    "reservedCartons": 30,
+    "unusableUnreservedCartons": 20
+  },
+  "purchase": {
+    "lotId": "gala-jan-lot",
+    "purchasedCartons": 1000,
+    "unitCostUsd": "27.675",
+    "netGoodsCostUsd": "27675.000",
+    "includedServices": [
+      "cooling",
+      "palletizing"
+    ]
+  },
+  "order": {
+    "lotId": "gala-jan-lot",
+    "shipmentId": "gala-jan",
+    "requestedCartons": 1000,
+    "confirmedSaleCartons": 1000,
+    "confirmedNetSaleUsd": "32500",
+    "unsoldExpectedNetRevenueUsd": "0",
+    "additionalHandlingCostUsd": "500"
+  }
+}

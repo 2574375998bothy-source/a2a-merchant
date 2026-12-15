@@ -17,6 +17,8 @@
 
 ## 冷链回程候选
 
+合成模式按 `BackhaulPricing.scenario` 提供班次、箱数、月台折扣和等候封顶。`FleetPricing` 支持合成十进制经营输入及原版整数美分参数。两种模式共用一个核价过程，分段油耗保留分数，最低价向上到美分，内部展示的成本另行取整。见[参数和精度示例](../../scenarios.md)。
+
 [assessBackhaul(data, fleet, terms, available, expiresAt)](../../../src/execution/capability-engine/backhaul.ts) 沿用 `backhaulPlan` 的核价规则。返回的 `plan` 保留货主本次提交的月台、协助要求和出价所对应的报价。`candidates` 里只有这组条款可以提交车队审批。其他候选需要货主进一步承诺月台条件，并通过 `revise` 生成新版本。
 
 | 货主本轮承诺 | 当前候选 `approval` | 需另行承诺的候选 `needs_revision` |

@@ -26,13 +26,26 @@
 
 ## 冷链回程
 
-[BackhaulManager](../../../src/coordination/task-manager/backhaul.ts) 对每次新的 `start` 和 `revise` 调用 `assessBackhaul` 与 `proposeBackhaul`。本轮条款、可审批报价和可选建议写入同一版本。货主采纳建议时仍需提交完整条款。批准和确认都重新核价、比对原始报价事件的候选标识。确认另查同任务、同版本和同一候选的批准事件。重放、审批及确认均不调用模拟模型。详情见[回程场景](../../backhaul.md)。
+[BackhaulManager](../../../src/coordination/task-manager/backhaul.ts) 对每次新的 `start` 和 `revise` 计算当前候选和附条件候选。货主提交完整条款才能采纳建议。批准和确认都重新核价、比对原始报价事件的候选标识。确认还要求同任务、同版本和同一候选的批准。重放、审批及确认均不重新请求决策。
+
+`createBackhaul(db, { planning: {} })` 使用异步模拟模型。可注入 `planning.decide(input, signal)` 返回 `Promise<string>`，输出契约见 [Merchant Agent](../execution/merchant-agent.md)。省略 `planning` 保留同步调用。`agent: 'rules'` 始终同步处理。控制台和持久化服务的启动方式见[回程场景](../../backhaul.md)。
+
+| 阶段 | 回程任务的行为 |
+| --- | --- |
+| 受理 | 班次不可用或调度未核实，直接返回 `unavailable`。其余异步请求原子保存条款、候选标识集合、作业、事件和回执，返回 `planning`，不交付本轮报价 |
+| 领取 | [回程规划器](../../../src/coordination/task-manager/backhaul-planner.ts) 校验领取标识、版本、状态、会话和有效期。重算所有候选，从 Shared Context 获取同任务的前 8 轮摘要 |
+| 决策 | [共用执行器](../../../src/coordination/task-manager/worker.ts) 在事务外调用模拟模型，每实例最多同时等待 4 个作业。默认单次 30 秒、最多 2 次，配置同下方商品规划。回调收到中止信号后应停止工作 |
+| 回写 | 再核对领取权、版本、会话、原有效期及全部候选。运力被占用时返回 `unavailable`。即使只有附条件方案改变，也进入 `planning_failed`，允许改约或取消。成功写入同版报价和 `planning_finished` 事件后进入 `awaiting_approval` |
+| 回退 | 超时和异常在次数上限内重试，耗尽次数后用当前条件的纯规则建议。非法模型响应立即回退。回退仍需审批，保留原报价期限 |
+| 撤回与恢复 | 改约或取消先删除旧作业，提交后中止本机回调。停机调用 `stop()` 释放领取且不消耗该次尝试。异常退出后可在租约到期时恢复。必须用同一持久库和异步模式重启 |
+
+调用 `await manager.settle()` 可等待当前实例的活跃决策结束，不能替代其他实例的租约等待。测试见[跨模块恢复与故障验证](../../../test/backhaul-planning.test.ts)。
 
 ## 修订与恢复
 
 `revise` 只需提交至少一个有效需求字段。例如 v2 仅传入 `budget`，生成的 v3 会继承 v2 的数量和交期。也可提交 `{ "requestId": "restore-4", "version": 3, "restoreVersion": 1 }`，以同一任务 v1 的需求创建 v4。它沿用当前办理路径并按最新资源重新评估，不能复用旧报价、审批或有效期。原始字段组合用于幂等比较，同一请求重放不会在更新后的需求上重复应用。
 
-## 异步选择
+## 通用商品异步选择
 
 运行 `npm start -- --async-planning` 可用本地规则验证。默认启动仍同步选择。程序调用时，向 `createMerchant(db, clock, options)` 传入第三个参数以启用异步模式。空对象使用按交期排序的首个可行特例。
 

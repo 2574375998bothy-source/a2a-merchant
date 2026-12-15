@@ -64,6 +64,18 @@ test('the local merchant selector only imports local modules and contract types'
   }
 })
 
+test('the shared worker is independent of pricing and the history projection uses only contracts', () => {
+  for (const [file, allowed] of [
+    ['task-manager/worker.ts', '../../resource/memory-logs/index.ts'],
+    ['shared-context/backhaul.ts', '../../contracts.ts']
+  ]) {
+    const source = readFileSync('src/coordination/' + file, 'utf8')
+    for (const { fileName } of ts.preProcessFile(source, true, true).importedFiles) {
+      assert.equal(fileName, allowed, file + ' depends on ' + fileName)
+    }
+  }
+})
+
 test('modules use declared dependencies through public entries, with no circular imports', () => {
   const edges = new Map<string, Set<string>>()
   for (const file of files) {

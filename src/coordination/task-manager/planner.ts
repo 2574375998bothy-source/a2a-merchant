@@ -7,6 +7,7 @@ import type { BusinessResources } from '../../resource/protected-business-resour
 import { auditEntry } from '../../security-governance/audit/index.ts'
 import type { SessionRoom } from '../session-room/index.ts'
 import { buildContext, type DecisionContext } from '../shared-context/index.ts'
+import { PlanningWorker, planningLimits, type TimedWork } from './worker.ts'
 
 type Option = { candidateId: string; service: string; total: number; days: number }
 export type PlanningOptions = {
@@ -15,10 +16,18 @@ export type PlanningOptions = {
   maxAttempts?: number
 }
 
-type Work = { job: Claim; context: DecisionContext; choices: Option[]; timeout: number; deadline: number }
-type Result = Option | 'timeout' | 'error' | 'invalid'
+type Work = TimedWork & { context: DecisionContext; choices: Option[] }
+type Choice = Option | 'invalid'
 const worker = { role: 'merchant', id: 'planner' } as const
-const parallelism = 4
+
+async function select({ context, choices }: Work, signal: AbortSignal,
+                      decide: PlanningOptions['decide']): Promise<Choice> {
+  if (!decide || !choices.length) return choices[0] ?? 'invalid'
+  const choice = await decide(structuredClone(context), structuredClone(choices), signal)
+  const selected = typeof choice === 'string' ? choices.find(c => c.candidateId === choice)
+    : typeof choice === 'number' && Number.isInteger(choice) ? choices[choice] : undefined
+  return selected ?? 'invalid'
+}
 
 // Snapshot and claim in one transaction, run the selector outside SQLite, then
 // re-evaluate against live facts. Accept only an ID or index from the claim snapshot.
@@ -27,12 +36,9 @@ export class Planner {
   readonly #rooms: SessionRoom
   readonly #business: BusinessResources
   readonly #services: () => readonly ServiceOption[]
-  readonly #decide: PlanningOptions['decide']
   readonly #timeout: number
   readonly #limit: number
-  readonly #active = new Map<Claim, { controller: AbortController; done: Promise<void> }>()
-  #stopped = false
-  #timer?: NodeJS.Timeout
+  readonly #worker: PlanningWorker<Work, Choice>
 
   constructor(memory: MemoryLogs, rooms: SessionRoom, business: BusinessResources, options: PlanningOptions,
               services: () => readonly ServiceOption[]) {
@@ -40,13 +46,13 @@ export class Planner {
     this.#rooms = rooms
     this.#business = business
     this.#services = services
-    this.#decide = options.decide
-    this.#timeout = options.timeoutMs ?? 30_000
-    this.#limit = options.maxAttempts ?? 2
-    if (!Number.isInteger(this.#timeout) || this.#timeout < 1 || this.#timeout > 900_000 ||
-        !Number.isInteger(this.#limit) || this.#limit < 1 || this.#limit > 5) {
-      throw new RangeError('Invalid planning timeout or attempt limit')
-    }
+    const { timeout, limit } = planningLimits(options)
+    this.#timeout = timeout
+    this.#limit = limit
+    const { decide } = options
+    this.#worker = new PlanningWorker<Work, Choice>(memory, now => this.#take(now),
+      (work, signal) => select(work, signal, decide),
+      ({ job }, result, now) => this.#finish(job, result.ok ? result.value : result.reason, now))
   }
 
   #log(job: Claim, at: string, type: string, label: string) {
@@ -116,7 +122,7 @@ export class Planner {
     this.#memory.jobs.remove(job.id)
   }
 
-  #finish(job: Claim, result: Result, now: number) {
+  #finish(job: Claim, result: Choice | 'timeout' | 'error', now: number) {
     const task = this.#valid(job, now)
     if (!task) return
     const at = new Date(now).toISOString()
@@ -144,75 +150,7 @@ export class Planner {
     this.#memory.jobs.remove(job.id)
   }
 
-  async #run(work: Work, controller: AbortController) {
-    const { job, context, choices, timeout } = work
-    const { signal } = controller
-    if (signal.aborted) return
-    const deadline = setTimeout(() => controller.abort(), timeout)
-    let result: Result
-    try {
-      if (this.#decide && choices.length) {
-        const aborted = new Promise<undefined>(resolve => {
-          signal.addEventListener('abort', () => resolve(undefined), { once: true })
-        })
-        const choice = await Promise.race([this.#decide(context, structuredClone(choices), signal), aborted])
-        const selected = typeof choice === 'string' ? choices.find(c => c.candidateId === choice)
-          : typeof choice === 'number' && Number.isInteger(choice) ? choices[choice] : undefined
-        result = signal.aborted ? 'timeout' : selected ?? 'invalid'
-      } else {
-        result = choices[0] ?? 'invalid'
-      }
-    } catch {
-      result = signal.aborted ? 'timeout' : 'error'
-    } finally {
-      clearTimeout(deadline)
-    }
-    // A slow callback can return before the event loop delivers the timeout.
-    if (!this.#stopped) this.#memory.atomic(now =>
-      this.#finish(job, now >= work.deadline ? 'timeout' : result, now))
-  }
-
-  // Wake only after commit. Aborting an obsolete local request is an optimization;
-  // version + claim checks also guard against remote cancellation and process loss.
-  wake() {
-    if (this.#stopped) return
-    clearTimeout(this.#timer)
-    try {
-      for (const [job, active] of this.#active) {
-        if (!this.#memory.jobs.owns(job)) active.controller.abort()
-      }
-      while (this.#active.size < parallelism) {
-        const next = this.#memory.atomic(now => this.#take(now))
-        if (next === undefined) return
-        if (typeof next === 'number') {
-          this.#timer = setTimeout(() => this.wake(), next).unref()
-          return
-        }
-        const controller = new AbortController()
-        const done = Promise.resolve().then(() => this.#run(next, controller))
-          .catch(() => console.error('规划结果未能持久化，将在租约到期后恢复'))
-          .finally(() => {
-            this.#active.delete(next.job)
-            this.wake()
-          })
-        this.#active.set(next.job, { controller, done })
-      }
-    } catch {
-      console.error('暂时无法读取规划队列，稍后重试')
-      this.#timer = setTimeout(() => this.wake(), 1000).unref()
-    }
-  }
-
-  async settle() {
-    while (this.#active.size) await Promise.all([...this.#active.values()].map(a => a.done))
-  }
-
-  stop() {
-    this.#stopped = true
-    clearTimeout(this.#timer)
-    for (const [job, active] of this.#active) {
-      active.controller.abort()
-      this.#memory.atomic(now => this.#memory.jobs.release(job, now, true))
-    }
-  }
+  wake() { this.#worker.wake() }
+  settle() { return this.#worker.settle() }
+  stop() { this.#worker.stop() }
 }

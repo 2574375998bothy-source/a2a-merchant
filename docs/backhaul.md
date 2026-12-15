@@ -13,12 +13,24 @@
 | 命令 | 可验证的结果 |
 |---|---|
 | `npm run backhaul:demo -- --merchant` | 在本机并排复盘双方私有测算。货主响应看不到车队成本和审批备注 |
+| `npm run backhaul:demo -- --sync` | 同步模拟模型，核对同一批条款与异步模式的报价一致性 |
 | `npm run backhaul:demo -- --rules` | 切回纯规则。货主自行提出月台条件，车队只按本轮条件还价或建议送审 |
 | `npm run backhaul:demo -- --interactive` | 车队操作者先后审核 V2、V4。输入 y 批准，其他输入拒绝并停止 |
 | `npm run backhaul:demo -- --loss` | 少卖出 10 箱，预算降至 2,140 美元，预约方案超预算，取消询价 |
 | `npm run backhaul:demo -- --delay` | 两个载货段的冷机分别多运行 6 小时，V4 总价上限升到 2,550.36 美元，货主退出 |
 | `npm run backhaul:demo -- --marten` | 采用 [Marten 2026 上半年混合车队估算](../data/research/README.md)，非油料每英里 2.255538 美元。整趟保本需回程基础费 3,382.79，超出预算，未预订 |
 | `npm run backhaul:test` | 检查候选核价、模拟决策与回退、身份、并发订车、持久化和控制台 HTTP 接口 |
+
+## 异步询价和多轮谈判
+
+`npm run backhaul:console` 和 `npm run backhaul:demo` 默认采用异步模拟。持久化模式请用 `npm run backhaul:start -- --async-planning`，重启也使用同一命令，以继续处理待办。原 `npm run backhaul:start` 保留同步接口，不会领取未完成的异步作业。`--rules` 始终使用同步规则。
+
+1. `start` 和 `revise` 仍发送完整条件。异步模式下若有可行候选，首次响应为 `planning`。本轮尚无 `offer`，货主可改约或取消，车队不能批准。
+2. 轮询 `GET /a2a/tasks/{id}`，从 `artifacts[0].parts[0].data` 读取业务状态和版本。A2A 的 `TASK_STATE_WORKING` 同时适用于评估中和待审批。请按 `availableActions` 操作。评估期间更换版本就应停止等待旧结果。
+3. `history` 按时间顺序包含同任务前 8 轮的条款、已发布金额、相邻价差、建议采纳情况和审核结果。当前报价单独放在顶层。完整事件保留在 `events`。货主改约后旧审批失效。
+4. 模型等待超时或异常可重试，次数耗尽时回退到规则。运力失效会返回 `unavailable`，候选发生变化会返回 `planning_failed`。两个状态均可重新询价或取消。详见[异步规划与恢复](modules/coordination/task-manager.md)。
+
+重复同一笔询价可验证记忆。首轮使用灵活到仓、自行卸货、出价留空。连续两次用新消息标识提交相同条款的 `revise`，车队将依次建议预约月台、保证月台和补充出价。重放相同消息标识只返回该任务的当前视图。
 
 ## 读取和采纳车队建议
 

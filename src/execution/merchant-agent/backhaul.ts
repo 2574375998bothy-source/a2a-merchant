@@ -1,6 +1,6 @@
-import type { BackhaulAdvice, BackhaulDecision, BackhaulProposal } from '../../contracts.ts'
+import type { BackhaulAdvice, BackhaulDecision, BackhaulProposal, BackhaulRound } from '../../contracts.ts'
 import type { BackhaulAssessment, BackhaulCandidate } from '../capability-engine/index.ts'
-import { mockProvider, type BackhaulAgent, type BackhaulProvider } from './provider.ts'
+import { mockProvider, type BackhaulAgent, type BackhaulModelInput } from './provider.ts'
 
 type Action = Exclude<BackhaulAdvice['action'], 'escalate' | 'reject'>
 type Choice = { action: Action; candidate: BackhaulCandidate }
@@ -38,20 +38,20 @@ function validate(raw: string, current: BackhaulCandidate, alternatives: Backhau
   }
 }
 
-function choose(provider: BackhaulProvider, current: BackhaulCandidate,
-                alternatives: BackhaulCandidate[]): Choice | Fallback {
-  let raw: string
-  try {
-    raw = provider.decide({
-      bidCents: current.terms.bidCents, current: option(current), alternatives: alternatives.map(option)
-    })
-  } catch (error) {
-    return error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'provider_error'
+function currentCandidate({ candidates, plan }: BackhaulAssessment) {
+  const current = candidates.find(c => c.outcome === 'approval')
+  if (!current || current.selection.candidateId !== plan.selection?.candidateId) {
+    throw new Error('回程报价缺少匹配的当前候选')
   }
-  try {
-    return validate(raw, current, alternatives) ?? 'invalid_output'
-  } catch {
-    return 'invalid_output'
+  return current
+}
+
+export function backhaulModelInput(assessment: BackhaulAssessment, version: number,
+                                   history: BackhaulRound[]): BackhaulModelInput {
+  const current = currentCandidate(assessment)
+  return {
+    version, history: structuredClone(history), bidCents: current.terms.bidCents, current: option(current),
+    alternatives: assessment.candidates.filter(c => c.outcome === 'needs_revision').map(option)
   }
 }
 
@@ -71,8 +71,9 @@ function adviceFor({ action, candidate }: Choice): BackhaulAdvice {
   return { action, message: `${intro}，基础运费 ${usd(offer.baseCents)}，仍需车队批准。` }
 }
 
-// Only a local, synchronous selector runs here. No I/O or external model calls in a write transaction.
-export function proposeBackhaul(assessment: BackhaulAssessment, agent: BackhaulAgent = 'mock'): BackhaulProposal['plan'] {
+// Revalidate against freshly assessed candidates without invoking the provider a second time.
+export function resolveBackhaul(assessment: BackhaulAssessment,
+                                outcome: 'rules' | { raw: string } | { failure: Fallback }): BackhaulProposal['plan'] {
   const { plan, candidates, blockedBy } = assessment
   function result(advice: BackhaulAdvice, source: BackhaulDecision['source'], fallbackReason?: Fallback) {
     const decision = { action: advice.action, source, ...(fallbackReason && { fallbackReason }) }
@@ -81,18 +82,35 @@ export function proposeBackhaul(assessment: BackhaulAssessment, agent: BackhaulA
   if (blockedBy) {
     return result({ action: blockedBy === 'unverified' ? 'escalate' : 'reject', message: plan.reason }, 'rules')
   }
-  const current = candidates.find(c => c.outcome === 'approval')
-  if (!current || current.selection.candidateId !== plan.selection?.candidateId) {
-    throw new Error('回程报价缺少匹配的当前候选')
-  }
+  const current = currentCandidate(assessment)
   const bid = current.terms.bidCents
   const basic: Choice = {
     action: bid !== undefined && bid >= current.offer.baseCents ? 'accept' : 'counter_offer',
     candidate: current
   }
-  if (agent === 'rules') return result(adviceFor(basic), 'rules')
-  const decision = choose(agent === 'mock' ? mockProvider : agent, current,
-    candidates.filter(c => c.outcome === 'needs_revision'))
-  if (typeof decision === 'string') return result(adviceFor(basic), 'fallback', decision)
-  return result(adviceFor(decision), 'mock')
+  if (outcome === 'rules') return result(adviceFor(basic), 'rules')
+  if ('failure' in outcome) return result(adviceFor(basic), 'fallback', outcome.failure)
+  let choice: Choice | undefined
+  try {
+    choice = validate(outcome.raw, current, candidates.filter(c => c.outcome === 'needs_revision'))
+  } catch {
+    // Untrusted JSON is discarded. Never persist the response or exception.
+  }
+  return choice ? result(adviceFor(choice), 'mock') : result(adviceFor(basic), 'fallback', 'invalid_output')
+}
+
+// Compatibility path for fast, synchronous local fixtures only.
+export function proposeBackhaul(assessment: BackhaulAssessment, agent: BackhaulAgent = 'mock',
+                                version = 1, history: BackhaulRound[] = []): BackhaulProposal['plan'] {
+  if (assessment.blockedBy || agent === 'rules') return resolveBackhaul(assessment, 'rules')
+  const input = backhaulModelInput(assessment, version, history)
+  let raw: string
+  try {
+    raw = (agent === 'mock' ? mockProvider : agent).decide(input)
+  } catch (error) {
+    return resolveBackhaul(assessment, {
+      failure: error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'provider_error'
+    })
+  }
+  return resolveBackhaul(assessment, { raw })
 }

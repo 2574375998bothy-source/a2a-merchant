@@ -6,7 +6,7 @@ import type { FleetPolicy } from './execution/capability-engine/index.ts'
 import type { BackhaulAgent } from './execution/merchant-agent/index.ts'
 import { backhaulData } from './resource/open-resources/index.ts'
 import { backhaulGateway, gateway } from './access/agent-gateway/index.ts'
-import { BackhaulManager, TaskManager, type PlanningOptions } from './coordination/task-manager/index.ts'
+import { BackhaulManager, TaskManager, type BackhaulPlanningOptions, type PlanningOptions } from './coordination/task-manager/index.ts'
 import { MemoryLogs, openDatabase } from './resource/memory-logs/index.ts'
 import { BackhaulBookings, BusinessResources } from './resource/protected-business-resources/index.ts'
 
@@ -16,10 +16,14 @@ export function createMerchant(db: DatabaseSync, clock: () => number = Date.now,
 }
 
 // Scenario assumptions, never read from a buyer's message or represented as public market facts.
-type BackhaulOptions = Partial<FleetPolicy> & { costModel?: 'atri' | 'marten_26h1'; agent?: BackhaulAgent }
+type BackhaulOptions = Partial<FleetPolicy> & {
+  costModel?: 'atri' | 'marten_26h1'
+  agent?: BackhaulAgent
+  planning?: BackhaulPlanningOptions
+}
 
 export function createBackhaul(db: DatabaseSync, options: BackhaulOptions = {}, clock = Date.now) {
-  const { costModel, agent, ...overrides } = options
+  const { costModel, agent, planning, ...overrides } = options
   const fleet: FleetPolicy = {
     outboundNetCents: 500000, reeferHours: 40, alternativeContributionCents: 0,
     extraCostCents: 0, cycleTargetCents: 0, operationsVerified: true, ...overrides
@@ -30,7 +34,7 @@ export function createBackhaul(db: DatabaseSync, options: BackhaulOptions = {}, 
     throw new Error('请检查回程演示参数')
   }
   return new BackhaulManager(new MemoryLogs<BackhaulProposal>(db, clock), new BackhaulBookings(db),
-    backhaulData(costModel), fleet, agent)
+    backhaulData(costModel), fleet, agent, planning)
 }
 
 if (import.meta.main && process.argv[2] === 'backhaul') {
@@ -40,15 +44,21 @@ if (import.meta.main && process.argv[2] === 'backhaul') {
   const temporary = process.argv.includes('--memory')
   const db = openDatabase(temporary ? ':memory:' : '.local/backhaul.sqlite', 'backhaul')
   const agent = process.argv.includes('--rules') ? 'rules' : 'mock'
-  const server = backhaulGateway(createBackhaul(db, { agent }), { buyer, merchant })
+  const planning = process.argv.includes('--async-planning') ? {} : undefined
+  const manager = createBackhaul(db, { agent, planning })
+  const server = backhaulGateway(manager, { buyer, merchant })
   server.listen(Number(process.env.BACKHAUL_PORT ?? 4312), '127.0.0.1', () => {
     const address = server.address()
     if (address && typeof address !== 'string') console.log('回程运输控制台 · http://127.0.0.1:' + address.port,
-      temporary ? '· 临时内存库' : '· .local/backhaul.sqlite')
+      temporary ? '· 临时内存库' : '· .local/backhaul.sqlite',
+      agent === 'rules' ? '· 纯规则' : planning ? '· 异步模拟' : '· 同步模拟')
     if (!process.env.A2A_BUYER_TOKEN) console.log('本机临时货主令牌', buyer)
     if (!process.env.A2A_MERCHANT_TOKEN) console.log('本机临时车队令牌', merchant)
   })
-  server.on('close', () => db.close())
+  server.on('close', () => {
+    manager.stop()
+    db.close()
+  })
   process.once('SIGINT', () => server.close())
   process.once('SIGTERM', () => server.close())
 } else if (import.meta.main) {

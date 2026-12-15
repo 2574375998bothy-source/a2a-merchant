@@ -19,10 +19,11 @@
 ### 模拟模型边界
 
 - `createBackhaul(db, { agent: 'mock' })` 默认使用[本地模拟模型](../../../src/execution/merchant-agent/provider.ts)。`agent: 'rules'` 只按原条件建议送审或还价。两个模式均不联网，不需要模型密钥。
-- 可注入同步的 `BackhaulProvider.decide(input)` 做故障测试。输入仅含货主基础运费出价、当前选项及可选的月台方案。每个选项包含候选标识、月台、司机协助和公开费用。模型拿到独立副本，不接收底价、成本、订单、凭证、审批备注或货主预算。
+- `backhaulModelInput` 提供当前版本、出价、当前选项、可选的月台方案和[最近 8 轮记录](../coordination/shared-context.md)。每个选项包含候选标识、月台、司机协助和公开费用。模型拿到独立副本，不接收底价、成本、订单、凭证、审批备注或货主预算。
+- 模拟模型会跳过相同条件下已给过的同价月台建议。连续三次按灵活到仓、自行卸货且不出价询问，将依次得到预约月台、保证月台、补充出价三种建议。修改出价后重新比较。历史批准不会自动生效。
 - 返回值为最多 512 个字符的 JSON 字符串，仅允许 `action` 和 `candidateId`。动作必须匹配候选类别与出价条件。程序从原候选重新读取条款和金额并生成文案。模型没有自填价格、承诺月台、批准或下单的入口。
-- 格式或决策无效、模型异常、模拟超时分别记录 `invalid_output`、`provider_error`、`timeout`，当次回退到纯规则。车队从 `internal.decision` 查看动作、来源和可选的回退类别。原始应答和异常文本不入库。
-- 当前选择器在本地写事务内同步运行，只允许快速、无副作用的测试实现。超时测试用 `TimeoutError` 模拟。真实网络超时、重试和事务外异步规划留给下一阶段。
+- 格式或决策无效直接回退，异步调用异常和超时在重试耗尽后回退。车队从 `internal.decision` 查看动作、来源和可选的回退类别 `invalid_output`、`provider_error` 或 `timeout`。原始应答和异常文本不入库。
+- 异步模式由 [Task Manager](../coordination/task-manager.md) 在事务外执行 `planning.decide(input, signal)`，再调用 `resolveBackhaul` 对照最新候选校验输出。兼容模式可注入同步的 `BackhaulProvider.decide(input)`，只适合快速且无副作用的本地模拟。
 
 ## 通用商品委派
 

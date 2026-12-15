@@ -2,6 +2,8 @@
 
 ## 手工验证
 
+默认采用异步模拟。发起询价和改约后会先返回评估中，报价发布后才显示审批操作。要测试停机恢复，改用 `npm run backhaul:start -- --async-planning` 并以同一命令重启。纯规则可用 `npm run backhaul:console -- --rules`。
+
 在项目根目录运行 `npm run backhaul:console`。打开终端中的本机地址，分别连接货主和车队。可用 `BACKHAUL_PORT` 更换端口。若已设置 `A2A_BUYER_TOKEN` 或 `A2A_MERCHANT_TOKEN`，对应角色使用设定值，终端不会打印该值。
 
 | 轮次 | 货主填写的条件 | 基础运费出价（美元） | 服务端总价上限 | 本轮操作 |
@@ -19,8 +21,8 @@
 - 货主请求带 `A2A-Version: 1.0`。`GET /a2a/tasks` 返回当前身份的任务，`POST /a2a/message:send` 送出 start、revise、confirm、cancel。后续操作传 taskId、contextId 和 version。前端将美元文本转为整数美分，报价、版本和操作权限取自后端。
 - 车队调用 `GET /api/tasks` 和 `POST /api/tasks/{id}/review`。待审列表来自 availableActions，车队底价、整趟测算和内部备注只在车队响应中。要求修改不会把私有备注当成给货主的消息发送。
 - `GET /.well-known/agent-card.json` 提供服务卡片。可见页面每 3 秒轮询任务列表，同页提交后立即刷新另一侧。网络异常会提示错误。写请求在响应丢失后使用相同请求标识重试一次。两次都失败时先刷新核对，再决定是否重提。
-- 路线是场景示意，报价来自后端历史数据及演示参数。动态仅展示任务事件。后端没有公开实时车载定位、完整安全日志或经营策略编辑接口，页面不再生成这些记录。协商历史显示事件和版本，金额按当前版本展示。
+- 路线是场景示意，报价来自后端历史数据及演示参数。页面显示当前建议，协商记录在前 8 轮的询价或改约事件下标明当时的月台、总价上限、可计算的价差及建议采纳情况。无报价的版本不补金额。
 
 ## 回归
 
-`npm run check` 包含接入层模块测试与 Node HTTP 适配器测试。已安装 Python Playwright 和 Chromium 时，还可运行 `python test/backhaul-browser.py`。该脚本启用随机本机端口、独立内存库和一次性测试凭证，退出时关闭测试服务。
+`npm run check` 包含接入层模块测试与 Node HTTP 适配器测试。已安装 Python Playwright 和 Chromium 时，可分别运行 `python test/backhaul-browser.py --async-planning` 和 `python test/backhaul-browser.py`。脚本启用随机本机端口、独立内存库和一次性测试凭证，退出时关闭测试服务。

@@ -11,6 +11,8 @@
     guaranteed: t('保证月台', 'Guaranteed dock', 'Dok terjamin')
   })[key]
   const status = task => ({
+    planning: t('评估中', 'Evaluating', 'Menilai'),
+    planning_failed: t('请重新询价', 'New quote needed', 'Minta harga baharu'),
     awaiting_approval: t('待车队审批', 'Fleet review', 'Semakan armada'),
     awaiting_confirmation: t('待货主确认', 'Awaiting shipper', 'Menunggu pengirim'),
     completed: t('已预订', 'Booked', 'Ditempah'),
@@ -57,12 +59,22 @@
       <button class="b s" data-out>${t('断开','Disconnect','Putuskan')}</button></div>`
   }
 
+  function priorQuote(task, event) {
+    if (event.type !== 'start' && event.type !== 'revise') return ''
+    const round = task.history?.find(r => r.version === event.version)
+    if (round?.maxCents == null) return ''
+    const change = round.deltaMaxCents
+    const delta = change == null ? '' : ` (${change > 0 ? '+' : ''}${money(change)})`
+    const adopted = round.adoptedSuggestion ? ' · ' + t('已采纳建议','Suggestion adopted','Cadangan diterima') : ''
+    return `<small>${dock(round.terms.dock)} · ${t('总价上限','Maximum total','Jumlah maksimum')} ${money(round.maxCents)}${delta}${adopted}</small>`
+  }
+
   function history(tasks) {
     const events = tasks.flatMap(task => task.events.map((event, i) => ({ task, event, i })))
       .sort((a,b) => b.event.at.localeCompare(a.event.at) || b.i - a.i)
     return events.length ? `<div class="live-log">${events.map(({task,event:e}) => `<div>
       <time>${time(e.at)}</time><span>${esc(task.id.slice(0,8))} · V${e.version}</span>
-      <strong>${esc(e.label)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</strong></div>`).join('')}</div>`
+      <strong>${esc(e.label)}${priorQuote(task,e)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</strong></div>`).join('')}</div>`
       : `<p class="muted">${t('暂无协商记录','No events yet','Tiada rekod')}</p>`
   }
 
@@ -83,6 +95,7 @@
         ${line(t('基础运费底价','Base floor','Tambang minimum'),money(internal.floorCents))}
         ${line(t('整趟预计结余','Cycle balance','Baki perjalanan'),money(internal.balanceCents))}</div>` : ''}
       <p>${esc(task.reason)}</p>
+      ${task.advice && o ? `<small data-advice>${t('车队建议','Fleet suggestion','Cadangan armada')} · ${esc(task.advice.message)}</small>` : ''}
       ${o && ['awaiting_approval','awaiting_confirmation'].includes(task.status) ? `<small>${t('有效期至','Expires','Tamat')} ${time(task.expiresAt)}</small>` : ''}
       ${booking ? `<div class="live-private"><strong>${t('模拟预订凭证','Simulated booking','Tempahan simulasi')} · V${booking.version}</strong><code>${esc(booking.id)}</code><code>${esc(booking.runId)}</code></div>` : ''}`
   }
@@ -367,6 +380,7 @@
       if (epoch===p.epoch) {
         p.busy = false
         render(p)
+        if (p.tasks.some(x => x.status === 'planning')) sync(p)
       }
     }
   }

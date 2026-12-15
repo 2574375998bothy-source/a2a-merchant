@@ -256,3 +256,4 @@ export class TaskManager {
 export type Merchant = Omit<TaskManager, 'settle' | 'stop'>
 
 export { BackhaulManager } from './backhaul.ts'
+export type { BackhaulPlanningOptions } from './backhaul-planner.ts'

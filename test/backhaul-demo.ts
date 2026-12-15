@@ -3,22 +3,33 @@ import type { BackhaulTask } from '../src/contracts.ts'
 import { backhaulData } from '../src/resource/open-resources/index.ts'
 import { localBackhaul } from './backhaul-client.ts'
 
-const usd = (cents: number) => '$' + (cents / 100).toFixed(2)
+const usd = (cents: number) => (cents < 0 ? '-$' : '$') + (Math.abs(cents) / 100).toFixed(2)
 const flags = new Set(process.argv.slice(2))
 const data = backhaulData()
 const lost = flags.has('--loss') ? 10 : 0
 const budget = (1000 - lost) * data.saleCents - 1000 * (data.purchaseCents + 100)
 const costModel = flags.has('--marten') ? 'marten_26h1' : 'atri'
 const agent = flags.has('--rules') ? 'rules' : 'mock'
-const client = await localBackhaul({ costModel, reeferHours: flags.has('--delay') ? 46 : 40, agent })
+const planning = agent === 'mock' && !flags.has('--sync') ? {} : undefined
+const client = await localBackhaul({ costModel, reeferHours: flags.has('--delay') ? 46 : 40, agent, planning })
 const prompt = flags.has('--interactive') ? createInterface({ input: process.stdin, output: process.stdout }) : null
 const answers = prompt?.[Symbol.asyncIterator]()
 
-function show(task: BackhaulTask) {
-  const q = task.offer!
+async function quote(request: Promise<BackhaulTask>) {
+  const pending = await request
+  if (pending.status === 'planning') console.log('  V' + pending.version, '· 异步评估中，等待车队报价')
+  const task = await client.waitForQuote(pending)
+  const q = task.offer
+  if (!q) throw new Error(task.reason)
+  const prior = task.history?.at(-1)
+  if (prior?.maxCents !== undefined) {
+    console.log('  历史', task.history!.length, '轮 · 上轮最高支付', usd(prior.maxCents),
+      '· 本轮变化', usd(q.maxCents - prior.maxCents), prior.review === 'approve' ? '· 上轮批准已失效' : '')
+  }
   console.log('V' + task.version, '基础运费', usd(q.baseCents), '协助', usd(q.assistCents),
     '等候上限', usd(q.waitCapCents), '最高支付', usd(q.maxCents), '·', task.reason)
   if (task.advice) console.log('  车队建议 ·', task.advice.action, task.advice.message)
+  return task
 }
 
 // The shipper alone knows the warehouse commitment and spending limit.
@@ -57,10 +68,8 @@ async function demo() {
   console.log('Merchant Agent ·', agent === 'mock' ? '本地模拟模型' : '纯规则')
   console.log('非油料成本参考 ·', costModel === 'atri' ? 'ATRI 全行业均值' : 'Marten 2026 上半年混合车队')
   console.log('货主私有 · 1,000 箱 Gala，预留 $1/箱，损耗', lost, '箱，最高总支出', usd(budget))
-  let task = await client.send({ action: 'start', dock: 'flexible', driverAssist: false })
-  show(task)
-  task = await reviseDock(task, 'reserved')
-  show(task)
+  let task = await quote(client.send({ action: 'start', dock: 'flexible', driverAssist: false }))
+  task = await quote(reviseDock(task, 'reserved'))
   if (task.offer!.maxCents > budget) {
     await client.send({ action: 'cancel' }, task)
     console.log('预约方案仍超预算，货主退出，未预订。')
@@ -69,11 +78,9 @@ async function demo() {
   if (!await review(task)) return
   const approved = task
   console.log('  仓库提出新增司机协助，货主继续协商。')
-  task = await client.send({ action: 'revise', ...approved.terms, driverAssist: true }, approved)
-  show(task)
+  task = await quote(client.send({ action: 'revise', ...approved.terms, driverAssist: true }, approved))
   console.log('  V2 批准不能沿用。货主保证月台，提议等候封顶 $75。')
-  task = await reviseDock(task, 'guaranteed')
-  show(task)
+  task = await quote(reviseDock(task, 'guaranteed'))
   if (task.offer!.maxCents > budget) {
     await client.send({ action: 'cancel' }, task)
     console.log('最终方案超预算，货主退出，未预订。')

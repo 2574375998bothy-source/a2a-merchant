@@ -3,9 +3,12 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
+
+asynchronous = "--async-planning" in sys.argv
 
 
 def check(browser, url, buyer, merchant):
@@ -55,6 +58,7 @@ def check(browser, url, buyer, merchant):
     errors[:] = [err for err in errors if "net::ERR_FAILED" not in err]
     action(guest, "start").click()
     verify(1, "$2,950.00")
+    expect(guest.locator("[data-advice]")).to_contain_text("预约月台")
     guest.locator("[name=dock]").select_option("reserved")
     guest.locator("[name=bid]").fill("2450")
     action(guest, "revise").click()
@@ -77,8 +81,12 @@ def check(browser, url, buyer, merchant):
     assert booking
     expect(fleet).to_contain_text(booking)
     expect(guest.locator("form[data-key]")).to_have_count(0)
-    expect(guest.locator(".live-log > div")).to_have_count(7)
-    expect(fleet.locator(".live-log").first.locator("div")).to_have_count(7)
+    events = 15 if asynchronous else 7
+    expect(guest.locator(".live-log > div")).to_have_count(events)
+    expect(fleet.locator(".live-log").first.locator("div")).to_have_count(events)
+    expect(guest.locator(".live-log")).to_contain_text("$2,950.00")
+    expect(guest.locator(".live-log")).to_contain_text("-$400.00")
+    expect(guest.locator(".live-log")).to_contain_text("已采纳建议")
     if os.environ.get("CONSOLE_SCREENSHOT"):
         page.set_viewport_size({"width": 1650, "height": 1230})
         page.locator("#console").evaluate("el => el.scrollTop = 0")
@@ -134,7 +142,7 @@ def separate_roles(browser, url, buyer, merchant):
 if __name__ == "__main__":
     tokens = {"A2A_BUYER_TOKEN": uuid4().hex, "A2A_MERCHANT_TOKEN": uuid4().hex}
     with subprocess.Popen(
-        ["node", "src/main.ts", "backhaul", "--memory"],
+        ["node", "src/main.ts", "backhaul", "--memory"] + (["--async-planning"] if asynchronous else []),
         cwd=Path(__file__).resolve().parents[1],
         env={**os.environ, **tokens, "BACKHAUL_PORT": "0"},
         stdout=subprocess.PIPE, text=True, encoding="utf-8"

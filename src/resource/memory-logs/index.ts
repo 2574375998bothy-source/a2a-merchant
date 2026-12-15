@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import {
   Fault, type Actor, type AuditEntry, type AuditWrite, type Proposal, type RecordState,
-  type Room, type Status, type BackhaulProposal
+  type Room, type Status, type BackhaulHistoryRow, type BackhaulProposal
 } from '../../contracts.ts'
 import { transaction } from './database.ts'
 import { PlanningJobs } from './jobs.ts'
@@ -107,11 +107,31 @@ export class MemoryLogs<P extends Proposal | BackhaulProposal = Proposal> {
     return { ...state, proposal: JSON.parse(snapshot) }
   }
 
+  // Eight prior rounds plus one predecessor for the first visible price change.
+  // Select public facts only, never full snapshots, model outputs or review notes.
+  backhaulHistory(actor: Actor, id: string, version: number): BackhaulHistoryRow[] {
+    if (version <= 1) return []
+    const rows = this.#db.prepare(`
+      SELECT p.version, json_extract(p.snapshot, '$.terms', '$.plan.offer.baseCents',
+               '$.plan.offer.maxCents', '$.plan.advice.suggestion.terms') AS facts,
+             (SELECT e.type FROM events e WHERE e.task_id=p.task_id AND e.version=p.version
+               AND e.type IN ('approve', 'reject', 'request-revision') ORDER BY e.seq DESC LIMIT 1) AS review
+      FROM proposals p JOIN tasks t ON t.id=p.task_id JOIN rooms r ON r.id=t.room_id
+      WHERE p.task_id=? AND p.version < ? AND (?='merchant' OR r.buyer=?)
+      ORDER BY p.version DESC LIMIT 9
+    `).all(id, version, actor.role, actor.id)
+    return rows.reverse().map(row => {
+      const [terms, baseCents, maxCents, suggestedTerms] = JSON.parse(String(row.facts))
+      return { version: Number(row.version), terms, baseCents, maxCents, suggestedTerms, review: row.review }
+    })
+  }
+
   events(actor: Actor, record: Pick<RecordState, 'id' | 'version'>): AuditEntry[] {
     return this.#db.prepare(`
       SELECT e.type, e.label, e.actor, e.at, e.version, e.task_status,
              CASE WHEN ?='merchant' THEN e.note END AS note,
-             CASE WHEN e.version < ? AND ?='merchant' THEN p.snapshot END AS snapshot,
+             CASE WHEN e.version < ? AND ?='merchant' AND json_type(p.snapshot, '$.demand')='object'
+               THEN p.snapshot END AS snapshot,
              json_extract(p.snapshot, '$.demand') AS demand
       FROM events e LEFT JOIN proposals p
         ON p.task_id=e.task_id AND p.version=e.version

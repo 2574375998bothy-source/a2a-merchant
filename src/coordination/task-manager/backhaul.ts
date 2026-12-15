@@ -14,7 +14,8 @@ import { auditEntry } from '../../security-governance/audit/index.ts'
 import { assertRole } from '../../security-governance/authn-authz/index.ts'
 import { assertAction } from '../../security-governance/policy-enforcement/index.ts'
 import { SessionRoom } from '../session-room/index.ts'
-import { backhaulView } from '../shared-context/index.ts'
+import { backhaulView, buildBackhaulHistory } from '../shared-context/index.ts'
+import { backhaulPlanner, candidateIds, type BackhaulPlanningOptions } from './backhaul-planner.ts'
 import { change } from './inputs.ts'
 
 function termsOf(input: Record<string, unknown>): BackhaulTerms {
@@ -38,15 +39,49 @@ export class BackhaulManager {
   readonly #data: BackhaulData
   readonly #fleet: FleetPolicy
   readonly #agent: BackhaulAgent
+  readonly #planner?: ReturnType<typeof backhaulPlanner>
 
   constructor(memory: MemoryLogs<BackhaulProposal>, bookings: BackhaulBookings,
-              data: BackhaulData, fleet: FleetPolicy, agent: BackhaulAgent = 'mock') {
+              data: BackhaulData, fleet: FleetPolicy, agent: BackhaulAgent = 'mock', planning?: BackhaulPlanningOptions) {
     this.#memory = memory
     this.#rooms = new SessionRoom(memory)
     this.#bookings = bookings
     this.#data = data
     this.#fleet = fleet
     this.#agent = agent
+    if (planning && agent !== 'rules') {
+      this.#planner = backhaulPlanner(memory, this.#rooms, (terms, expiry) => this.#assess(terms, expiry), agent, planning)
+      this.#planner.wake()
+    }
+  }
+
+  async settle() { await this.#planner?.settle() }
+
+  stop() { this.#planner?.stop() }
+
+  #assess(terms: BackhaulTerms, expiresAt: string) {
+    return assessBackhaul(this.#data, this.#fleet, terms, this.#bookings.available(backhaulRun), expiresAt)
+  }
+
+  #history(actor: Actor, id: string, version: number) {
+    return buildBackhaulHistory(this.#memory.backhaulHistory(actor, id, version))
+  }
+
+  #quote(actor: Actor, id: string, roomId: string, version: number, terms: BackhaulTerms,
+         expiresAt: string, now: number) {
+    const assessment = this.#assess(terms, expiresAt)
+    const at = new Date(now).toISOString()
+    this.#memory.jobs.remove(id)
+    if (this.#planner && !assessment.blockedBy) {
+      this.#memory.saveProposal(id, roomId, version, {
+        terms, expiresAt, pendingCandidateIds: candidateIds(assessment),
+        plan: { status: 'planning', reason: '车队正在评估回程方案。', internal: assessment.plan.internal }
+      }, at)
+      this.#memory.jobs.enqueue(id, version, now)
+    } else {
+      const plan = proposeBackhaul(assessment, this.#agent, version, this.#history(actor, id, version))
+      this.#memory.saveProposal(id, roomId, version, { terms, expiresAt, plan }, at)
+    }
   }
 
   #record(actor: Actor, id: string, now: number) {
@@ -61,7 +96,8 @@ export class BackhaulManager {
 
   #read(actor: Actor, id: string, now: number): BackhaulTask {
     const record = this.#record(actor, id, now)
-    return backhaulView(actor, record, this.#memory.events(actor, record), this.#bookings.find(id))
+    return backhaulView(actor, record, this.#memory.events(actor, record), this.#bookings.find(id),
+      this.#history(actor, id, record.version))
   }
 
   get(actor: Actor, id: string) {
@@ -92,7 +128,7 @@ export class BackhaulManager {
     const version = action === 'start' ? 0 : change(data).version
     const terms = action === 'start' || action === 'revise' ? termsOf(data) : undefined
     const note = isReview ? reviewNote(data.note) : undefined
-    return this.#memory.write(actor, action, requestId, { id, contextId, version, terms, note }, now => {
+    const result = this.#memory.write(actor, action, requestId, { id, contextId, version, terms, note }, now => {
       const at = new Date(now).toISOString()
       const taskId = id ?? randomUUID()
       const current = id === undefined ? undefined : this.#record(actor, id, now)
@@ -109,9 +145,7 @@ export class BackhaulManager {
         const room = existing ? this.#rooms.resume(actor, existing, now) : this.#rooms.create(actor, now)
         const roomId = room.id
         const expiresAt = new Date(Math.min(now + 15 * 60_000, Date.parse(room.expiresAt))).toISOString()
-        const assessment = assessBackhaul(this.#data, this.#fleet, terms, this.#bookings.available(backhaulRun), expiresAt)
-        const plan = proposeBackhaul(assessment, this.#agent)
-        this.#memory.saveProposal(taskId, roomId, version + 1, { terms, plan, expiresAt }, at)
+        this.#quote(actor, taskId, roomId, version + 1, terms, expiresAt, now)
       } else if (action === 'confirm' || action === 'approve') {
         const offer = current?.proposal.plan.offer
         if (!current || !offer || !this.#bookings.available(offer.runId)) {
@@ -133,11 +167,14 @@ export class BackhaulManager {
           this.#memory.transition(taskId, 'awaiting_confirmation', '本版已批准，等待货主确认。', at)
         }
       } else {
+        if (action === 'cancel') this.#memory.jobs.remove(taskId)
         const status = action === 'cancel' ? 'cancelled' : action === 'reject' ? 'declined' : 'needs_revision'
         this.#memory.transition(taskId, status, labels[action], at)
       }
       this.#memory.event(taskId, version + (terms ? 1 : 0), auditEntry(action, labels[action], actor, requestId, at, note))
       return taskId
     }, (target, now) => this.#read(actor, target, now))
+    this.#planner?.wake()
+    return result
   }
 }

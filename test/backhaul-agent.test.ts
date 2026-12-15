@@ -44,6 +44,32 @@ test('A2A exposes a conditional suggestion, only an explicit revision changes th
   assert.equal((await client.send({ action: 'confirm' }, v2)).booking?.version, 2)
 })
 
+test('HTTP polling sees only published offers and the mock uses prior rounds to avoid repetition', async t => {
+  const client = await localBackhaul({ planning: {} })
+  t.after(() => client.close())
+  const pending = await client.send(inquiry, undefined, 'async')
+  assert.equal(pending.status, 'planning')
+  assert.equal(pending.offer, undefined)
+  assert.equal(pending.advice, undefined)
+  assert.doesNotMatch(JSON.stringify(pending), /candidateId|pendingCandidateIds|internal/)
+  const first = await client.waitForQuote(pending)
+  assert.equal(first.advice?.suggestion?.terms.dock, 'reserved')
+  const repeat = { ...inquiry, action: 'revise' }
+  const second = await client.waitForQuote(await client.send(repeat, first))
+  assert.equal(second.advice?.suggestion?.terms.dock, 'guaranteed')
+  assert.deepEqual(second.offer, first.offer)
+  const third = await client.waitForQuote(await client.send(repeat, second))
+  assert.equal(third.advice?.action, 'clarify')
+  assert.equal(third.history?.[1].adoptedSuggestion, false)
+  assert.equal(third.history?.[1].deltaMaxCents, 0)
+  const replay = await client.send(inquiry, undefined, 'async')
+  assert.deepEqual(replay, third)
+  await client.review(third)
+  const done = await client.send({ action: 'confirm' }, third)
+  assert.equal(done.booking?.version, 3)
+  assert.doesNotMatch(JSON.stringify(done), /调度复核|candidateId|floorCents|internal/)
+})
+
 test('a simulated selector can choose a different suggestion without receiving private history', t => {
   const inputs: string[] = []
   const { service, db } = fixture(t, { agent: { decide(input) {

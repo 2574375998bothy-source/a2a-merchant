@@ -15,6 +15,7 @@
 | `roomWindow` | 供已校验任务归属的会话模块读取截止与关闭时间 |
 | `atomic`、`jobs` | 在短事务内领取、释放、撤回和交付同一版本的规划结果 |
 | `taskIds`、`task` | 买家按归属查询，商家可读取本店任务 |
+| `backhaulHistory(actor, id, version)` | 查询同一回程任务在指定版本之前的最多 9 版条款、基础运费、最高总价、建议条款和审核动作 |
 | `saveProposal`、`transition` | 保存逐版快照或只更新任务当前状态 |
 | `event`、`events` | 写入和查询任务事件，候选标识仅供内部核验 |
 | `matchesSelection(id, version, candidateId)` | 比较该任务、该版本最后一次生成方案时记录的候选标识。找不到事件时返回 `false` |
@@ -26,11 +27,13 @@
 
 事件保存写入当时的任务状态，并从对应版本的方案快照读取 `plan.selection.candidateId` 写入 `events.candidate_id`。同步报价以 `start`、`delegate` 或 `revise` 事件为准。异步报价以随后的 `planning_finished` 事件为准。规划作业只能更新处于 `planning` 且尚无报价的当前版本。审批、确认和成交事件也记录当时的候选标识，便于核对是否沿用同一方案。
 
-迁移时保留旧事件中缺失的状态或候选标识为空值。核对候选时，`null` 只匹配未记录标识的事件。查询时提取历史需求用于计算差异，只有商家可取回完整旧方案和审批备注。对外交付还需经过[共享上下文](../coordination/shared-context.md)。事务内的结果组装失败也会回滚。
+迁移时保留旧事件中缺失的状态或候选标识为空值。核对候选时，`null` 只匹配未记录标识的事件。查询商品事件时提取历史需求用于计算差异，只有商家可取回完整旧商品方案和审批备注。对外交付还需经过[共享上下文](../coordination/shared-context.md)。事务内的结果组装失败也会回滚。
+
+回程记忆复用 `proposals` 与 `events`，不另建存储。查询按房间核验买家归属，按任务和版本取快照与该版本最后一次审核动作。同房间的其他任务不会合并。每版只取一行，重试和规划事件不占用额外轮次。查询额外保留一版用于计算首条可见历史的价差，再由 Shared Context 校验并输出最多 8 轮。历史查询不读取整份方案、成本或审批备注，读取回程事件也不再附带旧报价快照。
 
 ## 验证
 
-模拟结果组装异常，核对记录与回执一起撤销，同一请求可重试。[迁移测试](../../../src/resource/memory-logs/rooms.test.ts)覆盖旧审批、请求回放及升级失败回滚。[候选测试](../../../src/resource/memory-logs/selection.test.ts)覆盖重复发布、同版换选及标识丢失。重启恢复、故障注入及并发写入见[集成测试](../../../test/persistence.test.ts)。
+模拟结果组装异常，核对记录与回执一起撤销，同一请求可重试。[迁移测试](../../../src/resource/memory-logs/rooms.test.ts)覆盖旧审批、请求回放及升级失败回滚。[候选测试](../../../src/resource/memory-logs/selection.test.ts)覆盖重复发布、同版换选及标识丢失。[回程历史测试](../../../src/resource/memory-logs/backhaul.test.ts)检查任务与身份隔离、版本上限及原有商品历史的兼容性。重启恢复、故障注入及并发写入见[集成测试](../../../test/persistence.test.ts)。
 
 ```sh
 node --test "src/resource/memory-logs/*.test.ts"

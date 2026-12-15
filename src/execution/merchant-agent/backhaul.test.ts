@@ -42,6 +42,22 @@ test('the local mock responds to bids, assistance and available commitments with
   }
 })
 
+test('the same inquiry can explore another commitment without repeating suggestions from prior rounds', () => {
+  const assessment = assess(flexible)
+  const first = proposeBackhaul(assessment)
+  const history = [{ version: 1, terms: flexible, suggestedTerms: first.advice!.suggestion!.terms }]
+  assert.equal(history[0].suggestedTerms.dock, 'reserved')
+  const second = proposeBackhaul(assessment, 'mock', 2, history)
+  assert.equal(second.advice?.suggestion?.terms.dock, 'guaranteed')
+  history.push({ version: 2, terms: flexible, suggestedTerms: second.advice!.suggestion!.terms })
+  const third = proposeBackhaul(assessment, 'mock', 3, history)
+  assert.equal(third.advice?.action, 'clarify')
+  assert.equal(third.advice?.suggestion, undefined)
+  assert.deepEqual(third.offer, first.offer)
+  const revised = proposeBackhaul(assess({ ...flexible, bidCents: 245000 }), 'mock', 4, history)
+  assert.equal(revised.advice?.suggestion?.terms.dock, 'reserved')
+})
+
 test('a fixture can choose a different legal alternative but cannot mutate the engine assessment', () => {
   const assessment = assess(flexible)
   const original = structuredClone(assessment)

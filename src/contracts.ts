@@ -120,6 +120,26 @@ export type BackhaulTerms = {
   driverAssist: boolean
   bidCents?: number
 }
+// Only these fields are read from past snapshots before validating the role-neutral history.
+export type BackhaulHistoryRow = {
+  version: number
+  terms: unknown
+  baseCents: unknown
+  maxCents: unknown
+  suggestedTerms: unknown
+  review: unknown
+}
+// A previous round of this task, shared by both parties. Monetary fields are USD cents.
+export type BackhaulRound = {
+  version: number
+  terms: BackhaulTerms
+  baseCents?: number
+  maxCents?: number
+  deltaMaxCents?: number
+  suggestedTerms?: BackhaulTerms
+  review?: Review
+  adoptedSuggestion?: boolean
+}
 export type BackhaulOffer = {
   runId: string; lane: string; cartons: number; cargo: string; currency: 'USD'
   baseCents: number; assistCents: number; waitCapCents: number; maxCents: number
@@ -139,8 +159,10 @@ export type BackhaulDecision = {
 export type BackhaulProposal = {
   terms: BackhaulTerms
   expiresAt: string
+  // Frozen at enqueue, checked again on claim and publication, never sent to clients.
+  pendingCandidateIds?: string[]
   plan: {
-    status: 'awaiting_approval' | 'needs_revision' | 'unavailable'
+    status: 'planning' | 'awaiting_approval' | 'needs_revision' | 'unavailable'
     reason: string
     offer?: BackhaulOffer
     selection?: Selection
@@ -156,6 +178,7 @@ export type BackhaulRecord = Omit<RecordState, 'proposal' | 'orderId'> & { propo
 export type BackhaulTask = Omit<BackhaulRecord, 'proposal'> & {
   terms: BackhaulTerms; expiresAt: string; offer?: BackhaulOffer
   advice?: BackhaulAdvice
+  history?: BackhaulRound[]
   internal?: BackhaulProposal['plan']['internal']
   booking?: { id: string; version: number; runId: string }
   events: Omit<TaskEvent, 'previousTerms'>[]

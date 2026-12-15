@@ -1,5 +1,6 @@
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import type { BackhaulTask } from '../src/contracts.ts'
 import { createBackhaul } from '../src/main.ts'
 import { openDatabase } from '../src/resource/memory-logs/index.ts'
@@ -9,7 +10,8 @@ import { backhaulGateway } from '../src/access/agent-gateway/index.ts'
 export async function localBackhaul(policy: Parameters<typeof createBackhaul>[1] = {}) {
   const db = openDatabase(':memory:', 'backhaul')
   const tokens = { buyer: randomUUID(), merchant: randomUUID() }
-  const server = backhaulGateway(createBackhaul(db, policy), tokens)
+  const manager = createBackhaul(db, policy)
+  const server = backhaulGateway(manager, tokens)
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const address = server.address()
@@ -26,6 +28,18 @@ export async function localBackhaul(policy: Parameters<typeof createBackhaul>[1]
   }
   return {
     request,
+    async waitForQuote(task: BackhaulTask): Promise<BackhaulTask> {
+      const until = Date.now() + 65_000
+      let current = task
+      while (current.status === 'planning') {
+        if (Date.now() >= until) throw new Error('等待回程报价超时')
+        await delay(30)
+        const result = await request('buyer', '/a2a/tasks/' + task.id)
+        current = result.artifacts[0].parts[0].data
+        if (current.version !== task.version) throw new Error('等待期间报价版本已变化')
+      }
+      return current
+    },
     async send(data: object, current?: BackhaulTask, messageId: string = randomUUID()): Promise<BackhaulTask> {
       const message = { role: 'ROLE_USER', messageId, taskId: current?.id, contextId: current?.roomId,
         parts: [{ data: { version: current?.version, ...data } }] }
@@ -40,6 +54,7 @@ export async function localBackhaul(policy: Parameters<typeof createBackhaul>[1]
       const closed = once(server, 'close')
       server.close()
       await closed
+      manager.stop()
       db.close()
     }
   }

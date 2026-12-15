@@ -1,21 +1,29 @@
-import { Fault, type Actor, type AuditEntry, type Demand, type RecordState, type Task, type TaskEvent, type BackhaulRecord, type BackhaulTask } from '../../contracts.ts'
+import {
+  Fault, type Actor, type AuditEntry, type Demand, type RecordState, type Task, type TaskEvent,
+  type BackhaulRecord, type BackhaulRound, type BackhaulTask
+} from '../../contracts.ts'
 import { availableActions } from '../../security-governance/policy-enforcement/index.ts'
 import { visibleEvent, visibleTerms } from '../../security-governance/privacy-protection/index.ts'
 import { validateTask } from '../../security-governance/response-validation/index.ts'
 
-export function backhaulView(actor: Actor, record: BackhaulRecord, history: Omit<AuditEntry, 'previous'>[],
-                             booking: BackhaulTask['booking']): BackhaulTask {
+export { buildBackhaulHistory } from './backhaul.ts'
+
+export function backhaulView(actor: Actor, record: BackhaulRecord, events: Omit<AuditEntry, 'previous'>[],
+                             booking: BackhaulTask['booking'], history: BackhaulRound[] = []): BackhaulTask {
   const { proposal, ...state } = record
   const { terms, expiresAt, plan } = proposal
   const merchant = actor.role === 'merchant'
-  const advice = record.status === plan.status ? plan.advice : undefined
+  const pending = record.status === 'planning' || plan.status === 'planning'
+  const offer = pending ? undefined : plan.offer
+  const advice = !pending && record.status === plan.status ? plan.advice : undefined
   return {
-    ...state, terms, expiresAt, offer: plan.offer, booking,
+    ...state, terms, expiresAt, offer, booking,
+    ...(history.length > 0 && { history }),
     ...(advice && { advice }),
-    ...(merchant ? { internal: plan.internal } : {}),
-    events: history.map(({ type, label, actor, at, version, note }) =>
+    ...(merchant && !pending ? { internal: plan.internal } : {}),
+    events: events.map(({ type, label, actor, at, version, note }) =>
       ({ type, label, actor, at, version, ...(merchant && note ? { note } : {}) })),
-    availableActions: availableActions(actor, record.status, plan.offer?.maxCents)
+    availableActions: availableActions(actor, record.status, offer?.maxCents)
   }
 }
 

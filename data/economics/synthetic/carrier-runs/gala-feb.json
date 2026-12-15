@@ -1,0 +1,104 @@
+{
+  "synthetic": true,
+  "owner": "carrier",
+  "scenarioId": "gala-feb",
+  "runId": "SEA-YKM-LAX-20240201-gala-feb",
+  "vehicleId": "synthetic-reefer",
+  "driverId": "synthetic-driver",
+  "version": "1",
+  "source": "03A.1/synthetic-carrier-plan",
+  "observedAt": "2024-02-01T08:00:00-08:00",
+  "validFrom": "2024-02-01T07:00:00-08:00",
+  "validUntil": "2024-02-01T23:00:00-08:00",
+  "grossLb": 37800,
+  "payloadLb": 44000,
+  "minF": 30,
+  "maxF": 36,
+  "docks": {
+    "flexible": true,
+    "reserved": true,
+    "guaranteed": false
+  },
+  "next": "none",
+  "plan": [
+    {
+      "kind": "deadhead",
+      "from": "Seattle",
+      "to": "Yakima",
+      "startAt": "2024-02-01T08:00:00-08:00",
+      "endAt": "2024-02-01T11:00:00-08:00"
+    },
+    {
+      "kind": "wait",
+      "startAt": "2024-02-01T11:00:00-08:00",
+      "endAt": "2024-02-01T13:00:00-08:00"
+    },
+    {
+      "kind": "load",
+      "startAt": "2024-02-01T13:00:00-08:00",
+      "endAt": "2024-02-01T14:00:00-08:00"
+    },
+    {
+      "kind": "drive",
+      "from": "Yakima",
+      "to": "P1",
+      "startAt": "2024-02-01T14:00:00-08:00",
+      "endAt": "2024-02-01T18:00:00-08:00"
+    },
+    {
+      "kind": "rest",
+      "startAt": "2024-02-01T18:00:00-08:00",
+      "endAt": "2024-02-02T05:00:00-08:00",
+      "nextShift": {
+        "runId": "SEA-YKM-LAX-20240201-gala-feb",
+        "driverId": "synthetic-driver",
+        "remainingDriveMinutes": 600,
+        "remainingDutyMinutes": 720,
+        "nextRestAt": "2024-02-02T17:00:00-08:00"
+      }
+    },
+    {
+      "kind": "drive",
+      "from": "P1",
+      "to": "P2",
+      "startAt": "2024-02-02T05:00:00-08:00",
+      "endAt": "2024-02-02T10:00:00-08:00"
+    },
+    {
+      "kind": "wait",
+      "startAt": "2024-02-02T10:00:00-08:00",
+      "endAt": "2024-02-02T10:30:00-08:00"
+    },
+    {
+      "kind": "drive",
+      "from": "P2",
+      "to": "P3",
+      "startAt": "2024-02-02T10:30:00-08:00",
+      "endAt": "2024-02-02T15:30:00-08:00"
+    },
+    {
+      "kind": "rest",
+      "startAt": "2024-02-02T15:30:00-08:00",
+      "endAt": "2024-02-03T02:00:00-08:00",
+      "nextShift": {
+        "runId": "SEA-YKM-LAX-20240201-gala-feb",
+        "driverId": "synthetic-driver",
+        "remainingDriveMinutes": 600,
+        "remainingDutyMinutes": 720,
+        "nextRestAt": "2024-02-03T14:00:00-08:00"
+      }
+    },
+    {
+      "kind": "drive",
+      "from": "P3",
+      "to": "Los Angeles",
+      "startAt": "2024-02-03T02:00:00-08:00",
+      "endAt": "2024-02-03T07:00:00-08:00"
+    },
+    {
+      "kind": "unload",
+      "startAt": "2024-02-03T07:00:00-08:00",
+      "endAt": "2024-02-03T08:00:00-08:00"
+    }
+  ]
+}

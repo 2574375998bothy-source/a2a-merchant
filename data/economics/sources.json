@@ -1,0 +1,939 @@
+{
+  "wa": {
+    "source_class": "A",
+    "organization": "USDA AMS",
+    "name": "Shipping Point Fruit Report Yakima YA_FV110",
+    "url": "https://esmis.nal.usda.gov/publication/shipping-point-fruit-report-yakima-wa",
+    "observation_date": "2023-08-23/2026-09-02",
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "02_purchase 每行 source 指向原报，APPLES / GALA / WA Extra Fancy / cartons tray pack / 88s Fine",
+    "geographic_scope": "WA 雅基马谷及韦纳奇",
+    "business_scope": "同规格产区报价，逐行 report_date，单位 USD/carton",
+    "limitations": "符合货号与产区，报告未提供合同量与精确发布时刻。原始区间和报告链接保留在逐行索引",
+    "file": "data/decision/01_market/02_purchase.csv",
+    "raw_values": {
+      "wa": {
+        "unit": "USD/carton",
+        "raw": "@reference_usd"
+      }
+    }
+  },
+  "la": {
+    "source_class": "A",
+    "organization": "USDA AMS",
+    "name": "Los Angeles Terminal Market HC_FV010",
+    "url": "https://esmis.nal.usda.gov/publication/wholesale-market-fruit-report-los-angeles-ca",
+    "observation_date": "2023-08-28/2026-08-26",
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "03_sale 每行 source，Other Fruit / Apples / Washington Gala 88s Fine",
+    "geographic_scope": "洛杉矶",
+    "business_scope": "同规格批发市场报价，逐行 report_date",
+    "limitations": "符合销地与规格，产季未知，未按交易量加权，逐行 URL 在原表",
+    "file": "data/decision/01_market/03_sale.csv",
+    "raw_values": {
+      "la": {
+        "unit": "USD/carton",
+        "raw": "@reference_usd"
+      }
+    }
+  },
+  "change": {
+    "source_class": "B",
+    "organization": "USDA AMS",
+    "name": "同一销地报告的七日变化",
+    "url": "https://esmis.nal.usda.gov/publication/wholesale-market-fruit-report-los-angeles-ca",
+    "observation_date": "2023-08-28/2026-08-26",
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "03_sale 按 report_date 和相差整七日的前期 reference_usd 配对",
+    "geographic_scope": "洛杉矶",
+    "business_scope": "每箱报价变化绝对值",
+    "limitations": "报价变幅需要转换，不能代替销售亏损概率，缺周不跨期",
+    "file": "data/decision/01_market/03_sale.csv",
+    "raw_values": {
+      "move": {
+        "unit": "USD/carton",
+        "raw": "@abs7"
+      }
+    }
+  },
+  "freight": {
+    "source_class": "A",
+    "organization": "USDA AMS",
+    "name": "Refrigerated Truck Rates and Availability",
+    "url": "https://agtransport.usda.gov/Truck/Refrigerated-Truck-Rates-and-Availability/acar-e3r8",
+    "observation_date": "2023-08-15/2026-12-08",
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "acar-e3r8，01_freight 的 lane=return，raw_file 和 raw_records 追到原行。主流带另见 mostly",
+    "geographic_scope": "雅基马谷及韦纳奇至洛杉矶",
+    "business_scope": "同向果蔬冷藏整车现货价，含多品类",
+    "limitations": "直接观察同线路整车市场，不能视作 Gala 单品运价或承运净收。中心按已收录区间算出",
+    "file": "data/decision/01_market/01_freight.csv",
+    "raw_values": {
+      "linehaul": {
+        "unit": "USD/truck",
+        "raw": "@reference_usd"
+      },
+      "low": {
+        "unit": "USD/truck",
+        "raw": "@low_usd"
+      },
+      "high": {
+        "unit": "USD/truck",
+        "raw": "@high_usd"
+      }
+    }
+  },
+  "capacity": {
+    "source_class": "A",
+    "organization": "USDA AMS",
+    "name": "Refrigerated Truck Rates and Availability",
+    "url": "https://agtransport.usda.gov/Truck/Refrigerated-Truck-Rates-and-Availability/acar-e3r8",
+    "observation_date": "2023-08-15/2026-12-08",
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "05_capacity 按报告日及 return 筛选，availability 与 label",
+    "geographic_scope": "雅基马谷及韦纳奇至洛杉矶",
+    "business_scope": "运力等级 1 过剩至 5 紧缺",
+    "limitations": "同线路有序观察，不能换成获车概率",
+    "file": "data/decision/01_market/05_capacity.csv",
+    "raw_values": {
+      "level": {
+        "unit": "level",
+        "raw": "@availability"
+      }
+    }
+  },
+  "route": {
+    "source_class": "B",
+    "organization": "USDA AMS",
+    "name": "Refrigerated Truck Rates and Availability",
+    "url": "https://agtransport.usda.gov/Truck/Refrigerated-Truck-Rates-and-Availability/acar-e3r8",
+    "observation_date": "2023-08-15/2026-12-08",
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "01_freight 的 return 行 miles",
+    "geographic_scope": "雅基马谷及韦纳奇至洛杉矶",
+    "business_scope": "区域线路里程估计",
+    "limitations": "起终点需换为实际站点，重复周报只有一个里程值",
+    "file": "data/decision/01_market/01_freight.csv",
+    "raw_values": {
+      "loaded": {
+        "unit": "mi",
+        "raw": "@miles"
+      }
+    }
+  },
+  "diesel": {
+    "source_class": "B",
+    "organization": "EIA",
+    "name": "Weekly West Coast No 2 Diesel Retail Prices",
+    "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s=EMD_EPD2D_PTE_R50_DPG",
+    "observation_date": "2023-08-14/2026-12-07",
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "EMD_EPD2D_PTE_R50_DPG，04_diesel_weekly 逐周零售价",
+    "geographic_scope": "美国 PADD 5 含加州",
+    "business_scope": "西海岸柴油周价",
+    "limitations": "地区与实际采购不同。原网址直接访问异常，已用 EIA 同序列公开检索结果抽查 2024-01-22 的 4.504 和 01-29 的 4.508 USD/USgal，并核发布日历，未逐行重抓",
+    "file": "data/decision/01_market/04_diesel_weekly.csv",
+    "raw_values": {
+      "diesel": {
+        "unit": "USD/USgal",
+        "raw": "@usd_per_us_gallon"
+      }
+    }
+  },
+  "mostly": {
+    "source_class": "B",
+    "organization": "USDA 周报第三方整理",
+    "name": "Yakima/Wenatchee to LA",
+    "url": "https://juantorresmi.github.io/reefer-rates/yakima-wenatchee-wa-to-los-angeles/",
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "01_freight.mostly_source_id、mostly_low_usd、mostly_high_usd，周一起始日与 USDA 周二匹配",
+    "geographic_scope": "雅基马至洛杉矶",
+    "business_scope": "仅补充主流报价带，单位 USD/truck",
+    "limitations": "沿用本地已匹配的周报整理值，同源不可再计一个样本，不能推断当周已可获取",
+    "file": "data/research/mostly.csv",
+    "raw_values": null
+  },
+  "timing": {
+    "source_class": "B",
+    "organization": "EIA",
+    "name": "Gasoline and Diesel Fuel Update Holiday Release Schedule",
+    "url": "https://www.eia.gov/petroleum/gasdiesel/schedule.php",
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "首段及节假日例外表，周二约 10 am ET，政府假期顺延周三",
+    "geographic_scope": "美国",
+    "business_scope": "周一观测与发布日差异",
+    "limitations": "现行时间表不能证明每次历史实际发布时刻，须另存逐期凭据",
+    "file": null,
+    "raw_values": null
+  },
+  "scope": {
+    "source_class": "B",
+    "organization": "USDA AMS",
+    "name": "National Truck Rate Report",
+    "url": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2375/2026-11-09/1364949/ams_2375_00351.pdf",
+    "observation_date": null,
+    "publication_date": "2026-11-11",
+    "retrieved_on": "2026-12-15",
+    "locator": "首页定义，计量 USD/truck",
+    "geographic_scope": "美国",
+    "business_scope": "报告封面日期与观测周分离，现货、单目的地整车及含费说明",
+    "limitations": "单份报告解释口径，文件夹日期不代表可见时间，不能外推所有历史发布日",
+    "file": null,
+    "raw_values": null
+  },
+  "ops": {
+    "source_class": "D",
+    "organization": "本项目",
+    "name": "经营模板与因素清单",
+    "url": null,
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "01_inventory 至 05_driver_time，缺字段按 factor_id 查 decision-factors.csv",
+    "geographic_scope": "各企业独立",
+    "business_scope": "批次、运单、可行方案及其可核实差额",
+    "limitations": "仅本企业可知，需 synthetic 经营输入或由经核实的单侧输入推得。未提供真实值",
+    "file": "data/decision/02_operations/inputs.template.json",
+    "raw_values": null
+  },
+  "policy": {
+    "source_class": "D",
+    "organization": "本项目",
+    "name": "企业授权模板",
+    "url": null,
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "01_min_profit 至 05_risk_tolerance 和审批记录，缺项另需本企业决定。报价费用按 docs/scenarios.md 和单侧模拟授权的 fees 字段定义，不引用设定值",
+    "geographic_scope": "各企业独立",
+    "business_scope": "预算、折扣、授权与风险条件",
+    "limitations": "属于企业自主政策，需独立 synthetic 授权，行业均值不能替代",
+    "file": "data/decision/03_authorization/rules.template.json",
+    "raw_values": null
+  },
+  "gap": {
+    "source_class": "E",
+    "organization": "本项目",
+    "name": "未取得适用观测的研究项",
+    "url": null,
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "按 factor_id 查看 existing_source 及 research_required，补证任务见 data-gaps.md",
+    "geographic_scope": "雅基马至洛杉矶",
+    "business_scope": "需要进一步调查的参数",
+    "limitations": "未取得同场景可核证数值或转换依据，留空并复核",
+    "file": "docs/economics/decision-factors.csv",
+    "raw_values": null
+  },
+  "sizewa": {
+    "source_class": "B",
+    "organization": "USDA AMS",
+    "name": "YA_FV110 · Gala 分规格",
+    "url": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2412/2026-08-12/1344278/ams_2412_01616.pdf",
+    "observation_date": "2026-08-12",
+    "publication_date": "2026-08-12",
+    "retrieved_on": "2026-12-15",
+    "locator": "第1页 GALA，72 Fine 38.95–42.95、88 Fine 35.95–38.95、88 未注明 32.95–35.95，均取 mostly，USD/carton",
+    "geographic_scope": "华盛顿产地",
+    "business_scope": "同日同包装报价中心差",
+    "limitations": "单日横截面，未注明外观不代表降级或残值，旧例独立对照",
+    "file": "data/produce/gala.csv",
+    "raw_values": {
+      "sizewa": {
+        "unit": "USD/carton",
+        "raw": "@sizewa"
+      },
+      "appearance": {
+        "unit": "USD/carton",
+        "raw": "@appearance"
+      }
+    }
+  },
+  "sizela": {
+    "source_class": "B",
+    "organization": "USDA AMS",
+    "name": "HC_FV010 · Gala 分规格",
+    "url": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2306/2026-08-26/1347353/ams_2306_01621.pdf",
+    "observation_date": "2026-08-26",
+    "publication_date": "2026-08-26",
+    "retrieved_on": "2026-12-15",
+    "locator": "第2页 Washington Gala 72 Fine 46、88 Fine 40–42，USD/carton",
+    "geographic_scope": "洛杉矶",
+    "business_scope": "同日同等级批发价中心差",
+    "limitations": "仅两个规格，旧例独立对照，不能和不同日采购报价配成同批毛利",
+    "file": "data/produce/gala.csv",
+    "raw_values": {
+      "sizela": {
+        "unit": "USD/carton",
+        "raw": "@sizela"
+      }
+    }
+  },
+  "pack": {
+    "source_class": "B",
+    "organization": "Washington Apple Commission",
+    "name": "Our Standards",
+    "url": "https://waapple.org/standards/",
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "Sizing，40-pound carton",
+    "geographic_scope": "华盛顿州",
+    "business_scope": "规格箱计数基准",
+    "limitations": "可换算名义装量，未含托盘与实际包装毛重，非装载许可",
+    "file": "data/produce/handling.json",
+    "raw_values": {
+      "nominal": {
+        "unit": "lb/carton",
+        "raw": "@carton.standard_weight_lb"
+      }
+    }
+  },
+  "layout": {
+    "source_class": "C",
+    "organization": "American Forest & Paper Association",
+    "name": "Washington State Apples Case Scenario",
+    "url": "https://www.fibrebox.org/assets/2025/08/CaseStudy_WashingtonApples.pdf",
+    "observation_date": "2003",
+    "publication_date": "2003",
+    "retrieved_on": "2026-12-15",
+    "locator": "第1及5–6页，5箱每层共8层，旧案例",
+    "geographic_scope": "华盛顿州",
+    "business_scope": "历史瓦楞纸箱托型",
+    "limitations": "年份、设备和装车方法不同，不推断本批载重",
+    "file": "data/research/gala/costs.json",
+    "raw_values": {
+      "pallet": {
+        "unit": "carton/pallet",
+        "raw": "@carton_layout.cartons_per_pallet"
+      },
+      "gross": {
+        "unit": "lb/carton",
+        "raw": "@carton_layout.gross_carton_lb"
+      }
+    }
+  },
+  "temp": {
+    "source_class": "C",
+    "organization": "USDA AMS",
+    "name": "Protecting Perishable Foods During Transport by Truck",
+    "url": "https://www.ams.usda.gov/sites/default/files/media/Protecting%20Perishable%20Foods%20During%20Transport%20by%20Truck.pdf",
+    "observation_date": null,
+    "publication_date": "1995-09",
+    "retrieved_on": "2026-12-15",
+    "locator": "Handbook 669 第28页 Apples，2008-07 重印，30–32 °F，90–95% RH",
+    "geographic_scope": "美国",
+    "business_scope": "多数苹果品种运输条件",
+    "limitations": "旧版非指定批次，端点是温度带，非独立统计样本，不能替代托运指令",
+    "file": "data/produce/handling.json",
+    "raw_values": {
+      "tempLow": {
+        "unit": "degF",
+        "raw": "@transit_guidance.typical_fahrenheit.0"
+      },
+      "tempHigh": {
+        "unit": "degF",
+        "raw": "@transit_guidance.typical_fahrenheit.1"
+      }
+    }
+  },
+  "uc": {
+    "source_class": "C",
+    "organization": "UC Davis Postharvest Center",
+    "name": "Apple (Gala)",
+    "url": "https://postharvest.ucdavis.edu/produce-facts-sheets/apple-gala",
+    "observation_date": null,
+    "publication_date": "1997-07",
+    "retrieved_on": "2026-12-15",
+    "locator": "Optimum Temperature 0±1 °C，Maturity and Quality，快速冷却及硬度",
+    "geographic_scope": "美国",
+    "business_scope": "Gala 采后储藏条件",
+    "limitations": "旧储藏指导只解释风险，不等于运输设定或每小时折价",
+    "file": null,
+    "raw_values": null
+  },
+  "bruise": {
+    "source_class": "C",
+    "organization": "USDA",
+    "name": "Marketing Research Report 873",
+    "url": "https://ageconsearch.umn.edu/record/313640/files/mrr873.pdf#page=12",
+    "observation_date": "1965",
+    "publication_date": "1970-04",
+    "retrieved_on": "2026-12-15",
+    "locator": "表7，12次发运，每次每包装2箱，深纸浆托碰伤总数占比",
+    "geographic_scope": "华盛顿至美国东部",
+    "business_scope": "Golden Delicious 果数碰伤",
+    "limitations": "用 USDA 存档检索对照原表摘录。异品种、路线与年代，不能折作损失箱率",
+    "file": "data/research/gala/costs.json",
+    "raw_values": {
+      "bruised": {
+        "unit": "pct_fruit",
+        "raw": "@bruising.deep_pulp.3"
+      }
+    },
+    "archive_url": "https://ageconsearch.umn.edu/nanna/record/313640/files/mrr873.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0#page=13"
+  },
+  "india": {
+    "source_class": "C",
+    "organization": "NABCONS / MoFPI",
+    "name": "Post-harvest losses study",
+    "url": "https://www.mofpi.gov.in/api/documents/file/phl_study_final_report_07.12.2022_2.pdf#page=107",
+    "observation_date": "2020/2022",
+    "publication_date": "2022",
+    "retrieved_on": "2026-12-15",
+    "locator": "表6.4 苹果市场运输项，pct",
+    "geographic_scope": "印度",
+    "business_scope": "单环节损失",
+    "limitations": "按原报告表格检索结果与本地档交叉核对。非美国、非本线路，不能叠加全链损失",
+    "file": "data/research/gala/costs.json",
+    "raw_values": {
+      "stressLoss": {
+        "unit": "pct",
+        "raw": "@loss.market_transport_pct"
+      }
+    },
+    "period_url": "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2151371&lang=2&reg=48"
+  },
+  "vibration": {
+    "source_class": "C",
+    "organization": "Keyhan 等 / Packaging Technology and Science",
+    "name": "Transportation Vibration Effects on Apple Bruising",
+    "url": "https://doi.org/10.1002/pts.2840",
+    "observation_date": null,
+    "publication_date": "2024-08-02",
+    "retrieved_on": "2026-12-15",
+    "locator": "摘要，Fuji 与 Jonagold，实验振动 1、3、5 小时",
+    "geographic_scope": "实验室",
+    "business_scope": "包装及悬挂影响碰伤",
+    "limitations": "仅用于解释可能方向，无本线路损失率",
+    "file": null,
+    "raw_values": null
+  },
+  "warehouse": {
+    "source_class": "B",
+    "organization": "RISUS",
+    "name": "Cold Storage in Los Angeles",
+    "url": "https://risusllc.com/services/cold-storage",
+    "observation_date": "2026-11",
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "Rate card 和 FAQ，标准托进出、托日、每车最低、缠膜、拆并托、非营业时进场，USD",
+    "geographic_scope": "Vernon CA",
+    "business_scope": "冷库公开挂牌",
+    "limitations": "需查合同范围、库容和起算规则，2026年11月价表不能回填旧订单，非逐果包装",
+    "file": "data/research/gala/costs.json",
+    "raw_values": {
+      "inout": {
+        "unit": "USD/pallet",
+        "raw": "@storage.usd_per_standard_pallet_in_and_out"
+      },
+      "storage": {
+        "unit": "USD/pallet-day",
+        "raw": "@storage.usd_per_pallet_day"
+      },
+      "minimum": {
+        "unit": "USD/truck",
+        "raw": "@storage.minimum_usd_per_truck"
+      },
+      "consolidate": {
+        "unit": "USD/pallet",
+        "raw": "@storage.consolidation_per_pallet"
+      },
+      "wrap": {
+        "unit": "USD/pallet",
+        "raw": "7.50"
+      },
+      "after": {
+        "unit": "USD/event",
+        "raw": "250"
+      }
+    }
+  },
+  "labor": {
+    "source_class": "C",
+    "organization": "BLS",
+    "name": "Los Angeles May 2023 OEWS",
+    "url": "https://www.bls.gov/oes/2023/May/oes_31080.htm",
+    "observation_date": "2023-05",
+    "publication_date": "2024-04-03",
+    "retrieved_on": "2026-12-15",
+    "locator": "45-2041 和 53-7062 的 Mean hourly wage 列，发布见 BLS USDL-24-0628",
+    "geographic_scope": "洛杉矶都会区",
+    "business_scope": "分级分拣与手工搬运工平均工资",
+    "limitations": "较早年份，不含雇主负担、设备和外包费，非司机工资",
+    "file": "data/research/gala/costs.json",
+    "raw_values": {
+      "sortWage": {
+        "unit": "USD/h",
+        "raw": "@wage.mean_usd_hour"
+      },
+      "liftWage": {
+        "unit": "USD/h",
+        "raw": "19.80"
+      }
+    },
+    "release_url": "https://www.bls.gov/news.release/archives/ocwage_04032024.pdf#page=1"
+  },
+  "sort": {
+    "source_class": "C",
+    "organization": "USDA",
+    "name": "Marketing Research Report 230",
+    "url": "https://ageconsearch.umn.edu/record/310681/files/mrr230.pdf",
+    "observation_date": null,
+    "publication_date": "1958",
+    "retrieved_on": "2026-12-15",
+    "locator": "表8，88规格，低等级果占25%时的浮辊工效",
+    "geographic_scope": "美国",
+    "business_scope": "历史分选台",
+    "limitations": "按原报告表列与本地摘录交叉核对，仅一个历史设备工况，不能用低等级果比例当运输损耗",
+    "file": "data/research/gala/costs.json",
+    "raw_values": {
+      "throughput": {
+        "unit": "fruit/person-h",
+        "raw": "@sorting.fruit_per_worker_hour.2"
+      }
+    }
+  },
+  "inspect": {
+    "source_class": "B",
+    "organization": "USDA AMS",
+    "name": "Service Fees for Fresh Fruits and Vegetables",
+    "url": "https://www.ams.usda.gov/services/grading/fees",
+    "observation_date": null,
+    "publication_date": "2026-04-30",
+    "retrieved_on": "2026-12-15",
+    "locator": "Fresh Fruits and Vegetables 首两行，生效日 2026-10-01，公告见 fee_notice",
+    "geographic_scope": "美国",
+    "business_scope": "整批质量及状态检验或整批仅状态检验",
+    "limitations": "须先确认适用服务、批定义与附加项目，不能当作仓内逐果复检价",
+    "file": null,
+    "raw_values": {
+      "whole": {
+        "unit": "USD/lot",
+        "raw": "267"
+      },
+      "condition": {
+        "unit": "USD/lot",
+        "raw": "220"
+      }
+    },
+    "effective_date": "2026-10-01"
+  },
+  "fee_notice": {
+    "source_class": "B",
+    "organization": "USDA AMS / Federal Register",
+    "name": "2026-08399 费率公告",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-04-30/html/2026-08399.htm",
+    "observation_date": null,
+    "publication_date": "2026-04-30",
+    "retrieved_on": "2026-12-15",
+    "locator": "Fresh Fruits and Vegetables，267 / 220 USD/lot，Oct 1 2026",
+    "geographic_scope": "美国",
+    "business_scope": "费率提前公告",
+    "limitations": "观测字段为生效日，不能在生效前套用",
+    "file": null,
+    "raw_values": null,
+    "effective_date": "2026-10-01"
+  },
+  "trade": {
+    "source_class": "B",
+    "organization": "USDA AMS",
+    "name": "PACA Common Terms",
+    "url": "https://www.ams.usda.gov/rules-regulations/paca/common-terms",
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "Consignment 段，寄售关系和费用结算",
+    "geographic_scope": "美国",
+    "business_scope": "寄售与直接销售分类",
+    "limitations": "无统一佣金，需单独核约",
+    "file": null,
+    "raw_values": null
+  },
+  "delivery": {
+    "source_class": "B",
+    "organization": "USDA AMS",
+    "name": "PACA Good Delivery Guidelines",
+    "url": "https://www.ams.usda.gov/rules-regulations/paca/good-delivery",
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "FOB Good Delivery Guidelines Table 适用条件",
+    "geographic_scope": "美国",
+    "business_scope": "销售验收争议",
+    "limitations": "不能代作货运责任、赔偿金额或货损率",
+    "file": null,
+    "raw_values": null
+  },
+  "wsu": {
+    "source_class": "C",
+    "organization": "Washington State University",
+    "name": "2024 Cost and Return Estimates of Establishing, Producing, and Packing Gala Apples in Washington",
+    "url": "https://wpcdn.web.wsu.edu/cahnrs/uploads/sites/5/TB107E_2024-Gala-Enterprise-Budget.pdf",
+    "observation_date": "2024",
+    "publication_date": "2025-04",
+    "retrieved_on": "2026-12-15",
+    "locator": "TB107E 表2.1 成熟期每英亩年度 Warehouse Packing Charges 和脚注 h，925 lb/bin，18.5 箱/bin，假设9的80%出箱率",
+    "geographic_scope": "华盛顿州",
+    "business_scope": "斜 V 架果园预算，收货加装箱收费",
+    "limitations": "种植户成本预算，不能折为批发商二次包装费或20%运输损耗",
+    "file": null,
+    "raw_values": {
+      "farmPack": {
+        "unit": "USD/acre-year",
+        "raw": "25284"
+      }
+    }
+  },
+  "atri": {
+    "source_class": "B",
+    "organization": "ATRI",
+    "name": "Analysis of the Operational Costs of Trucking 2026",
+    "url": "https://truckingresearch.org/2026/07/new-atri-report-details-accelerating-costs-and-low-profitability-despite-cuts/",
+    "observation_date": "2025",
+    "publication_date": "2026-07-15",
+    "retrieved_on": "2026-12-15",
+    "locator": "新闻稿首二段，2025 年每车英里总计与非油",
+    "geographic_scope": "美国",
+    "business_scope": "行业综合运营成本",
+    "limitations": "混合车种平均，仍含大量分摊，不能直接当增量成本",
+    "file": "data/costs/vehicle.json",
+    "raw_values": {
+      "total": {
+        "unit": "USD/mi",
+        "raw": "@operating.total_usd_per_mile"
+      },
+      "nonfuel": {
+        "unit": "USD/mi",
+        "raw": "@operating.excluding_fuel_usd_per_mile"
+      }
+    }
+  },
+  "parts": {
+    "source_class": "B",
+    "organization": "FleetOwner 整理 ATRI",
+    "name": "Trucking By the Numbers 2026",
+    "url": "https://www.fleetowner.com/emissions-efficiency/article/55417694/trucking-by-the-numbers-2026-the-price-of-operating-a-fleet",
+    "observation_date": "2025",
+    "publication_date": "2026-11-10",
+    "retrieved_on": "2026-12-15",
+    "locator": "分项列表 Fuel 至 Driver Benefits，合计与 ATRI 官网交叉验证",
+    "geographic_scope": "美国",
+    "business_scope": "行业每英里平均分项",
+    "limitations": "二手分项只作组成核对，不能叠加 ATRI 总额，发布日期晚于原新闻稿",
+    "file": null,
+    "raw_values": {
+      "fuel": {
+        "unit": "USD/mi",
+        "raw": "0.482"
+      },
+      "capital": {
+        "unit": "USD/mi",
+        "raw": "0.404"
+      },
+      "repairs": {
+        "unit": "USD/mi",
+        "raw": "0.215"
+      },
+      "insurance": {
+        "unit": "USD/mi",
+        "raw": "0.106"
+      },
+      "permits": {
+        "unit": "USD/mi",
+        "raw": "0.008"
+      },
+      "tires": {
+        "unit": "USD/mi",
+        "raw": "0.050"
+      },
+      "tolls": {
+        "unit": "USD/mi",
+        "raw": "0.043"
+      },
+      "wages": {
+        "unit": "USD/mi",
+        "raw": "0.818"
+      },
+      "benefits": {
+        "unit": "USD/mi",
+        "raw": "0.210"
+      }
+    }
+  },
+  "mr": {
+    "source_class": "B",
+    "organization": "Marten Transport / SEC",
+    "name": "2026 Q2 Form 10-Q",
+    "url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926026046/mrtn20260630_10q.htm",
+    "observation_date": "2026-01-01/2026-06-30",
+    "publication_date": "2026-08-06",
+    "retrieved_on": "2026-12-15",
+    "locator": "Six Months Ended June 30, Truckload 分部费用表和运营统计。千美元 220237 减 53864，除以73762千英里。折旧32390千美元",
+    "geographic_scope": "美国为主的混合车队",
+    "business_scope": "整车分部含干货和温控",
+    "limitations": "保留处置收益抵减，平均分摊，不能反推本企业本车边际成本，也不能与 ATRI 相加",
+    "file": "data/research/marten.csv",
+    "raw_values": {
+      "marten": {
+        "unit": "USD/mi",
+        "raw": "@marten"
+      },
+      "depreciation": {
+        "unit": "USD/mi",
+        "raw": "@depreciation"
+      }
+    },
+    "filing_url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926026046/0001437749-26-026046-index.htm"
+  },
+  "mrnotes": {
+    "source_class": "B",
+    "organization": "Marten Transport / SEC",
+    "name": "2025 Form 10-K",
+    "url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926005971/mrtn20251231_10k.htm",
+    "observation_date": "2025",
+    "publication_date": "2026-02-27",
+    "retrieved_on": "2026-12-15",
+    "locator": "Item 1 驾驶员薪酬，Item 7 Supplies and maintenance，含轮胎、通行、托盘和装卸",
+    "geographic_scope": "美国为主",
+    "business_scope": "财报费用定义",
+    "limitations": "披露经营范围，无本车单价",
+    "file": null,
+    "raw_values": null,
+    "filing_url": "https://www.sec.gov/Archives/edgar/data/799167/000143774926005971/0001437749-26-005971-index.htm"
+  },
+  "mpg": {
+    "source_class": "C",
+    "organization": "U.S. DOE / ORNL",
+    "name": "2012 Vehicle Technologies Market Report",
+    "url": "https://tedb.ornl.gov/downloads/archive/2012_Vehicle_Technologies_Market_Report.pdf#page=93",
+    "observation_date": null,
+    "publication_date": "2013-02",
+    "retrieved_on": "2026-12-15",
+    "locator": "正文77页表10，引用2011 ORNL研究，平均总重34285和73248 lb，65 mph，坡度正负1%",
+    "geographic_scope": "美国",
+    "business_scope": "Class 8 轻重总重分组",
+    "limitations": "旧车辆平路样本，轻组不一定空车，高速山路实耗未知。无当前车次观测",
+    "file": "data/costs/vehicle.json",
+    "raw_values": {
+      "light": {
+        "unit": "mi/USgal",
+        "raw": "@fuel_economy.groups.0.mpg_us"
+      },
+      "heavy": {
+        "unit": "mi/USgal",
+        "raw": "@fuel_economy.groups.1.mpg_us"
+      }
+    }
+  },
+  "tru": {
+    "source_class": "B",
+    "organization": "CARB",
+    "name": "2022 Technology Assessment Non-Truck TRU",
+    "url": "https://ww2.arb.ca.gov/sites/default/files/2022-10/CARB%202022%20TRU%20Technology%20Assessment%2010-14-22.pdf",
+    "observation_date": null,
+    "publication_date": "2022-10",
+    "retrieved_on": "2026-12-15",
+    "locator": "PDF 第61页注129及注60，柴油运输冷机单位运行小时",
+    "geographic_scope": "加利福尼亚州",
+    "business_scope": "挂车运输制冷设备典型耗油",
+    "limitations": "需乘实际开机时数，非经过时长或主车油耗。未给本机观测",
+    "file": "data/costs/vehicle.json",
+    "raw_values": {
+      "gph": {
+        "unit": "USgal/h",
+        "raw": "@refrigeration.diesel_us_gal_per_operating_hour"
+      }
+    }
+  },
+  "empty": {
+    "source_class": "B",
+    "organization": "Travelmath",
+    "name": "Seattle to Los Angeles",
+    "url": "https://www.travelmath.com/drive-distance/from/Seattle%2C+WA/to/Los+Angeles%2C+CA",
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "Driving distance 路程栏",
+    "geographic_scope": "西雅图至洛杉矶",
+    "business_scope": "城市间道路估算",
+    "limitations": "未验证货车路线、具体终点或可通行时段",
+    "file": "data/decision/01_market/06_cost_references.json",
+    "raw_values": {
+      "empty": {
+        "unit": "mi",
+        "raw": "@positioning.2.road_miles"
+      }
+    }
+  },
+  "pickup": {
+    "source_class": "B",
+    "organization": "Travelmath",
+    "name": "Seattle to Yakima",
+    "url": "https://www.travelmath.com/drive-distance/from/Seattle%2C+WA/to/Yakima%2C+WA",
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "Driving distance 路程栏",
+    "geographic_scope": "西雅图至雅基马",
+    "business_scope": "城市间道路估算",
+    "limitations": "非真实定位或实际空驶里程",
+    "file": "data/decision/01_market/06_cost_references.json",
+    "raw_values": {
+      "pickup": {
+        "unit": "mi",
+        "raw": "@positioning.1.road_miles"
+      }
+    }
+  },
+  "detain": {
+    "source_class": "B",
+    "organization": "ATRI",
+    "name": "Truck Driver Detention Research",
+    "url": "https://truckingresearch.org/2024/09/new-research-documents-substantial-financial-and-safety-impacts-from-truck-driver-detention/",
+    "observation_date": "2023",
+    "publication_date": "2024-09-10",
+    "retrieved_on": "2026-12-15",
+    "locator": "新闻稿第2段，超过两小时，全部停靠39.3%，冷藏司机56.2%，第4段讨论收款",
+    "geographic_scope": "美国",
+    "business_scope": "司机自报滞留频率",
+    "limitations": "样本不是本月台，不能当作本次等待发生概率，无法推平均等待时长",
+    "file": null,
+    "raw_values": {
+      "exposure": {
+        "unit": "pct",
+        "raw": "56.2"
+      }
+    }
+  },
+  "ufS": {
+    "source_class": "B",
+    "organization": "Uber Freight",
+    "name": "Accessorial Policy for Shippers",
+    "url": "https://help.uber.com/en/freight/shipper/article/what-is-uber-freight%E2%80%99s-accessorial-policy?nodeId=87452ee8-b391-417f-ae21-2585595475fc",
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "USD 费率表及 Payment，货主向平台支付",
+    "geographic_scope": "美国",
+    "business_scope": "平台经纪服务",
+    "limitations": "以查询日网页核对，生效起点未知，不当作直签费率或车队净收",
+    "file": "data/fees/uber_freight_usd.json",
+    "raw_values": {
+      "free": {
+        "unit": "min",
+        "raw": "@shipper_charges.detention.free_minutes"
+      },
+      "step": {
+        "unit": "min",
+        "raw": "@shipper_charges.detention.round_up_minutes"
+      },
+      "charge": {
+        "unit": "USD/h",
+        "raw": "@shipper_charges.detention.usd_per_hour"
+      },
+      "cap": {
+        "unit": "USD/stop",
+        "raw": "@shipper_charges.detention.cap_usd"
+      },
+      "assist": {
+        "unit": "USD/site",
+        "raw": "@shipper_charges.driver_assist.usd_per_facility"
+      },
+      "notice": {
+        "unit": "h",
+        "raw": "@shipper_charges.truck_order_not_used.minimum_cancellation_notice_hours_to_avoid_charge"
+      },
+      "cancel": {
+        "unit": "USD/event",
+        "raw": "@shipper_charges.truck_order_not_used.reefer_usd"
+      },
+      "ach": {
+        "unit": "day",
+        "raw": "30"
+      }
+    }
+  },
+  "ufC": {
+    "source_class": "B",
+    "organization": "Uber Freight",
+    "name": "Accessorial Policy for Carriers",
+    "url": "https://help.uber.com/freight/carrier/article/what-is-uber-freight%E2%80%99s-accessorial-policy?nodeId=993f6166-3606-40af-bdbd-ab27905c0567",
+    "observation_date": null,
+    "publication_date": null,
+    "retrieved_on": "2026-12-15",
+    "locator": "USD 表及 Detention / TONU / Layover / Lumper 章节",
+    "geographic_scope": "美国",
+    "business_scope": "平台向满足条件的承运人付费",
+    "limitations": "需准时、凭证及按期报备，未确认的进位与协助费仍未知，不能视作真实成本",
+    "file": "data/fees/uber_freight_usd.json",
+    "raw_values": {
+      "grace": {
+        "unit": "min",
+        "raw": "@carrier_payments.detention.free_minutes"
+      },
+      "waitPay": {
+        "unit": "USD/h",
+        "raw": "@carrier_payments.detention.usd_per_hour"
+      },
+      "maxHours": {
+        "unit": "h",
+        "raw": "@carrier_payments.detention.max_paid_hours"
+      },
+      "filing": {
+        "unit": "h",
+        "raw": "@carrier_payments.detention.claim_deadline_hours_after_delivery"
+      },
+      "layover": {
+        "unit": "USD/day",
+        "raw": "@carrier_payments.layover.usd_per_day"
+      },
+      "tonu": {
+        "unit": "USD/event",
+        "raw": "@carrier_payments.truck_order_not_used.reefer_usd"
+      }
+    }
+  },
+  "hos": {
+    "source_class": "B",
+    "organization": "FMCSA",
+    "name": "Summary of Hours of Service Regulations",
+    "url": "https://www.fmcsa.dot.gov/regulations/hours-service/summary-hours-service-regulations",
+    "observation_date": null,
+    "publication_date": "2022-03-28",
+    "retrieved_on": "2026-12-15",
+    "locator": "Property carrying 11-hour driving / 14-hour limit，页面更新日",
+    "geographic_scope": "美国",
+    "business_scope": "一般工时条目，需核休息和累计约束",
+    "limitations": "仅一般规则边界，不能当剩余驾驶或值勤时间，须先核实适用性与例外",
+    "file": null,
+    "raw_values": null
+  },
+  "ag": {
+    "source_class": "B",
+    "organization": "FMCSA",
+    "name": "Regulatory Guidance Transportation of Agricultural Commodities",
+    "url": "https://www.fmcsa.dot.gov/hours-service/elds/regulatory-guidance-transportation-agricultural-commodities-including-livestock",
+    "observation_date": null,
+    "publication_date": "2023-11-07",
+    "retrieved_on": "2026-12-15",
+    "locator": "页面更新日，395.1(k)(1) 及150 air-mile 半径适用说明",
+    "geographic_scope": "美国",
+    "business_scope": "农产品运输例外核对",
+    "limitations": "未确定适用资格、起算地点和时段前不采用例外",
+    "file": null,
+    "raw_values": null
+  }
+}

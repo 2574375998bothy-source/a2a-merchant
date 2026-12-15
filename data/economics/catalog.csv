@@ -1,0 +1,175 @@
+parameter_id,parameter_name_zh,parameter_name_en,unit,source_class,source_id,description,rule
+S01.wa,产地每箱参考,Origin reference,USD/carton,A,wa,发货地同规格公开报价中心，核采购价差,X06
+S01.paid,采购合同净单价,Contract unit cost,USD/carton,D,ops,逐合同扣折让，区分含运与发货地报价,X06
+S01.goods,整批货款净额,Invoice net amount,USD/lot,D,ops,按合同批次及数量核对发票，不再另加单价乘积,X12
+S01.refund,停止发运可退金额,Recoverable purchase,USD/lot,D,ops,仅有退货权且可执行时作为回收,X12
+S02.bought,采购箱数,Purchased cartons,carton,D,ops,核采购合同归属和整批边界,X14
+S02.stock,在库箱数,On hand,carton,D,ops,同一批次同一观测时点,X14
+S02.reserved,已锁库存,Reserved inventory,carton,D,ops,须分离其他订单占用与本单预留,X14
+S02.bad,未锁不可用量,Unusable unreserved,carton,D,ops,装前已剔除货，与已锁量互斥,X14
+S02.request,本次订舱数量,Booked quantity,carton,D,ops,不得超可支配量，只对外给请求量,X14
+S03.locked,已签销售箱数,Committed cartons,carton,D,ops,本批已有可履行销售承诺的箱数,X04
+S03.lockShare,锁售比例,Committed share,pct,D,ops,有效签约箱数除以本次出货箱数，分母必须为正,X04
+S03.net,合同净销售收入,Net committed sales,USD/lot,D,ops,验收条件满足时按合同归属汇总净额,X05
+S03.commission,销售佣金率,Sales commission,pct,D,ops,仅按明确的寄售或经纪约定及其计费基数,X05
+S03.fee,其他交易扣费,Other selling fees,USD/lot,D,ops,只计净额未扣的交易服务,X05
+S04.la,批发每箱参考,Terminal reference,USD/carton,A,la,洛杉矶同规格一级批发报价中心，未保证采购量,X05
+S04.openShare,未锁售比例,Uncommitted share,pct,D,ops,同批销售分组完备才为锁售比例的补数,X04
+S04.openNet,未售货预计净收,Expected open sales,USD/lot,D,ops,有渠道证据的可售量乘可实现净价，已扣项须声明,X05
+S05.move,七日绝对价变,Absolute weekly change,USD/carton,B,change,同规格销地报价整七日绝对变动,X05
+S05.sizewa,产地72与88价差,Origin size spread,USD/carton,B,sizewa,同日72 Fine中心减88 Fine中心,X05
+S05.sizela,销地72与88价差,Destination size spread,USD/carton,B,sizela,同日72 Fine中心减88 Fine中心,X05
+S05.appearance,产地外观标注差,Appearance label spread,USD/carton,B,sizewa,88 Fine减未注明外观的报价中心，不能外推降级折扣,X05
+S06.stressLoss,异地运输损失对照,Foreign transit loss,pct,C,india,仅单独测试损失暴露，不与本批损失率叠用,X04
+S06.bruised,历史碰伤果比例,Historic bruised fruit,pct_fruit,C,bruise,果数口径的碰伤率，不能转成损失箱率,X04
+S06.loss,本线损失箱比例,Lane shrink rate,pct,E,gap,按出货箱数计算无法销售的损失，缺同批到货追踪,X04
+S06.bruise,本线碰伤果比例,Lane bruising rate,pct_fruit,E,gap,到货新增碰伤需与发前同口径抽样比较,X04
+S06.downgrade,降级箱比例,Downgrade rate,pct,E,gap,出货中转入折价销售且未列报废的份额,X04
+S06.discount,降级成交折让,Downgrade discount,pct,E,gap,相对同渠道正价，需同批、同时点的实际报价,X05
+S06.resale,降级成交单价,Downgraded price,USD/carton,E,gap,若已获净成交价则不再乘折让,X05
+S06.salvage,残售净值,Salvage net proceeds,USD/carton,E,gap,转加工或残售回款扣交易支出，可能为负,X04
+S06.disposal,销毁支出,Disposal expense,USD/carton,D,ops,只对确需销毁的箱数按处置合同计,X04
+S07.inout,冷库进出费,In-out handling,USD/pallet,B,warehouse,每标准托合并进出价，合同另计时重新核对,X07
+S07.storage,冷藏托日费,Cold storage,USD/pallet-day,B,warehouse,按实际计费托日,X07
+S07.minimum,每车最低费,Truck minimum,USD/truck,B,warehouse,仅作用于合同约定的保底覆盖项,X07
+S07.consolidate,拆并托费,Pallet consolidation,USD/pallet,B,warehouse,发生拆并托才计,X07
+S07.pallet,历史托装箱数,Historic pallet layout,carton/pallet,C,layout,老案例的托盘折算，必须另取仓方托型,X14
+S07.days,计费托日数,Billable pallet days,pallet-day,D,ops,按库容、托型、进出时点和计日规则核算,X07
+S07.storagePath,冷库备选净支出,Storage alternative cost,USD/lot,D,ops,含后续取货和处置的留库备选成本，和延期路径择一,X09
+S08.sortWage,分级分拣平均时薪,Sorting wage,USD/h,C,labor,分拣岗位工资基准，未含雇主其他支出,X07
+S08.throughput,旧分选台工效,Historical sorting throughput,fruit/person-h,C,sort,特定工况下逐果分选效率,X07
+S08.whole,官方整批质量与状态检验,Federal whole lot inspection,USD/lot,B,inspect,仅委托相应官方服务时按整批计,X07
+S08.condition,官方整批仅状态检验,Condition only inspection,USD/lot,B,inspect,只查状态的另选服务,X07
+S08.wrap,托盘缠膜,Pallet wrapping,USD/pallet,B,warehouse,仅缠膜，与换箱分开,X06
+S08.farmPack,果园原始包装预算,Orchard packing budget,USD/acre-year,C,wsu,含收货、装箱，单位为成熟期每英亩每年,X06
+S08.repack,重包装费,Repacking,USD/carton,E,gap,新增纸箱耗材与换箱劳动，缺适用外包价,X06
+S08.recheck,实际仓内复检费,Warehouse recheck,USD/lot,D,ops,按复检范围和工单，剔除分拣已覆盖工时,X07
+S08.handling,新增处理费合计,Additional handling,USD/lot,D,ops,综合口径需列覆盖清单，分项拆出后替换,X07
+S09.liftWage,手工装卸搬运时薪,Material mover wage,USD/h,C,labor,人工搬运工工资，非完整外包价,X08
+S09.after,非营业时进场费,After-hours gate access,USD/event,B,warehouse,营业时间外预约进场才计，不能当月台保证价,X08
+S09.dock,预约保证净成本,Dock guarantee cost,USD/site,D,ops,核可控制的时段及占位和加班净增费,X08
+S09.avoided,可免临工净支出,Avoidable labor,USD/site,D,ops,只计能实际取消的仓方人工,X08
+S09.free,平台买方免费等待,Shipper free time,min,B,ufS,计费等待起点另核,X11
+S09.step,买方等待进位,Shipper billing step,min,B,ufS,超免后按步向上计费,X11
+S09.charge,买方等候费率,Shipper detention rate,USD/h,B,ufS,货主向平台付费,X11
+S09.cap,买方等候封顶,Shipper detention cap,USD/stop,B,ufS,仅覆盖合格等候账单，需核多站适用,X11
+S09.assist,买方司机协助收费,Shipper assist price,USD/site,B,ufS,仅限约定搬托作业按设施收费,X11
+S10.deadline,最晚可验收时刻,Delivery deadline,timestamp,D,ops,带时区，按收货方有效预约确认,X14
+S10.delay,延迟销售净损失,Delayed sale loss,USD/lot,E,gap,销售推迟引起的新增折价，缺实际销售路径样本,X05
+S10.penalty,延迟交付另赔,Late delivery penalty,USD/event,D,ops,仅计约定且未在销售净额体现的赔付,X13
+S10.pickup,约定提货时刻,Pickup commitment,timestamp,D,ops,按带时区的订舱条件校验到达时刻,X14
+S11.cancelLoss,客户取消净损失,Customer cancellation loss,USD/event,D,ops,补货、转售和解约义务按互斥结局计,X13
+S11.cancel,平台冷藏车取消费,Shipper cancellation fee,USD/event,B,ufS,货主取消订车，与客户取消苹果采购分开,X13
+S11.notice,取消免收费通知期,Cancellation notice,h,B,ufS,提货前通知条件，非车队收款保证,X13
+S12.days,销售回款天数,Days to collection,day,D,ops,合同起算日至实际回款,X15
+S12.apr,融资年率,Financing APR,pct/year,D,ops,仅计实际资金缺口占用期间,X15
+S12.peak,可动用资金,Liquidity limit,USD,D,ops,按日核实融资及现金可用峰值,X15
+S12.ach,平台附加费付款时限,Platform ACH term,day,B,ufS,货主 ACH 发票账期，非苹果客户回款期,X15
+S13.target,目标批次利润,Target lot profit,USD/lot,D,policy,管理期望，与有强制力的下限分列,X10
+S13.minProfit,最低批次利润,Minimum lot profit,USD/lot,D,policy,明确留利基准和例外审批,X10
+S14.budget,全包采购上限,All-in authority,USD/order,D,policy,基础费加所有能同发的附加费最高暴露,X10
+S15.quote,可用备车全包价,Executable backup quote,USD/truck,D,ops,已确认同等服务与容量的临时替代报价,X09
+S15.expires,备选失效时点,Backup expiry,timestamp,D,ops,过期或未锁定容量时重新核实,X09
+S16.defer,改期净支出,Deferral cost,USD/lot,D,ops,后续运输、持有、改约，单独备选,X09
+S17.local,就地销售净回款,Local net sale,USD/lot,D,ops,有接盘量及报价时估值，余货另列去向,X12
+S17.exit,弃运净损失,Exit loss,USD/lot,D,ops,从当前时刻计未清义务及可回收额,X12
+S18.life,剩余可售期限,Remaining shelf life,day,D,ops,需批次质检和客户最低余期,X14
+S18.decay,每小时品质变化,Quality decay,pct/h,E,gap,温度、成熟度及时间共同影响，未找到同批受控关系,X04
+S19.level,回程区域运力,Capacity level,level,A,capacity,区域供需等级，双方引用同一组观察,X09
+S20.maxLoss,可承受收入损失,Revenue loss tolerance,pct,D,policy,需明确基准净收入和比较情境,X10
+S20.maxOpen,最大未锁数量,Open volume limit,carton,D,policy,按同批未锁箱数独立检查,X10
+S20.maxExtra,最高附加费,Accessorial authority,USD/order,D,policy,受全包预算同时限制,X10
+S21.nominal,规格标准箱重,Sizing weight,lb/carton,B,pack,规格基准，不当装车毛重,X14
+S21.tempLow,旧指引温度下界,Guide temperature low,degF,C,temp,多数品种带下界，仅敏感性,X14
+S21.tempHigh,旧指引温度上界,Guide temperature high,degF,C,temp,多数品种带上界，仅敏感性,X14
+S21.required,合同温度,Agreed temperature,degF,D,ops,按批次托运要求确认设定与容差,X14
+S22.mayPay,付款权限,Payment permission,boolean,D,policy,隔离本地预订和真实支付，保持禁付,X10
+S22.auto,单笔自主授权额度,Automatic payment limit,USD/order,D,policy,不授予付款权限，需另核用途及审批记录,X10
+S22.term,批准付款周期,Approved payment term,day,D,policy,本企业允许的合同账期及起点,X15
+C01.empty,城市间直返里程,City return miles,mi,B,empty,对照西雅图直返洛杉矶,X09
+C01.direct,实际直返里程,Verified empty miles,mi,D,ops,同一释放地点和可比终点的可行路线,X09
+C01.emptyCost,完整空返成本,Empty return cost,USD/trip,D,ops,空返人工、油耗、磨损、停车和分摊分列，仅在可行时使用,X09
+C02.pickup,接货里程参考,City pickup miles,mi,B,pickup,西雅图至雅基马城市间道路里程,X09
+C02.loaded,载货里程参考,Market lane miles,mi,B,route,市场起运区至洛杉矶,X09
+C02.deadhead,实际接货空驶,Pickup deadhead,mi,D,ops,当前位置到装货点的核实路线,X09
+C02.routed,实际载货里程,Actual loaded miles,mi,D,ops,按约定站点、车型与时间可行路线,X09
+C02.detour,接货净增程,Net detour,mi,D,ops,实际接货加实载路线减直返路线，可能为负,X09
+C02.eta,预计行驶时间,Route driving time,min,D,ops,分段估时，等候及法定休息另列,X14
+C02.maxDead,最大接货空驶,Deadhead limit,mi,D,policy,授权上限先声明是空驶还是净增程,X10
+C03.diesel,区域柴油周价,Regional weekly diesel,USD/USgal,B,diesel,按周、按美制加仑，PADD 5,X01
+C03.light,历史轻载效率,Light group economy,mi/USgal,C,mpg,仅轻组参考，不将轻载等同实际空车,X01
+C03.heavy,历史重载效率,Heavy group economy,mi/USgal,C,mpg,只对指定重量和坡度,X01
+C03.emptyMpg,本车空驶效率,Actual empty economy,mi/USgal,D,ops,本车同路况实耗，排除独立冷机,X01
+C03.loadedMpg,本车实载效率,Actual loaded economy,mi/USgal,D,ops,按总重与坡度分段，同一油耗口径,X01
+C03.netDiesel,实际购油净价,Net diesel price,USD/USgal,D,ops,核对油卡折扣和税费，替换周价,X01
+C03.fuel,行业燃油分项,Fuel component,USD/mi,B,parts,仅综合率对账，不与重算油料叠用,X01
+C04.gph,柴油冷机典型油耗,Reefer consumption,USgal/h,B,tru,按设备实际运行小时,X01
+C04.hours,分段冷机时数,Reefer run hours,h,D,ops,预冷、去程、回程逐段确认覆盖时段,X01
+C04.extra,新增冷机费用,Incremental reefer expense,USD/event,D,ops,仅未在机时中覆盖的额外开机乘耗油和净油价,X08
+C05.wages,行业司机工资,Driver wages,USD/mi,B,parts,该项已计入非油率,X02
+C05.benefits,行业司机福利,Driver benefits,USD/mi,B,parts,按运营里程，独立于行业工资分项,X02
+C05.extraPay,超出保底的净增司机工资,Extra driver compensation,USD/event,D,ops,只计超出既有薪酬覆盖的有薪工时,X02
+C06.repairs,行业维修维护,Repair and maintenance,USD/mi,B,parts,按行业成本分项,X02
+C06.tires,行业轮胎支出,Tires,USD/mi,B,parts,按行业分项，Marten 用品维护中已含,X02
+C06.capital,行业租购付款,Truck and trailer payments,USD/mi,B,parts,资本付款，不能当作会计折旧,X02
+C06.depreciation,财报每英里折旧,Segment depreciation,USD/mi,B,mr,整车分部折旧除总里程，已在分部综合率内,X03
+C07.insurance,行业保险,Truck insurance,USD/mi,B,parts,历史车辆保险，非本票责任限额,X02
+C07.permits,行业证照,Licenses and permits,USD/mi,B,parts,按运营里程分摊,X02
+C07.tolls,行业过路费用,Toll allocation,USD/mi,B,parts,行业均值，非本线路实际过路费,X02
+C07.admin,固定管理费分摊,Allocated overhead,USD/truck-day,D,ops,核对实际企业分母和利用率，暂不拆,X02
+C08.exposure,冷藏司机超时自报频率,Reported detention frequency,pct,B,detain,超过两小时的行业调查，只作风险背景,X08
+C08.wait,合格等待分钟,Eligible detention,min,D,ops,按约定时点及签到证据核定，未知不得当零,X08
+C08.actual,车辆实际等待成本,Truck waiting expense,USD/h,D,ops,净增人工、设备和占用，分项另计时剔除,X08
+C08.grace,平台车队免等,Carrier free time,min,B,ufC,从预约时刻按合格条款计,X11
+C08.waitPay,平台车队等候补偿率,Carrier detention payment,USD/h,B,ufC,附带申报条件，区别于货主支付和车队支出,X11
+C08.maxHours,平台可付时长上限,Paid hour cap,h,B,ufC,按可付小时限制，非最长可停时间,X11
+C08.filing,申报期限,Claim deadline,h,B,ufC,完成交货后提交等候索赔的时限,X11
+C08.layover,平台过夜补偿,Layover payment,USD/day,B,ufC,同站同时间与等待补偿互斥,X11
+C08.maxUnpaid,未补偿等待上限,Unpaid wait limit,min,D,policy,独立于付款封顶的风险权限,X10
+C08.quoteFree,本单免等时长,Quoted free minutes,min,D,policy,对外报价的免费时长，需明确计时起点,X08
+C08.quoteStep,本单计费步长,Quoted interval,min,D,policy,每个计价步的分钟数，须为正,X08
+C08.quotePrice,本单每步价格,Quoted charge per step,USD/step,D,policy,直接报价的每步费用，不能叠加平台小时费,X08
+C08.quoteCap,本单等候费用封顶,Quoted wait cap,USD/order,D,policy,按批准的月台档取值，区别于未补偿时间上限,X08
+C09.work,协助作业分钟,Assist work time,min,D,ops,还须核设施许可、能力和工时,X08
+C09.cost,实际协助劳动成本,Driver assist expense,USD/site,D,ops,仅已有工资未覆盖部分及新增支出,X08
+C09.receipt,平台车队协助实收,Carrier assist payment,USD/site,E,gap,未见平台明确统一付款，不能套用货主收费,X11
+C09.lumper,额外装卸支出,Lumper expense,USD/site,D,ops,按第三方实际凭证及可报销额计算净支出,X08
+C09.quoteAssist,本单协助服务报价,Quoted assist fee,USD/order,D,policy,已选协助才计入最高支付，不等于劳动成本或平台实收,X08
+C10.release,车辆释放时点,Available from,timestamp,D,ops,卸毕可用时刻与实际车辆位置一起核验,X14
+C10.seen,定位观测时点,Location observed at,timestamp,D,ops,调度对位置时效的判断依据,X14
+C11.drive,剩余驾驶时间,Remaining driving time,min,D,ops,合规日志扣减后的实际可用时间,X14
+C11.duty,剩余值勤时间,Remaining duty window,min,D,ops,含作业对驾驶窗口的影响,X14
+C11.rest,下次应休息时刻,Next rest time,timestamp,D,ops,核实累计限制、休息和适用例外,X14
+C12.next,下一任务最晚到达,Next commitment,timestamp,D,ops,下一承诺地点、装卸、清洗和转场须同时可行,X14
+C12.buffer,后单最小缓冲,Dispatch buffer,min,D,policy,独立检查本企业批准的排班余量,X10
+C12.nextNet,后单期内净贡献,Next load contribution,USD/trip,D,ops,只在保住与失去后单的不同路径之间产生差额,X09
+C12.early,提前转场净值,Early repositioning value,USD/trip,D,ops,后单净贡献扣转场成本及等待，已含的收入不重复,X09
+C13.other,可执行其他订单净贡献,Alternative net value,USD/trip,D,ops,有效期、同车、时段、后续位置一致时可比,X09
+C13.search,等单净支出,Search expense,USD/trip,D,ops,搜寻与安全停车到截止时的增量支出,X09
+C13.match,截止前获单概率,Matching probability,pct,E,gap,需同线路未获单和已获单的完整分母,X09
+C13.deadline,最迟等单时刻,Search cutoff,timestamp,D,ops,须保留放弃等待后执行兜底路径的时间,X09
+C13.opportunity,相对空返机会差,Opportunity premium,USD/trip,D,ops,可行最优替代净值减可行空返净值,X09
+C14.linehaul,回程运价参考中心,Lane rate reference,USD/truck,A,freight,可核主流中心优先，否则全区间中心,X11
+C14.low,回程整车报价低端,Lane low,USD/truck,A,freight,全区间低端，不能代替经营底价,X11
+C14.high,回程整车报价高端,Lane high,USD/truck,A,freight,全区间高端，不是可得报价,X11
+C15.total,行业含油总成本,All-in operating rate,USD/mi,B,atri,行业综合运营成本，已含油料和分摊,X01
+C15.nonfuel,行业非油运营成本,Nonfuel operating rate,USD/mi,B,atri,剔除燃油后的综合口径，仍含人工与车辆费用,X02
+C15.marten,Marten非油运营成本,Segment nonfuel rate,USD/mi,B,mr,剔除燃油和燃油税，保留设备处置抵减,X03
+C15.company,本企业非油成本,Enterprise nonfuel rate,USD/mi,D,ops,需公司账簿核对已含项目，明确分摊口径,X03
+C15.outbound,去程净收入,Outbound net receipts,USD/trip,D,ops,声明已扣款项，避免重复扣去程成本,X03
+C15.outCost,去程完整支出,Outbound cost,USD/trip,D,ops,含去程定位和载货，周期统一核账,X03
+C16.retention,货损净自留成本,Retained cargo loss,USD/event,D,ops,保险、免赔、追偿及责任归属后确定,X04
+C16.claimRate,本线运输索赔率,Claims frequency,pct,E,gap,需承运责任事件和同类运输样本,X04
+C17.tonu,平台冷藏车取消补偿,Carrier unused truck payment,USD/event,B,ufC,须满足到场、报告和放车条件,X13
+C17.cancelRisk,分阶段取消概率,Cancellation probability,pct,E,gap,需区分锁车、出发、到场及未取消样本,X13
+C17.netLoss,取消后空跑净损失,Cancellation net loss,USD/event,D,ops,按已跑成本减重配回收及可收补偿,X13
+C18.collection,实际回款周期,Collection lag,day,D,ops,凭回单起算，争议期另核,X15
+C18.default,应收违约率,Default probability,pct,E,gap,缺同类付款方样本及真实回收数据,X15
+C19.cycle,整趟利润门槛,Cycle profit requirement,USD/cycle,D,policy,必须明确周期及收入扣项,X10
+C19.increment,最低增量利润,Minimum incremental profit,USD/trip,D,policy,须声明相对空返或相对最佳备选,X10
+C20.reference,折扣授权基准,Discount reference,USD/truck,D,policy,须注明是否批准使用当期参考中心,X10
+C20.discount,分月台档最大折扣,Dock-specific discount,USD/truck,D,policy,每个可用档单独授权,X10
+C20.ttl,报价有效期,Quote validity,min,D,policy,同时受会话和证据期限约束,X10
+C21.gross,历史单箱毛重,Historic gross carton,lb/carton,C,layout,仅历史载重敏感性,X14
+C21.capacity,实际车辆可用载重,Confirmed payload,lb,D,ops,核实际整批包装托盘重量、气流和冷机能力,X14
+C22.deductions,回程净收扣项,Backhaul deductions,USD/trip,D,ops,逐项列平台扣款及自担费用，不再扣已净收项目,X11

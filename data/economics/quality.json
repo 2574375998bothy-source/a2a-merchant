@@ -1,0 +1,366 @@
+{
+  "by_class": {
+    "A": 6,
+    "B": 46,
+    "C": 12,
+    "D": 96,
+    "E": 14
+  },
+  "by_owner": {
+    "carrier": 87,
+    "shipper": 87
+  },
+  "by_priority": {
+    "P0": {
+      "A": 5,
+      "B": 22,
+      "C": 8,
+      "D": 81,
+      "E": 9
+    },
+    "P1": {
+      "A": 1,
+      "B": 21,
+      "C": 4,
+      "D": 13,
+      "E": 4
+    },
+    "P2": {
+      "A": 0,
+      "B": 3,
+      "C": 0,
+      "D": 2,
+      "E": 1
+    }
+  },
+  "by_status": {
+    "ordinal": 1,
+    "point": 56,
+    "series": 7,
+    "synthetic_required": 96,
+    "unknown": 14
+  },
+  "factors": 44,
+  "input_sha256_lf": {
+    "data/costs/vehicle.json": "42409c2deebd0d5181706f0f8f306ff14bbcaa36dcedab44cf184caea5dcbbcf",
+    "data/decision/01_market/01_freight.csv": "f8c697b2b94a75a55298a258e549b133faea9033ed2de1635c76987567249db4",
+    "data/decision/01_market/02_purchase.csv": "aff59ab258f1248dba2d159243c7f2332120f28816b127bb8ba8932cca9ec6c6",
+    "data/decision/01_market/03_sale.csv": "8adb6f9560de5c2e54645f8d0a4756453e4146a38bb46ceb78694cad8f4fbefb",
+    "data/decision/01_market/04_diesel_weekly.csv": "e0c1b302b8b3af7605ef59e77363ec84f029e029c4c7e4776a8e15dd4968cafb",
+    "data/decision/01_market/05_capacity.csv": "96e24a9bb9a0c14c7ab313538988828270e5b7c6e1cce8886bf377a9f396d313",
+    "data/decision/01_market/06_cost_references.json": "71dc21c44c0e2df0bdb5a9456bdb6703c5293ccab4c3fe430c7f1cf11f93dc96",
+    "data/decision/02_operations/inputs.template.json": "41283b840ef5d252d90d4baa961cb6c668c0b927d6687c009102eefed7ead2ca",
+    "data/decision/03_authorization/rules.template.json": "f1fdbe89194fb2e93f1a62e385cadd9e4392fa177fd14b30956c16d28b003c9e",
+    "data/economics/catalog.csv": "273fb90d8407c0d48629b3137ba8e31de556fc3dd81408de3df3c81b6caec6a9",
+    "data/economics/sources.json": "bfe18c5123d56a82481ca04123c9833875a7b5246b7f77fe312f6c8c6e71f981",
+    "data/fees/uber_freight_usd.json": "70d6f659ec827ddd64f3f48120315a2bfaab43161b53583a58db6698d5ca2d79",
+    "data/produce/gala.csv": "2d054ec918579fa26ac0cb9ea344e21a9bded1e56e3c9cde32e34520f3bee41f",
+    "data/produce/handling.json": "4c74e5c3a4aa4f0f8b994d941d536f22ce10ec9123d2fc93474b9c1962100101",
+    "data/research/gala/costs.json": "68d47ea667105ba1e2be7f43d877b2125fc47b196ac6f5256a5ecf6cac657c51",
+    "data/research/marten.csv": "c3dda5a8e3d8b787411972825d8d4c9eb76dbd98e970ac33c3eaa29daf4f1a5e",
+    "data/research/mostly.csv": "64ea59da1be1b4101cf0c68896fe5936340f9fcdab56e93a8eca35c7b7c89e43",
+    "docs/economics/decision-factors.csv": "7dc2af62f77666a028b18732eb171364f20103d7c8ea0e72d6680819fc73d5c0",
+    "docs/economics/double-counting.md": "81e7d67a9e8bd643dab74836d7a79bcd7ba79be64172892acb4dd32da0424d83"
+  },
+  "market": {
+    "capacity": {
+      "from": "2023-08-15",
+      "input_rows": 203,
+      "level_frequency": {
+        "1": 31,
+        "2": 23,
+        "3": 86,
+        "4": 26,
+        "5": 6
+      },
+      "selected": 172,
+      "through": "2026-12-08"
+    },
+    "change": {
+      "first_pair_end": "2023-09-08",
+      "from": "2023-08-28",
+      "input_rows": 114,
+      "last_pair_end": "2025-09-26",
+      "missing_document_hash": [
+        "2025-10-14",
+        "2025-10-15",
+        "2026-05-26",
+        "2026-08-26"
+      ],
+      "selected": 114,
+      "through": "2026-08-26",
+      "without_exact_prior_week": 22
+    },
+    "diesel": {
+      "from": "2023-08-14",
+      "input_rows": 174,
+      "selected": 174,
+      "through": "2026-12-07"
+    },
+    "freight": {
+      "flags": {
+        "midpoint_diff": 60,
+        "none": 111,
+        "source_year_diff": 1
+      },
+      "from": "2023-08-15",
+      "input_rows": 203,
+      "reference_basis": {
+        "mostly": 49,
+        "range": 123
+      },
+      "selected": 172,
+      "through": "2026-12-08"
+    },
+    "la": {
+      "from": "2023-08-28",
+      "input_rows": 114,
+      "missing_document_hash": [
+        "2025-10-14",
+        "2025-10-15",
+        "2026-05-26",
+        "2026-08-26"
+      ],
+      "selected": 114,
+      "through": "2026-08-26"
+    },
+    "route": {
+      "from": "2023-08-15",
+      "input_rows": 203,
+      "selected": 172,
+      "through": "2026-12-08"
+    },
+    "wa": {
+      "from": "2023-08-23",
+      "input_rows": 136,
+      "missing_document_hash": [
+        "2026-08-12",
+        "2026-09-02"
+      ],
+      "selected": 136,
+      "through": "2026-09-02"
+    }
+  },
+  "missing_by_factor": {
+    "C01": [
+      "C01.direct",
+      "C01.emptyCost"
+    ],
+    "C02": [
+      "C02.deadhead",
+      "C02.routed",
+      "C02.detour",
+      "C02.eta",
+      "C02.maxDead"
+    ],
+    "C03": [
+      "C03.emptyMpg",
+      "C03.loadedMpg",
+      "C03.netDiesel"
+    ],
+    "C04": [
+      "C04.hours",
+      "C04.extra"
+    ],
+    "C05": [
+      "C05.extraPay"
+    ],
+    "C06": [],
+    "C07": [
+      "C07.admin"
+    ],
+    "C08": [
+      "C08.wait",
+      "C08.actual",
+      "C08.maxUnpaid",
+      "C08.quoteFree",
+      "C08.quoteStep",
+      "C08.quotePrice",
+      "C08.quoteCap"
+    ],
+    "C09": [
+      "C09.work",
+      "C09.cost",
+      "C09.receipt",
+      "C09.lumper",
+      "C09.quoteAssist"
+    ],
+    "C10": [
+      "C10.release",
+      "C10.seen"
+    ],
+    "C11": [
+      "C11.drive",
+      "C11.duty",
+      "C11.rest"
+    ],
+    "C12": [
+      "C12.next",
+      "C12.buffer",
+      "C12.nextNet",
+      "C12.early"
+    ],
+    "C13": [
+      "C13.other",
+      "C13.search",
+      "C13.match",
+      "C13.deadline",
+      "C13.opportunity"
+    ],
+    "C14": [],
+    "C15": [
+      "C15.company",
+      "C15.outbound",
+      "C15.outCost"
+    ],
+    "C16": [
+      "C16.retention",
+      "C16.claimRate"
+    ],
+    "C17": [
+      "C17.cancelRisk",
+      "C17.netLoss"
+    ],
+    "C18": [
+      "C18.collection",
+      "C18.default"
+    ],
+    "C19": [
+      "C19.cycle",
+      "C19.increment"
+    ],
+    "C20": [
+      "C20.reference",
+      "C20.discount",
+      "C20.ttl"
+    ],
+    "C21": [
+      "C21.capacity"
+    ],
+    "C22": [
+      "C22.deductions"
+    ],
+    "S01": [
+      "S01.paid",
+      "S01.goods",
+      "S01.refund"
+    ],
+    "S02": [
+      "S02.bought",
+      "S02.stock",
+      "S02.reserved",
+      "S02.bad",
+      "S02.request"
+    ],
+    "S03": [
+      "S03.locked",
+      "S03.lockShare",
+      "S03.net",
+      "S03.commission",
+      "S03.fee"
+    ],
+    "S04": [
+      "S04.openShare",
+      "S04.openNet"
+    ],
+    "S05": [],
+    "S06": [
+      "S06.loss",
+      "S06.bruise",
+      "S06.downgrade",
+      "S06.discount",
+      "S06.resale",
+      "S06.salvage",
+      "S06.disposal"
+    ],
+    "S07": [
+      "S07.days",
+      "S07.storagePath"
+    ],
+    "S08": [
+      "S08.repack",
+      "S08.recheck",
+      "S08.handling"
+    ],
+    "S09": [
+      "S09.dock",
+      "S09.avoided"
+    ],
+    "S10": [
+      "S10.deadline",
+      "S10.delay",
+      "S10.penalty",
+      "S10.pickup"
+    ],
+    "S11": [
+      "S11.cancelLoss"
+    ],
+    "S12": [
+      "S12.days",
+      "S12.apr",
+      "S12.peak"
+    ],
+    "S13": [
+      "S13.target",
+      "S13.minProfit"
+    ],
+    "S14": [
+      "S14.budget"
+    ],
+    "S15": [
+      "S15.quote",
+      "S15.expires"
+    ],
+    "S16": [
+      "S16.defer"
+    ],
+    "S17": [
+      "S17.local",
+      "S17.exit"
+    ],
+    "S18": [
+      "S18.life",
+      "S18.decay"
+    ],
+    "S19": [],
+    "S20": [
+      "S20.maxLoss",
+      "S20.maxOpen",
+      "S20.maxExtra"
+    ],
+    "S21": [
+      "S21.required"
+    ],
+    "S22": [
+      "S22.mayPay",
+      "S22.auto",
+      "S22.term"
+    ]
+  },
+  "parameters": 174,
+  "publication_unknown": [
+    "capacity",
+    "change",
+    "delivery",
+    "diesel",
+    "empty",
+    "freight",
+    "gap",
+    "la",
+    "mostly",
+    "ops",
+    "pack",
+    "pickup",
+    "policy",
+    "route",
+    "timing",
+    "trade",
+    "ufC",
+    "ufS",
+    "wa",
+    "warehouse"
+  ],
+  "rules": 15,
+  "scope": "offline_only",
+  "sources": 43
+}

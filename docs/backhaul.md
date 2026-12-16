@@ -6,6 +6,8 @@
 
 `npm run backhaul:scenario -- gala-jan` 和 `npm run backhaul:scenario -- gala-feb` 各自启用一份合成车队文件和独立内存班次。外部货主按相同编号加载本方数据，旧版命令行演示继续使用 2026-09-01。详见[双端启动、可见字段与测试](scenarios.md)。
 
+[06 本机双进程操作手册](economics/a2a-v1.md)给出一次启动、自主运行、人工处理、恢复和关闭命令，另列响应丢失及重启的实测边界。
+
 ## 浏览器协商
 
 [控制台使用说明](../console/README.md)和[四轮操作表](../console/INTEGRATION.md)对应下表。`npm run backhaul:console` 使用内存库，`npm run backhaul:start` 使用持久库。两个模式都在根路径托管同源页面。货主携带 Bearer 和 `A2A-Version: 1.0` 请求 `GET /a2a/tasks` 可取回自己的全部任务，返回 `{tasks, totalSize, nextPageToken: ""}`，每项与按 ID 获取的 A2A 任务同形。车队通过 `GET /api/tasks` 读取审核视图。

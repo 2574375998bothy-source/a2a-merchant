@@ -9,7 +9,9 @@ import { identifier, object, type WireRequest } from './wire.ts'
 export function backhaulProtocol(req: WireRequest, manager: BackhaulManager, authenticate: () => Actor) {
   const { method, path, body } = req
   if (method === 'GET' && path === '/.well-known/agent-card.json') {
-    return { status: 200, body: backhaulCard(req.baseUrl) }
+    const headers = manager.negotiationInstance ? { 'X-Backhaul-Instance': manager.negotiationInstance,
+      'Cache-Control': 'no-store' } : undefined
+    return { status: 200, headers, body: backhaulCard(req.baseUrl) }
   }
   const actor = authenticate()
   if (path.startsWith('/api/')) {
@@ -22,6 +24,10 @@ export function backhaulProtocol(req: WireRequest, manager: BackhaulManager, aut
   if (!path.startsWith('/a2a/')) return
   assertRole(actor, 'buyer')
   return serveA2a(path, () => {
+    const expected = req.headers['x-backhaul-instance']
+    if (expected !== undefined && expected !== manager.negotiationInstance) {
+      throw new Fault(409, 'INSTANCE_CHANGED', '模拟实例已更换，请人工核对原任务')
+    }
     if (req.headers['a2a-version'] !== '1.0') throw new Fault(400, 'VERSION_NOT_SUPPORTED', 'A2A-Version: 1.0')
     if (path === '/a2a/tasks' && method === 'GET') {
       const tasks = manager.list(actor).map(asTask)

@@ -78,7 +78,7 @@ export function createScenarioBackhaul(db: DatabaseSync, id: string, root = data
     }
     const agent = options.negotiationV1 ? negotiationProvider : 'mock'
     return new BackhaulManager(logs, bookings, { ...card, economicsV1: true }, { v1 }, agent, {},
-      { authority: options.fleetAuthority, unchanged })
+      { authority: options.fleetAuthority, unchanged, negotiationV1: options.negotiationV1 })
   }
   return new BackhaulManager(logs, bookings, {
     ...card, returnMiles: freight.miles,

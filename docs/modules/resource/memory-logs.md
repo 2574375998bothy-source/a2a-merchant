@@ -44,3 +44,5 @@ node --test "src/resource/memory-logs/*.test.ts"
 ## 回程 V1
 
 回程库按需补建 backhaul_approvals 表。V1 在同一写事务保存车队审核范围，hasApproval 额外关联本版批准人、候选和完整作用范围。旧路径仍按已有事件校验。见[运行与复核说明](../../economics/authorization-v1.md)。
+
+V1 回程调用 `write` 时传入 `actor` 范围，事务内另查同角色同主体使用该标识的其他动作。有冲突则拒绝。确认专用身份和普通买家共用买家归属，车队审核另计。未改变表结构、商品和旧回程默认范围。见[06 重试与重启](../../economics/a2a-v1.md)。

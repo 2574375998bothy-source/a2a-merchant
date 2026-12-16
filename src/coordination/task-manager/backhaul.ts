@@ -31,7 +31,7 @@ const labels = {
   approve: '批准本版回程报价', reject: '拒绝本次运输', 'request-revision': '请修改条件', cancel: '取消询价'
 }
 
-type V1Controls = { authority?: () => FleetAuthority | undefined; unchanged: () => boolean }
+type V1Controls = { negotiationV1?: boolean; authority?: () => FleetAuthority | undefined; unchanged: () => boolean }
 
 export class BackhaulManager {
   readonly #memory: MemoryLogs<BackhaulProposal>
@@ -40,6 +40,7 @@ export class BackhaulManager {
   readonly #data: BackhaulPricing
   readonly #fleet: FleetPricing
   readonly #agent: BackhaulAgent
+  readonly negotiationInstance?: string
   readonly #controls?: V1Controls
   readonly #planner?: ReturnType<typeof backhaulPlanner>
 
@@ -47,6 +48,7 @@ export class BackhaulManager {
               data: BackhaulPricing, fleet: FleetPricing, agent: BackhaulAgent = 'mock', planning?: BackhaulPlanningOptions,
               controls?: V1Controls) {
     this.#controls = controls
+    if (controls?.negotiationV1) this.negotiationInstance = randomUUID()
     this.#memory = memory
     this.#rooms = new SessionRoom(memory)
     this.#bookings = bookings
@@ -226,7 +228,7 @@ export class BackhaulManager {
       }
       this.#memory.event(taskId, version + (terms ? 1 : 0), auditEntry(action, labels[action], actor, requestId, at, note))
       return taskId
-    }, (target, now) => this.#read(actor, target, now))
+    }, (target, now) => this.#read(actor, target, now), v1 ? 'actor' : 'action')
     this.#planner?.wake()
     return result
   }

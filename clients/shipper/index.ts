@@ -65,10 +65,11 @@ export function loadShipperScenario(id: string, root = dataRoot) {
   return { order, operations: ops, authorization: rules, limitCents: shipperLimitCents(ops, rules) }
 }
 
-export function shipperRequest(origin: string, buyerToken: string) {
+export function shipperRequest(origin: string, buyerToken: string, instance?: string, timeoutMs = 65000) {
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin) || !buyerToken.trim()) throw Error('需要本机服务与货主凭证')
-  const headers = { Authorization: 'Bearer ' + buyerToken, 'A2A-Version': '1.0', 'Content-Type': 'application/json' }
-  const signal = AbortSignal.timeout(65000)
+  const headers = { Authorization: 'Bearer ' + buyerToken, 'A2A-Version': '1.0', 'Content-Type': 'application/json',
+    ...(instance && { 'X-Backhaul-Instance': instance }) }
+  const signal = AbortSignal.timeout(timeoutMs)
   return async function request(path: string, body?: string) {
     const response = await fetch(origin + path, { method: body ? 'POST' : 'GET', body, headers, signal, redirect: 'error' })
     if (!response.ok) {
@@ -80,7 +81,9 @@ export function shipperRequest(origin: string, buyerToken: string) {
     const result = await response.json()
     const task = body ? result.task : result
     const data: BackhaulTask = task.artifacts[0].parts[0].data
-    if (task.id !== data.id || task.contextId !== data.roomId) throw Error('任务标识不符')
+    if (!data.id || !data.roomId || task.id !== data.id || task.contextId !== data.roomId ||
+        !Number.isSafeInteger(data.version) || data.version < 1 || !Array.isArray(data.availableActions) ||
+        !Array.isArray(data.events)) throw Error('任务标识或可用动作不符')
     return data
   }
 }

@@ -33,12 +33,19 @@ export class MemoryLogs<P extends Proposal | BackhaulProposal = Proposal> {
   // Receipts point to the business record. A retry gets its current authorized view,
   // even if the quote has since expired or another request has completed the order.
   write<T>(actor: Actor, action: string, requestId: string, args: object,
-           run: (now: number) => string, read: (id: string, now: number) => T) {
+           run: (now: number) => string, read: (id: string, now: number) => T,
+           scope: 'action' | 'actor' = 'action') {
     const db = this.#db
     const key = [actor.role, actor.id, action, requestId]
     const fingerprint = JSON.stringify(args)
     return transaction(db, () => {
       const now = this.#clock()
+      // V1 message IDs span actions for this principal. Reviewers have their own namespace.
+      if (scope === 'actor' && db.prepare(`
+        SELECT 1 FROM receipts WHERE role=? AND actor=? AND request_id=? AND action<>?
+      `).get(actor.role, actor.id, requestId, action)) {
+        throw new Fault(409, 'IDEMPOTENCY_CONFLICT', '同一请求标识已用于其他操作')
+      }
       const receipt = db.prepare(`
         SELECT fingerprint, target FROM receipts WHERE role=? AND actor=? AND action=? AND request_id=?
       `).get(...key)

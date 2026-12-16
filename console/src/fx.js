@@ -1,3 +1,4 @@
+let __dot='74,222,159',__dotAt=0;function dotRGB(){const n=performance.now();if(n-__dotAt>800){__dotAt=n;const v=getComputedStyle(document.documentElement).getPropertyValue('--dot').trim();if(v)__dot=v}return __dot}
 (function(){
 const LIST=[
  ['Background 背景',[['aurora','Aurora 流动极光','背景里三团彩色光慢慢漂移'],['dots','Dot field 点阵涟漪','点阵网格，鼠标附近的点会亮起并被推开'],['cglow','Cursor glow 光标光晕','一团柔光跟着鼠标走'],['grain','Film grain 胶片颗粒','整页叠一层轻微的颗粒噪点']]],
@@ -82,7 +83,7 @@ let lastMove=0;addEventListener('pointermove',()=>{lastMove=performance.now()});
 let dLast=0;function loop(now){if(document.hidden){requestAnimationFrame(loop);return}const moving=now-lastMove<1500;if(on.cglow&&(moving||cg.classList.contains('on'))){if(sx<-900){sx=mx;sy=my}sx+=(mx-sx)*.06;sy+=(my-sy)*.06;cg.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;cg.classList.toggle('on',performance.now()-lastMove<2200&&mx>0)}
  if(on.dots&&now-dLast>(moving?33:120)){dLast=now;const W=innerWidth,H=innerHeight,G=26,dark=html.classList.contains('dark');dx.clearRect(0,0,W,H);const t=performance.now()/1000;
   for(let y=G/2;y<H;y+=G)for(let x=G/2;x<W;x+=G){const ddx=x-mx,ddy=y-my,d=Math.sqrt(ddx*ddx+ddy*ddy),k=Math.max(0,1-d/170);const w=Math.sin(x*.012+t*.9)*Math.cos(y*.014+t*.7);
-   const px=x+(d?ddx/d:0)*k*10,py=y+(d?ddy/d:0)*k*10;const a=(dark?.07:.08)+k*.55+w*.03;dx.fillStyle=k>0.02?`rgba(74,222,159,${a})`:(dark?`rgba(255,255,255,${a})`:`rgba(17,24,39,${a})`);dx.beginPath();dx.arc(px,py,1+k*1.6,0,6.283);dx.fill()}}
+   const px=x+(d?ddx/d:0)*k*10,py=y+(d?ddy/d:0)*k*10;const a=(dark?.07:.08)+k*.55+w*.03;dx.fillStyle=k>0.02?`rgba(${dotRGB()},${a})`:(dark?`rgba(255,255,255,${a})`:`rgba(17,24,39,${a})`);dx.beginPath();dx.arc(px,py,1+k*1.6,0,6.283);dx.fill()}}
  requestAnimationFrame(loop)}
 if(!reduce)requestAnimationFrame(loop);
 /* tilt */

@@ -612,6 +612,198 @@ html:not(.dark) .tnav a:not(.on):not(:hover){color:#6b6878}
 
 
 </style>
+<style id="theme-calm">
+/* ===== Calm theme · 2026-12-16 =====================================================
+   Light: soft pink + mint on warm white. Dark: ice blue + light orange on neutral grey.
+   Depth comes from three surface tones (page, card, raised), hairlines and soft neutral
+   shadows. No aurora, no cursor glow, no neon borders, glows or shimmer. Layout untouched. */
+:root,html body,html #app,html .pane,html main{
+ --ink:#1F2A26!important;--mute:#77807C!important;--line:#ECE4E2!important;--soft:#F7EFEE!important;
+ --acc:#2F8A6B!important;--accd:#23705A!important;--accbg:#E3F3EC!important;--acc2:#D3EDE2!important;
+ --warn:#B65E7E!important;--warnbg:#FBEAF0!important;--ok:#2F8A6B!important;--okbg:#E3F3EC!important;--bad:#B9473E!important;--badbg:#FBEDEB!important;
+ --bg:#F7F4F2!important;--s1:#FFFFFF!important;--s2:#FFFFFF!important;--btn:#A8DEC9;--btnfg:#123A2D;--btnh:#97D4BC;--pink:#F2C9D5;--pinkfg:#7A3550;
+ --dot:47,138,107;--g1:120,200,170;--g2:240,190,206;--g3:214,238,228;--sh:31,42,38;--shadow:0 1px 2px rgba(31,42,38,.05),0 14px 34px -22px rgba(31,42,38,.22)}
+html.dark,html.dark body,html.dark #app,html.dark .pane,html.dark main{
+ --ink:#ECEDEF!important;--mute:#9A9EA6!important;--line:rgba(255,255,255,.075)!important;--soft:rgba(255,255,255,.045)!important;
+ --acc:#9FD3F2!important;--accd:#BFE3F7!important;--accbg:rgba(159,211,242,.10)!important;--acc2:rgba(159,211,242,.16)!important;
+ --warn:#F6BC8C!important;--warnbg:rgba(246,188,140,.12)!important;--ok:#9FD3F2!important;--okbg:rgba(159,211,242,.10)!important;--bad:#FF8F85!important;--badbg:rgba(255,143,133,.10)!important;
+ --bg:#111214!important;--s1:#18191C!important;--s2:#1F2125!important;--btn:#A9D8F2;--btnfg:#0F1A22;--btnh:#BEE2F6;--pink:#F6BC8C;--pinkfg:#2A1708;
+ --dot:159,211,242;--g1:159,211,242;--g2:246,188,140;--g3:120,140,165;--sh:0,0,0;--shadow:0 1px 2px rgba(0,0,0,.35),0 16px 36px -22px rgba(0,0,0,.7)}
+
+/* page */
+body,html.dark body{background:var(--bg)!important;background-image:none!important}
+.spot::before,html.dark .spot::before{display:none!important}
+html.dark .stage{background:none!important}
+html *{text-shadow:none!important}
+html.dark .b.p::after,.b.p::after{display:none!important}
+
+/* top bar: original layout and indicator, OHAMA-like type (neo-grotesk, regular weight, no tracking) */
+.hdr,html.dark .hdr{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;backdrop-filter:blur(16px) saturate(1.1)!important;-webkit-backdrop-filter:blur(16px) saturate(1.1)!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
+.tnav a{font-family:Geist,Onest,system-ui,sans-serif!important;font-weight:400!important;letter-spacing:0!important;color:var(--mute)!important}
+.tnav a.on,.tnav a:hover{color:var(--ink)!important}
+.tnav .ind,html.dark .tnav .ind{background:var(--ink)!important;box-shadow:none!important}
+.badge,html.dark .badge{background:var(--btn)!important;color:var(--btnfg)!important;box-shadow:none!important;font-weight:600!important}
+.logo,html.dark .logo{background:var(--ink)!important;box-shadow:0 1px 2px rgba(var(--sh),.2)!important}
+html.dark .logo{background:var(--s2)!important;border:1px solid var(--line)}
+/* headings share the top bar's type */
+h1:not(.greet),h2,h3,.dtitle,.tabs button{font-family:Geist,Onest,system-ui,sans-serif!important;letter-spacing:0!important}
+h1:not(.greet),h2,.dtitle{font-weight:500!important}
+
+/* surfaces: card (s1), raised (s2) */
+.hero-l,.card,.li,.tbl,.ntw,.empty,.ctx,.tcard,.feed>*,
+html.dark .hero-l,html.dark .card,html.dark .li,html.dark .tbl,html.dark .ntw,html.dark .empty,html.dark .ctx,html.dark .tcard,html.dark .feed>*{
+ background:var(--s1)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important;backdrop-filter:none!important;animation:none}
+.decide,.decide.big,html.dark .decide,html.dark .decide.big{background:var(--s2)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important;animation:none!important}
+th,html.dark th{background:var(--s1)!important}
+.li.on,html.dark .li.on{border-color:var(--ink)!important;box-shadow:var(--shadow)!important}
+html.dark .tcard.ok,.tcard.ok{border-color:var(--acc)!important}
+
+/* buttons: coloured primary, quiet secondary */
+.b,html.dark .b{background:var(--s2)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:none!important}
+html.dark .b{background:transparent!important}
+.b:hover,html.dark .b:hover{border-color:var(--mute)!important}
+.b.p,html.dark .b.p{background:var(--btn)!important;border-color:var(--btn)!important;color:var(--btnfg)!important;box-shadow:none!important}
+.b.p:hover,html.dark .b.p:hover{background:var(--btnh)!important;border-color:var(--btnh)!important}
+.chip.on,html.dark .chip.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+.tabs button.on,html.dark .tabs button.on{box-shadow:inset 0 -3px 0 var(--ink)!important;color:var(--ink)!important}
+
+/* links: no underlines; small pills that light up on hover */
+#main a:not([class]),#guest a:not([class]){text-decoration:none!important;display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font-size:.92em;line-height:1.35;transition:border-color .2s,background .2s,color .2s}
+#main a:not([class]):hover,#guest a:not([class]):hover{border-color:var(--acc);color:var(--acc)!important;background:var(--accbg)}
+#main td a:not([class]),#main .feed a:not([class]){font-family:'Geist Mono',ui-monospace,monospace}
+.dlink{display:inline-flex!important;padding:3px 11px;border-radius:999px;border:1px solid transparent;transition:border-color .2s,color .2s}
+.dlink:hover{border-color:var(--line);color:var(--ink)!important}
+html.dark a:hover{color:var(--acc)!important}
+
+/* status, money, pending */
+.gstat{color:var(--acc)!important}
+.dot.ping,.eyebrow .dot,html.dark .dot.ping{background:var(--warn)!important;box-shadow:none!important;animation:none!important}
+.hero-l .stat .n,html.dark .hero-l .stat .n{color:var(--ink)!important}
+.hero-l .stat:last-child .n,html.dark .hero-l .stat:last-child .n{color:var(--warn)!important}
+.decide .bigp b,html.dark .decide .bigp b{color:var(--ink)!important}
+.tok.t-money,html.dark .tok.t-money{color:var(--acc)!important}
+.st2.need,html.dark .st2.need{background:var(--warnbg)!important;color:var(--warn)!important;border:1px solid transparent!important;box-shadow:none!important;animation:none!important}
+.t-wait{background:var(--warnbg)!important;color:var(--warn)!important}.t-res{background:var(--okbg)!important;color:var(--ok)!important}
+.t-prog,html.dark .t-prog{background:var(--accbg)!important;color:var(--accd)!important}
+.av2.m,html.dark .av2.m{background:var(--acc)!important;color:var(--s1)!important}
+.av,html.dark .av{background:var(--acc)!important;color:var(--s1)!important}
+.msg.u,html.dark .msg.u{background:var(--btn)!important;background-image:none!important;color:var(--btnfg)!important}
+.sm.p,html.dark .sm.p,html.dark .steps2 .st.agent{background:var(--accbg)!important}
+html.dark .steps2 .st.agent{border-top-color:var(--acc)!important}
+.tl>div.done::before,.tl>div.done::after,html.dark .tl>div.done::before,html.dark .tl>div.done::after{background:var(--ink)!important;border-color:var(--ink)!important}
+.tl>div.cur::after{border-color:var(--acc)!important;box-shadow:0 0 0 5px var(--accbg)!important}.tl>div.cur{color:var(--acc)!important}
+.nt .zn,html.dark .nt .zn{background:var(--accbg)!important;border-color:var(--acc)!important}
+html.dark .nt .fin{background:var(--ink)!important;box-shadow:0 0 0 2px var(--s1)!important}
+html.dark .legend i.r{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 5px var(--acc)!important}
+
+/* 3D route card: labels and legend follow the scene palette */
+.pin span,html.dark .pin span,html.dark .pin.live span{background:var(--s2)!important;border:1px solid var(--line)!important;box-shadow:0 4px 14px -6px rgba(var(--sh),.35)!important;backdrop-filter:none!important;color:var(--ink)!important}
+html.dark .pin.live span:hover{background:var(--accbg)!important}
+.pin span b{color:var(--acc)!important}
+.mi.l b{color:#3FA581!important}html.dark .mi.l b{color:#9FD3F2!important}.mi.e b{color:var(--mute)!important}
+.legend i[style*="2F9E6E"]{background:#3FA581!important}html.dark .legend i[style*="2F9E6E"]{background:#9FD3F2!important}
+.legend i[style*="8B7CF6"],.legend i[style*="8b7cf6"]{background:#E3A1B6!important}html.dark .legend i[style*="8B7CF6"],html.dark .legend i[style*="8b7cf6"]{background:#F6BC8C!important}
+
+/* floating glass: settings panel, view switcher, details pop-over */
+.lg,html.dark .lg{background:var(--s2)!important;border-color:var(--line)!important;box-shadow:0 12px 32px -16px rgba(var(--sh),.45)!important;backdrop-filter:blur(14px)!important}
+html.dark #setp,html.dark #setp.lg,#setp{background:var(--s2)!important;border-color:var(--line)!important;box-shadow:0 24px 60px -20px rgba(var(--sh),.55)!important}
+.cord .knob,html.dark .cord .knob{box-shadow:none!important}
+
+/* --- second pass: leftovers found by the colour scan --- */
+/* the top bar keeps its own link style */
+.tnav a{border:0!important;background:none!important;border-radius:0!important}
+.tabs .tind{background:var(--ink)!important;box-shadow:none!important}
+.logo svg [stroke]{stroke:var(--btn)!important}
+/* stage hotspots */
+.hs.ok .hi{background:var(--accbg)!important;color:var(--acc)!important;box-shadow:none!important}
+.hs.live .hi{background:var(--btn)!important;color:var(--btnfg)!important;box-shadow:none!important}
+.hs.on{border-color:var(--acc)!important;box-shadow:0 0 0 3px var(--accbg)!important}
+.hi{box-shadow:none!important}
+/* live feed rows */
+.thr.need,html:not(.dark) .thr.need{box-shadow:inset 0 0 0 1.5px var(--warn),var(--shadow)!important}
+.fb.blk{box-shadow:inset 0 0 0 1px var(--bad),var(--shadow)!important}
+/* sliders */
+.sl input[type=range]{background:linear-gradient(90deg,var(--acc) 0,var(--acc) var(--p,50%),var(--line) var(--p,50%))!important}
+.sl input[type=range]::-webkit-slider-thumb{border-color:var(--acc)!important;background:var(--s2)!important}
+.sl input[type=range]::-moz-range-thumb{border-color:var(--acc)!important}
+/* avatars */
+.gav,.acctbox .aav,#login .brand i{background:var(--btn)!important;color:var(--btnfg)!important;box-shadow:none!important}
+.gon{background:var(--acc)!important;box-shadow:0 0 0 3px var(--accbg)!important}
+/* shipper pane */
+#app.mode-guest #guest,html:not(.dark) #app.mode-guest #guest,#guest.pane{background:var(--bg)!important;background-image:none!important}
+.gflow .gfill{background:var(--acc)!important;box-shadow:none!important}
+.gflow .gfill::after{box-shadow:0 0 0 4px var(--accbg)!important}
+.gflow li.done .gn{background:var(--acc)!important;border-color:var(--acc)!important}
+.gflow li.cur .gn{background:var(--btn)!important;border-color:var(--btn)!important;color:var(--btnfg)!important;box-shadow:0 0 0 5px var(--accbg)!important}
+.gflow li.cur .gn::before{border-color:var(--acc)!important;opacity:.5}
+/* sign-in page */
+#login,html:not(.dark) #login{background:var(--bg)!important;color:var(--ink)!important}
+#login .lgl,html:not(.dark) #login .lgl{background:var(--s1)!important;background-image:none!important;border-right:1px solid var(--line)}
+#login .lgl::after,html:not(.dark) #login .lgl::after{background-image:radial-gradient(rgba(var(--dot),.16) 1px,transparent 1px)!important}
+#login .pitch h1 em,html:not(.dark) #login .pitch h1 em{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important}
+#login .pitch p,#login .feat div,#login .sub,#login label,#login .note,#login .or{color:var(--mute)!important}
+#login .feat b,html:not(.dark) #login .feat b{background:var(--s2)!important;border-color:var(--line)!important;color:var(--acc)!important}
+#login input,#login select,html:not(.dark) #login input,html:not(.dark) #login select{background:var(--s2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#login input:focus,#login select:focus,html:not(.dark) #login input:focus,html:not(.dark) #login select:focus{border-color:var(--acc)!important;box-shadow:0 0 0 4px var(--accbg)!important}
+#login .go,html:not(.dark) #login .go{background:var(--btn)!important;color:var(--btnfg)!important;box-shadow:none!important}
+#login .go:hover{background:var(--btnh)!important}
+#login .demo,html:not(.dark) #login .demo{color:var(--ink)!important;border-color:var(--line)!important;background:transparent!important}
+#login .demo:hover{border-color:var(--mute)!important}
+#login .lang,html:not(.dark) #login .lang{background:var(--s2)!important;border-color:var(--line)!important}
+#login .lang button[aria-pressed=true],html:not(.dark) #login .lang button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+
+/* --- third pass --- */
+/* gradient-sweep text effect becomes plain ink */
+html.fx-gradtext body h1,html.fx-gradtext body .dtitle.big{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;animation:none!important}
+/* agent map */
+.legend i[style*="4ADE9F"]{background:var(--acc)!important}
+.node .halo{stroke:var(--acc)!important}
+.node.store .sb{fill:var(--accbg)!important;stroke:var(--acc)!important}
+.node.store .sring{stroke:var(--acc)!important;opacity:.45}
+.pk.a2a{fill:var(--acc)!important;filter:none!important}
+/* no purple anywhere: remaining purple tags, chart columns, route labels */
+.st2,html:not(.dark) .st2,html.dark .st2{background:var(--soft)!important;color:var(--mute)!important;animation:none!important}
+.st2.need,html.dark .st2.need{animation:none!important}
+.ico.tool,html.dark .ico.tool{background:var(--accbg)!important;color:var(--acc)!important}
+.col:nth-child(5){--cc:var(--mute)!important}.col:nth-child(4){--cc:var(--acc)!important}
+.oc[data-st='Closed']{--ocC:var(--mute)!important}.oc[data-st='Resolved']{--ocC:var(--acc)!important}
+.gl .mi.d b,.mi.d b{color:#D3889F!important}html.dark .gl .mi.d b,html.dark .mi.d b{color:#F6BC8C!important}
+.gl .mi.l b{color:#3FA581!important}html.dark .gl .mi.l b{color:#9FD3F2!important}
+.logo svg stop{stop-color:var(--btn)!important}
+/* glow, toned down: no light halos or spinning rainbow rings, pulses kept small and slow */
+.gflow li.cur .gn::before{animation:none!important;opacity:0!important}
+.steps2 .st.agent,html.dark .steps2 .st.agent{box-shadow:var(--shadow)!important}
+.hs.warn .hi{background:var(--warnbg)!important;color:var(--warn)!important;animation:none!important}
+html.fx-badgeglow .badge{animation:none!important}
+.node .halo{animation:none!important;opacity:.35}
+.ping{animation:none!important}
+.gorb i{filter:blur(6px)!important;opacity:.5!important}
+.gorb i:nth-child(1){background:var(--btn)!important}.gorb i:nth-child(2){background:var(--pink)!important}.gorb i:nth-child(3){background:var(--accbg)!important}
+#fxbtn{background:var(--btn)!important;color:var(--btnfg)!important}
+
+/* --- effects kept, but faint and in the theme colours (no neon) --- */
+/* background glow */
+#aurora i{opacity:.20!important}
+html.dark #aurora i{opacity:.10!important}
+#aurora i:nth-child(1){background:rgb(var(--g1))!important}
+#aurora i:nth-child(2){background:rgb(var(--g2))!important}
+#aurora i:nth-child(3){background:rgb(var(--g3))!important;opacity:.14!important}
+html.dark #aurora i:nth-child(3){opacity:.06!important}
+/* cursor glow: off in the product */
+#cglow{display:none!important}
+/* primary button: soft coloured lift instead of a neon halo */
+.b.p,html.dark .b.p{box-shadow:0 6px 16px -8px rgba(var(--g1),.6)!important}
+.b.p:hover,html.dark .b.p:hover{box-shadow:0 10px 22px -10px rgba(var(--g1),.75)!important}
+/* slow rotating border on the decision card (dark) and the agent step */
+html.dark .decide.big{border:1.5px solid transparent!important;background:linear-gradient(var(--s2),var(--s2)) padding-box,conic-gradient(from var(--ang),rgba(var(--g1),0) 0deg,rgba(var(--g1),.55) 50deg,rgba(var(--g2),.45) 95deg,rgba(255,255,255,.06) 140deg,rgba(255,255,255,.06) 360deg) border-box!important;animation:trail 9s linear infinite!important}
+.steps2 .st.agent::before{background:conic-gradient(from var(--ra,0deg),rgba(var(--g1),.7),rgba(var(--g2),.6),rgba(var(--g1),.7))!important;animation:raSpin 6s linear infinite!important;opacity:.7}
+/* progress bar head */
+@keyframes softcomet{0%,100%{box-shadow:0 0 0 3px rgba(var(--g1),.18),0 0 8px 2px rgba(var(--g1),.25)}50%{box-shadow:0 0 0 5px rgba(var(--g1),.10),0 0 14px 4px rgba(var(--g1),.32)}}
+.gflow.run .gfill::after{animation:softcomet 1.8s ease-in-out infinite!important}
+/* new activity row: brief soft flash */
+.fb.enter::after{box-shadow:0 0 0 1.5px var(--acc),0 0 16px rgba(var(--g1),.22)!important;animation:fbglow 1.6s ease-out forwards!important}
+@media (prefers-reduced-motion:reduce){html.dark .decide.big,.steps2 .st.agent::before,.gflow.run .gfill::after{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="app" class="mode-console">

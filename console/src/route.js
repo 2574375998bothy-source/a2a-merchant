@@ -177,7 +177,7 @@ function frame(t){if(dead)return;if(document.hidden||!seen||!el.isConnected){las
    else if(o.phase==='back'||o.phase==='out'){root.remove(o.g);bubbles.splice(i,1);continue}
    else if(o.phase==='park'){const p=o.g.position;p.x+=(o.c.x-p.x)*.08;p.z+=(o.c.z-p.z)*.08;p.y+=(o.c.y+Math.sin(tm*2+i)*.08-p.y)*.15;if(o.g.userData.ring){o.g.userData.ring.rotation.z=tm;o.g.userData.ring.scale.setScalar(1+.12*Math.sin(tm*3+i))}}}
   if(o.kind==='a2a'&&anchors['w:'+o.id])anchors['w:'+o.id].copy(o.g.position).add(new T.Vector3(0,.3,0))}
- if(el.isConnected){if(shadowFrames>0||run!==0||Math.abs(rotY-shRot)>1e-4||bubbles.some(o=>o.t<1)){renderer.shadowMap.needsUpdate=true;shRot=rotY;if(shadowFrames>0)shadowFrames--}renderer.render(scene,cam);if(opts.onLabels){const r=el.getBoundingClientRect(),out={};root.updateMatrixWorld();for(const k in anchors){if(k==='van'&&!truck.visible)continue;v.copy(anchors[k]).applyMatrix4(root.matrixWorld);v.project(cam);if(v.z>1)continue;out[k]={x:(v.x*.5+.5)*r.width,y:(-v.y*.5+.5)*r.height}}opts.onLabels(out)}}
+ if(el.isConnected){if(shadowFrames>0||run!==0||Math.abs(rotY-shRot)>1e-4||bubbles.some(o=>o.t<1)){renderer.shadowMap.needsUpdate=true;shRot=rotY;if(shadowFrames>0)shadowFrames--}themeNew();renderer.render(scene,cam);if(opts.onLabels){const r=el.getBoundingClientRect(),out={};root.updateMatrixWorld();for(const k in anchors){if(k==='van'&&!truck.visible)continue;v.copy(anchors[k]).applyMatrix4(root.matrixWorld);v.project(cam);if(v.z>1)continue;out[k]={x:(v.x*.5+.5)*r.width,y:(-v.y*.5+.5)*r.height}}opts.onLabels(out)}}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* ---------- fx: idle spin, fireflies, bursts ---------- */
@@ -205,12 +205,40 @@ const WARM={'#9FBFCD':1};const orig=new Map();
 const cityA=new T.PointLight(0xffc27a,0,6,1.6);cityA.position.set(P.sea.x,1.6,P.sea.z+.6);scene.add(cityA);
 const cityB=new T.PointLight(0xffc27a,0,6,1.6);cityB.position.set(P.la.x,1.6,P.la.z+.6);scene.add(cityB);
 const yard=new T.PointLight(0x9af0c8,0,5,1.6);yard.position.set(P.hq.x,1.4,P.hq.z+.6);scene.add(yard);
-function setTheme(dark){shadowFrames=10;scene.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||!o.material.color||o.material.isMeshBasicMaterial)return;const m=o.material;if(!orig.has(m))orig.set(m,{c:'#'+m.color.getHexString().toUpperCase(),e:m.emissive?m.emissive.getHex():0,ei:m.emissiveIntensity||0});const O=orig.get(m);
-  if(dark&&NIGHT[O.c])m.color.set(NIGHT[O.c]);else m.color.set(O.c);
-  if(m.emissive){if(dark&&WARM[O.c]){m.emissive.set('#FFB65C');m.emissiveIntensity=.8}else if(dark&&O.ei>0){m.emissiveIntensity=Math.max(.6,O.ei*2.2)}else{m.emissive.setHex(O.e);m.emissiveIntensity=O.ei}}});
- hemi.intensity=dark?.45:1.15;hemi.color.set(dark?0x9aa6d6:0xfff6e8);hemi.groundColor.set(dark?0x1a1626:0xb9c4cc);
- sun.intensity=dark?.55:2.0;sun.color.set(dark?0xa9b8ff:0xfff1dc);fill.intensity=dark?.25:.45;
- cityA.intensity=cityB.intensity=dark?9:0;yard.intensity=dark?6:0;shm.opacity=dark?.35:.16;renderer.toneMappingExposure=dark?1.15:1.05}
+/* one calm palette per theme: light = soft pink + mint, dark = ice blue + light orange on neutral grey.
+   Every material keeps its original colour in ORIG and is re-derived from it, so switching themes never drifts. */
+const PALS={light:{land:'#F2E8E6',veg:'#7FC4A8',ocean:'#F2D8E0',route:'#3FA581',route2:'#E3A1B6',field:'#F5D6DE',lift:.01},
+ dark:{land:'#5A5D63',veg:'#5F6E75',ocean:'#2B3742',route:'#9FD3F2',route2:'#F6BC8C',field:'#5A4C42',lift:0}};
+const toHsl=h=>{const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S=0;
+ if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return [H,S,l]};
+const toHex=(H,S,L)=>{L=Math.min(.98,Math.max(.03,L));const k=n=>(n+H/30)%12,a=S*Math.min(L,1-L),f=n=>L-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('').toUpperCase()};
+const palMemo=new Map();
+function palColor(hex,dark){const key=hex+(dark?'d':'l');if(palMemo.has(key))return palMemo.get(key);const c=dark?PALS.dark:PALS.light;
+ const role=(t,l,base,k)=>{const q=toHsl(t);return toHex(q[0],q[1],q[2]+(l-base)*(k||.9)+c.lift)};let out=hex;
+ if(hex!=='#FFFFFF'){const [h,s,l]=toHsl(hex);
+  if(s>.45&&h>95&&h<175&&l<.78)out=role(c.route,l,.52,.5);
+  else if(s>.5&&h>235&&h<275)out=c.route2;
+  else if(h>180&&h<215&&s>.15&&l>.55)out=role(c.ocean,l,.80);
+  else if(h>30&&h<80&&l>.62&&s>.3)out=role(c.field,l,.80);
+  else if(h>55&&h<175&&s>.12&&l<.80)out=role(c.veg,l,.48);
+  else if(s<.42&&l>.55)out=dark?role(c.land,l,.75,.55):role(c.land,l,.86,.9);
+  else if(dark&&s<.42)out=role(c.land,l,.86,.4)}
+ palMemo.set(key,out);return out}
+const ORIG=new Map();let curDark=false;const cc=new T.Color();
+function themeMat(m,dark){if(!m||Array.isArray(m)||!m.color)return;if(!ORIG.has(m))ORIG.set(m,{c:'#'+m.color.getHexString().toUpperCase(),e:m.emissive?'#'+m.emissive.getHexString().toUpperCase():null,ei:m.emissiveIntensity||0});
+ const O=ORIG.get(m);m.color.set(palColor(O.c,dark));
+ if(m.emissive&&O.e&&O.e!=='#000000'){m.emissive.set(palColor(O.e,dark));m.emissiveIntensity=O.ei*(dark?.25:.55)}
+ if(m.emissive&&dark&&WARM[O.c]){m.emissive.set('#FFB65C');m.emissiveIntensity=.45}else if(m.emissive&&WARM[O.c]&&!dark){m.emissive.set(O.e||'#000000');m.emissiveIntensity=O.ei}}
+function themeArr(o,attr,key,dark){const a=attr.array;if(!o.userData[key])o.userData[key]=a.slice();const src=o.userData[key];
+ for(let i=0;i<a.length;i+=3){cc.setRGB(src[i],src[i+1],src[i+2]);cc.set(palColor('#'+cc.getHexString().toUpperCase(),dark));a[i]=cc.r;a[i+1]=cc.g;a[i+2]=cc.b}attr.needsUpdate=true}
+/* objects spawned later (packets, bursts, bubbles) pick up the theme on their first frame */
+function themeNew(){scene.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.color&&!ORIG.has(m))themeMat(m,curDark)})}
+function setTheme(dark){shadowFrames=10;curDark=!!dark;
+ scene.traverse(o=>{themeMat(o.material,curDark);if(o.isInstancedMesh&&o.instanceColor)themeArr(o,o.instanceColor,'ic0',curDark);else if(o.isMesh&&o.geometry&&o.geometry.attributes.color)themeArr(o,o.geometry.attributes.color,'vc0',curDark)});
+ /* dark is a soft dusk, not a neon night: neutral light, warm windows, no coloured yard glow */
+ hemi.intensity=dark?.9:1.15;hemi.color.set(dark?0xdcd6cc:0xfff6e8);hemi.groundColor.set(dark?0x2a2a26:0xb9c4cc);
+ sun.intensity=dark?1.15:2.0;sun.color.set(dark?0xffefd8:0xfff1dc);fill.intensity=dark?.35:.45;
+ cityA.intensity=cityB.intensity=dark?2.5:0;yard.intensity=0;shm.opacity=dark?.3:.16;renderer.toneMappingExposure=dark?1.0:1.05}
 return{dispose(){dead=true;setAmbient(false);try{renderer.dispose();renderer.forceContextLoss()}catch(e){}},el,sendVan,resize,setWaiting,release,spawnMCP,setAmbient,setTheme,focus,running:()=>run!==0,hold:v=>{hold=v},setFX:(k,v)=>{if(k==='idle')idle=v;if(k==='fire')ff.visible=v;if(k==='burst')fxBurst=v}};
 };
 window.ShopScene=window.RouteScene;

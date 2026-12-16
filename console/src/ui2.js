@@ -183,8 +183,7 @@ tools.innerHTML=`<button type="button" class="cord idle" id="cord" aria-label="P
 <div id="setp" class="lg" role="dialog" aria-label="Settings"></div>`;
 const setp=document.getElementById('setp'),gear=document.getElementById('gearbtn');
 function rebuildSettings(){const th=window.__theme?window.__theme():'light';const ac=window.__acct&&window.__acct();const esc2=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');setp.innerHTML=`${ac?`<h5>Account</h5><div class="acctbox"><span class="aav">${esc2(ac.name[0]||'A').toUpperCase()}</span><div><div class="an" data-noi18n>${esc2(ac.name)}</div><div class="ac" data-noi18n>${esc2(ac.company)}</div></div></div><button type="button" class="o" data-signout style="width:100%;margin-bottom:14px">Sign out</button>`:''}<h5>Language</h5><div class="opt">${[['en','English'],['zh','简体中文'],['ms','Bahasa Melayu']].map(([k,n])=>`<button type="button" class="o" data-lang="${k}" aria-pressed="${lang===k}">${n}</button>`).join('')}</div>
-<h5>Theme</h5><div class="seg"><button type="button" class="o" data-th="light" aria-pressed="${th==='light'}">Light</button><button type="button" class="o" data-th="dark" aria-pressed="${th==='dark'}">Dark</button></div>
-<h5>Effects</h5><button type="button" class="o" data-fxp style="width:100%">Effects panel</button>`;I18N.apply(setp)}
+<h5>Theme</h5><div class="seg"><button type="button" class="o" data-th="light" aria-pressed="${th==='light'}">Light</button><button type="button" class="o" data-th="dark" aria-pressed="${th==='dark'}">Dark</button></div>`;I18N.apply(setp)}
 gear.addEventListener('click',e=>{e.stopPropagation();rebuildSettings();const o=setp.classList.toggle('on');gear.setAttribute('aria-expanded',String(o))});
 document.addEventListener('click',e=>{if(setp.classList.contains('on')&&e.target.isConnected&&!e.target.closest('#setp,#gearbtn')){setp.classList.remove('on');gear.setAttribute('aria-expanded','false')}});
 setp.addEventListener('click',e=>{const l=e.target.closest('[data-lang]');if(l){setLang(l.dataset.lang);rebuildSettings();return}
@@ -197,7 +196,7 @@ cord.addEventListener('click',pull);
 let pd=null;cord.addEventListener('pointerdown',e=>{pd={y:e.clientY}});addEventListener('pointerup',()=>{pd=null});
 function refreshStyles(){document.querySelectorAll('head style').forEach(s=>{const p=s.parentNode,n=s.nextSibling;p.removeChild(s);p.insertBefore(s,n)})}
 function sweepParticles(next,D){const cv=document.createElement('canvas');cv.id='xfade';document.body.appendChild(cv);const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
- const R=Math.hypot(W,H),band=110,cols=next==='dark'?['#4ADE9F','#8B5CF6','#C4B5FD','#FFFFFF']:['#F5B851','#FFE08A','#FFFFFF','#4ADE9F'];const P=[];
+ const R=Math.hypot(W,H),band=110,cols=next==='dark'?['#9FD3F2','#F6BC8C','#DCEFFA','#FFFFFF']:['#A8DEC9','#F2C9D5','#FFFFFF','#DDF1E8'];const P=[];
  for(let i=0;i<900;i++){const a=Math.random()*Math.PI/2,off=(Math.random()-.5)*band;P.push({a,off,s:.6+Math.random()*2.2,c:cols[i%cols.length],j:Math.random()*6.28,dr:(Math.random()-.3)*30})}
  const t0=performance.now();(function fr(now){const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,r=e*(R+band);c.clearRect(0,0,W,H);
   for(const p of P){const rr=r+p.off+p.dr*k;if(rr<0)continue;const x=Math.cos(p.a)*rr,y=Math.sin(p.a)*rr;if(x>W+10||y>H+10)continue;const fade=1-Math.abs(p.off)/(band/2);c.globalAlpha=Math.max(0,fade)*(.55+.45*Math.sin(now/60+p.j));c.fillStyle=p.c;c.beginPath();c.arc(x,y,p.s,0,6.283);c.fill()}
@@ -214,7 +213,7 @@ addEventListener('scroll',cordLen,{passive:true});document.getElementById('conso
 /* ================= notification bubbles ================= */
 document.body.insertAdjacentHTML('beforeend','<div id="notif" aria-live="polite"></div>');
 const notif=document.getElementById('notif');let lastTop=null,armed=false;
-const ICS={tool:['#7C6CF2','<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'],nego:['#E59A21','<path d="M7 8h11l-3-3M17 16H6l3 3"/>'],dec:['#22B573','<path d="M5 12.5l4.5 4.5L19 7.5"/>'],blk:['#E5534B','<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>'],ses:['#6B7280','<path d="M5 12h14M12 5v14"/>']};
+const ICS={tool:['#5E93B5','<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'],nego:['#E59A21','<path d="M7 8h11l-3-3M17 16H6l3 3"/>'],dec:['#22B573','<path d="M5 12.5l4.5 4.5L19 7.5"/>'],blk:['#E5534B','<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>'],ses:['#6B7280','<path d="M5 12h14M12 5v14"/>']};
 function kind(r){const e=r.e;if(r.k==='blk'||/^Blocked/.test(e))return'blk';if(/Tool call/.test(e))return'tool';if(/approved|rejected|Asked for more|moved|Moved/.test(e))return'dec';if(/offer|counter|Counter|countered|request|Request/.test(e))return'nego';return'ses'}
 function onOverview(){const h=location.hash||'#/overview';const cons=document.getElementById('console');return (h==='#/overview'||h==='#/'||h==='#')&&cons&&cons.offsetParent!==null}
 function bubble(r){const k=kind(r),[bg,ic]=ICS[k];const el=document.createElement('div');el.className='nb lg';el.setAttribute('role','status');

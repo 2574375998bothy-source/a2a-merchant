@@ -8,7 +8,7 @@ import type { BackhaulManager, Merchant } from '../../coordination/task-manager/
 import { authenticate, assertCredentials, type Credentials } from '../../security-governance/authn-authz/index.ts'
 import { protocol } from './protocols.ts'
 import { api } from './rest.ts'
-import type { ProtocolResponse } from './wire.ts'
+import { object, type ProtocolResponse } from './wire.ts'
 
 export { protocol }
 
@@ -112,7 +112,12 @@ function serverFor(service: { merchant: Merchant } | { backhaul: BackhaulManager
       const body = await parseBody(req)
       if ('demo' in service) {
         if (method === 'POST' && path === '/demo/session') {
-          return json(res, { status: 201, body: service.demo.start() })
+          const preview = object(body) ? body.preview : undefined
+          if (preview !== undefined && preview !== 'fleet' && preview !== 'empty') {
+            throw new Fault(400, 'INVALID_ARGUMENT', 'Invalid demo preview')
+          }
+          const session = preview === undefined ? service.demo.start() : await service.demo.startConsole(preview)
+          return json(res, { status: 201, body: session })
         }
         if (method === 'GET' && path === '/.well-known/agent-card.json') {
           return json(res, { status: 200, body: backhaulCard(baseUrl) })

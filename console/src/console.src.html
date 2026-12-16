@@ -494,16 +494,9 @@ html:not(.dark) .tok{color:#0F7A4D;text-decoration-color:rgba(15,122,77,.3)}
 .histbox{animation:hb .45s cubic-bezier(.22,1,.36,1)}@keyframes hb{from{opacity:0;transform:translateY(-6px)}}
 .sumrow .sm.p{background:var(--soft)!important;box-shadow:none!important}.sumrow .sm.p .k,.sumrow .sm.t .k{color:var(--mute)!important}.sumrow .sm.p b{color:var(--ink)!important;font-size:inherit}
 html.dark .sumrow .sm.p{background:rgba(255,255,255,.05)!important}
-.greet,h1.greet{font-family:'Great Vibes','Ma Shan Zheng',cursive!important;font-weight:400!important;font-size:60px!important;line-height:1.35!important;letter-spacing:0!important;padding:6px .2em 4px 0!important;margin-top:10px!important;overflow:visible!important}
-.greet .rv-w{overflow:visible;padding:0 .04em}
-html[lang=zh-CN] h1.greet{font-size:52px!important}
 .stat .n.txt{font-size:34px!important;white-space:nowrap}
 .btns.row3{grid-template-columns:1fr .85fr 1.15fr!important}.btns.row3 .b{padding-left:6px!important;padding-right:6px!important;white-space:nowrap;font-size:14.5px}
-.greetbar{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:4px 0 6px}
-.gdate{font-size:15px;color:var(--mute);margin-bottom:2px}
-.greetbar h1.greet{margin:0!important}
-.gname{outline:none;border-radius:8px;padding:0 .08em;transition:background .25s}.gname:hover{background:rgba(127,127,127,.10)}.gname:focus{background:rgba(74,222,159,.14)}
-.gstat{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ok);font-size:15px;padding-bottom:14px}
+.gstat{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ok);font-size:15px;margin-left:auto}
 .runhd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 6px;font-size:15px}.runhd .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .hero .stage{aspect-ratio:2.05/1!important}
 #app .hero.solo{grid-template-columns:minmax(0,1fr)!important}#app .hero.solo .stage{aspect-ratio:2.3/1!important}#app .hero.solo .hero-l{animation:solo .5s cubic-bezier(.2,.7,.2,1)}@keyframes solo{from{opacity:.6}to{opacity:1}}
@@ -590,8 +583,6 @@ html:not(.dark) .tnav a:not(.on):not(:hover){color:#6b6878}
   .tnav a{font-size:2.35cqw}
 }
 @media(max-width:700px){
-  #app .greetbar h1.greet{font-size:39px!important}
-  #app .greetbar{gap:6px}
   #app .tnav{order:3;flex-basis:100%;justify-content:space-between;gap:6px}
   #app .tnav a{font-size:clamp(12px,3.65vw,17px)}
   #app .hdr-tools{margin-left:auto}
@@ -646,8 +637,8 @@ html.dark .b.p::after,.b.p::after{display:none!important}
 .logo,html.dark .logo{background:var(--ink)!important;box-shadow:0 1px 2px rgba(var(--sh),.2)!important}
 html.dark .logo{background:var(--s2)!important;border:1px solid var(--line)}
 /* headings share the top bar's type */
-h1:not(.greet),h2,h3,.dtitle,.tabs button{font-family:Geist,Onest,system-ui,sans-serif!important;letter-spacing:0!important}
-h1:not(.greet),h2,.dtitle{font-weight:500!important}
+h1,h2,h3,.dtitle,.tabs button{font-family:Geist,Onest,system-ui,sans-serif!important;letter-spacing:0!important}
+h1,h2,.dtitle{font-weight:500!important}
 
 /* surfaces: card (s1), raised (s2) */
 .hero-l,.card,.li,.tbl,.ntw,.empty,.ctx,.tcard,.feed>*,
@@ -803,6 +794,61 @@ html.dark .decide.big{border:1.5px solid transparent!important;background:linear
 /* new activity row: brief soft flash */
 .fb.enter::after{box-shadow:0 0 0 1.5px var(--acc),0 0 16px rgba(var(--g1),.22)!important;animation:fbglow 1.6s ease-out forwards!important}
 @media (prefers-reduced-motion:reduce){html.dark .decide.big,.steps2 .st.agent::before,.gflow.run .gfill::after{animation:none!important}}
+
+/* --- shipper chat: header on top, only messages scroll, composer pinned at the bottom --- */
+#app.mode-split>#guest.pane{overflow:hidden!important}
+#app.mode-split #guest .gwrap{height:100vh;height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;padding:20px 24px 18px!important}
+#app .gwrap.solo{height:100vh;height:100dvh;min-height:0!important;box-sizing:border-box;padding:28px 24px 82px!important}
+#app:has(+ #sim[style*="display: flex"]) .gwrap.solo{padding-bottom:134px!important}
+#app .gwrap>*{flex:none}
+#app .gwrap>.chat{flex:1 1 auto!important;min-height:0!important;overflow-y:auto;overscroll-behavior:contain;padding:20px 6px!important;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#app .gwrap>.inquiry{margin-top:8px}
+#app .gwrap>.inquiry[open]{max-height:34vh;overflow-y:auto}
+#app .gwrap .compose,#app .gwrap.solo .compose{position:static!important;bottom:auto!important;margin-top:10px}
+#app .gwrap>.chat{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+@media (max-width:900px){
+ #app.mode-split>#guest.pane{overflow:visible!important}
+ #app.mode-split #guest .gwrap{height:auto}
+ #app.mode-split #guest .gwrap>.chat{overflow:visible;-webkit-mask-image:none;mask-image:none}
+}
+
+/* --- activity: grouped by inquiry, no type icons, no reference pills, whole card opens the load --- */
+.fb:not(.stk){grid-template-columns:minmax(0,1fr)!important}
+.fb.stk{grid-template-columns:minmax(0,1fr) auto!important}
+.feed>.fgrp,html.dark .feed>.fgrp{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:22px;background:var(--soft)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.fgrp>.fb{background:var(--s1)!important;box-shadow:0 1px 2px rgba(var(--sh),.05)!important;border:1px solid var(--line)!important}
+.fgh{display:flex;align-items:center;gap:10px;padding:4px 8px 2px;font-size:14px;color:var(--ink);min-width:0}
+.fgh .fgw{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.fgh .fgw b{font-weight:600;white-space:nowrap}
+.fgh .fgs{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgh .av2{width:22px;height:22px;font-size:11px;margin:0}
+.fgh .fgo{color:var(--mute);transition:transform .2s,color .2s}
+[data-go]{cursor:pointer}
+.fb[data-go]{transition:border-color .2s,background .2s}
+.fb[data-go]:hover,.fb[data-go]:focus-visible{border-color:var(--acc)!important}
+.fgh[data-go]:hover .fgo,.fgh[data-go]:focus-visible .fgo{color:var(--acc);transform:translateX(3px)}
+.fgh[data-go]:hover .fgs{color:var(--ink)}
+[data-go]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+tr.grp td{background:var(--soft)!important;padding:8px 10px!important}
+tr.grp .fgh{padding:0}
+tr[data-go]:hover td{background:var(--accbg)!important}
+
+/* Transactions reuse the console's cards, controls and motion. */
+.transactions .list{max-height:68vh;overflow:auto;padding:2px}
+.tx-card{min-width:0;overflow-wrap:anywhere}
+.tx-card>.nsw:first-child{gap:6px}
+.tx-card .k{display:block;margin-bottom:4px}
+.tx-card .btns{max-width:none}
+.tx-more{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
+.tx-more details[open]{flex-basis:100%}
+.tx-more summary{cursor:pointer;color:var(--mute)}
+.tx-card .event-list>div{padding-block:5px;border-bottom:1px solid var(--line)}
+@container (max-width:900px){
+  .transactions .split2{grid-template-columns:minmax(0,1fr);gap:14px}
+  .transactions .list{flex-direction:row;scroll-snap-type:x proximity}
+  .transactions .li{flex:1 0 min(280px,92%);scroll-snap-align:start}
+  .tx-card{padding:16px}
+}
 </style>
 </head>
 <body>

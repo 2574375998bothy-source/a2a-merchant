@@ -1,20 +1,20 @@
-function connectionMessage(zh, en, ms) {
+function connectionMessage(zh, en) {
   const language = typeof window === 'undefined' ? 'zh' : window.__lang?.()
-  return language === 'en' ? en : language === 'ms' ? ms : zh
+  return language === 'en' ? en : zh
 }
 
 function transportError(error, write) {
   const message = write
-    ? connectionMessage('未收到结果，请先刷新核对任务。', 'No reply. Refresh the task before retrying.', 'Muat semula tugas sebelum mencuba lagi.')
+    ? connectionMessage('未收到结果，请先刷新核对任务。', 'No reply. Refresh the task before retrying.')
     : error.name === 'TimeoutError'
-      ? connectionMessage('连接超时，请重试。', 'Connection timed out. Please retry.', 'Sambungan tamat masa. Cuba lagi.')
-      : connectionMessage('连接中断，请重试。', 'Connection interrupted. Please retry.', 'Sambungan terputus. Cuba lagi.')
+      ? connectionMessage('连接超时，请重试。', 'Connection timed out. Please retry.')
+      : connectionMessage('连接中断，请重试。', 'Connection interrupted. Please retry.')
   return Error(message, { cause: error })
 }
 
 function httpError(status, fault) {
   const message = status === 429 || status === 503
-    ? connectionMessage('服务繁忙，请稍后重试。', 'Demo busy. Please try again shortly.', 'Pelayan sibuk. Cuba sebentar lagi.')
+    ? connectionMessage('服务繁忙，请稍后重试。', 'Demo busy. Please try again shortly.')
     : fault?.message || 'HTTP ' + status
   return Object.assign(Error(message), { code: fault?.details?.[0]?.reason || fault?.code, status })
 }

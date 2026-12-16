@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const STATES=['Submitted','In progress','Waiting','Resolved','Closed'];
 const TAGC={Submitted:'t-sub','In progress':'t-prog',Waiting:'t-wait',Resolved:'t-res',Closed:'t-clo'};
 const tag=s=>`<span class="tag ${TAGC[s]||'t-blk'}">${s}</span>`;
-  const money = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+  const money = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 })
   const time = value => new Date(value).toLocaleString(window.__lang(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })
   const t = (zh, en, ms) => ({ en, ms }[window.__lang()] || zh)
   const dock = key => ({
@@ -114,7 +114,10 @@ function pendingMessage() {
     (row.status==='awaiting_confirmation' && api.buyer.rows.some(x=>x.id===row.id)
       ? `<p><button class="b p s" data-inquiry="${row.id}">${t('切换至货主确认','Switch to shipper','Buka pengirim')}</button></p>` : '')
 }
-const receipt = x => `<strong>${status(x)} · V${x.version}</strong><br><code>${esc(x.booking.id)}</code><br><code>${esc(x.booking.runId)}</code>`
+const runLabel = id => { const m=/^([A-Z]{3})-([A-Z]{3})-([A-Z]{3})-(\d{4})(\d{2})(\d{2})$/.exec(id||''); if(!m) return esc(id||'')
+  const city={SEA:t('西雅图','Seattle','Seattle'),YKM:t('雅基马','Yakima','Yakima'),LAX:t('洛杉矶','Los Angeles','Los Angeles')}
+  return t('车次','Run','Perjalanan')+' '+[m[1],m[2],m[3]].map(k=>city[k]||k).join(' → ') }
+const receipt = x => `<strong>${status(x)} · V${x.version}</strong><br><span title="${esc(x.booking.id)}">${t('预订号','Booking','Tempahan')} ${esc(x.booking.id.slice(0,8).toUpperCase())}</span><br><span title="${esc(x.booking.runId)}">${runLabel(x.booking.runId)}</span>`
 function termText(terms) {
   return dock(terms.dock) + (terms.driverAssist ? ' + '+t('司机协助','driver assist','bantuan pemandu') : '') +
     (terms.bidCents ? ' · '+t('出价','Bid','Bidaan')+' '+money(terms.bidCents) : '')
@@ -197,7 +200,7 @@ function syncView() {
   S.activity.sort((a,b)=>b.at.localeCompare(a.at)||b.i-a.i)
   S.approvals=pending
   S.booked=!!booked
-  S.bookRef=booked?.booking.id.slice(0,8)
+  S.bookRef=booked?.booking.id.slice(0,8).toUpperCase()
   S.revenue=booked?.offer?.maxCents/100||0
   if(chosen===null && api.buyer.client) chosen=api.buyer.rows[0]?.id||'new'
   updateChat()
@@ -405,18 +408,19 @@ document.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.gn
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.gname!=null){const v=e.target.textContent.trim().slice(0,24)||'Alex';e.target.textContent=v;const a=getAcct()||{company:'Coastline Reefer Lines'};a.name=v;setAcct(a)}});
 function greeting(){const h=new Date().getHours(),L=window.__lang?window.__lang():'en';const k=h<5?3:h<11?0:h<13?1:h<18?2:3;return ({en:['Good morning','Good afternoon','Good afternoon','Good evening'],zh:['早上好','中午好','下午好','晚上好'],ms:['Selamat pagi','Selamat tengah hari','Selamat petang','Selamat malam']}[L]||[])[k]||'Good evening'}
 function bestOffer(){const v=S.approvals.map(id=>S.tasks[id].maxCents/100);return v.length?Math.max(...v):0}
+const heroSolo=()=>!S.approvals.length&&!api.merchant.rows.some(r=>r.status==='awaiting_confirmation'&&!r.booking)
 function vOverview(){const top=S.tasks[S.approvals[0]],rest=S.approvals.slice(1).map(id=>S.tasks[id]);
  const L=window.__lang?window.__lang():'en';const today=new Date().toLocaleDateString(L==='zh'?'zh-CN':L==='ms'?'ms-MY':'en-GB',{weekday:'long',day:'numeric',month:'long'});
  return `<section class="greetbar"><div><div class="gdate">${today}</div><h1 class="greet">${greeting()}${L==='zh'?'，':', '}<span class="gname" contenteditable="true" spellcheck="false" data-gname title="Click to edit your name">${esc(ownerName())}</span></h1></div>
  <div class="gstat"><span class="dot ping" style="background:#16A34A"></span>${api.error?"Offline":"Agent online"}</div></section>
- <section class="hero"><div class="hero-l spot"><div class="runhd"><span class="k">Tomorrow’s run</span><span>Seattle → Yakima → Los Angeles</span></div>
+ <section class="hero ${heroSolo()?'solo':''}"><div class="hero-l spot"><div class="runhd"><span class="k">Tomorrow’s run</span><span>Seattle → Yakima → Los Angeles</span></div>
  <div class="stage" id="stage"></div>
  <div class="legend"><span><i style="background:#2F9E6E"></i>Loaded</span><span><i style="background:#7C93A8"></i>Empty</span><span><i style="background:#8B7CF6"></i>Empty run home if no backhaul</span></div>
  <div class="stats s3"><div class="stat"><div class="srow"><span class="n txt ${S.booked?'okc':''}">${S.booked?'Booked':'Not booked'}</span></div><span class="l">${S.booked?S.bookRef:'Tomorrow’s backhaul run'}</span></div>
  <div class="stat"><div class="srow"><span class="n">${S.booked?usd(S.revenue):usd(bestOffer())}</span></div><span class="l">${S.booked?t('预订总价上限','Booked cap','Had tempahan'):'Highest pending offer'}</span></div>
  <div class="stat"><div class="srow"><span class="n" ${S.approvals.length?'style="color:var(--warn)"':''}>${S.approvals.length}</span></div><span class="l">Pending approvals</span></div></div></div>
- <div class="hero-r">${top?decisionCard(top,true):`<div class="empty">${pendingMessage()}</div>`}
- ${rest.length?`<div class="also"><span class="k">Other pending approvals</span>${rest.map(t=>`<a href="#/approvals/${t.id}" class="li"><div class="t" style="font-size:15px">${t.short}</div><div class="m">${t.from} · ${t.sum?t.sum.find(x=>x[2]==='p')[1]:''}</div></a>`).join('')}</div>`:''}</div></section>
+ ${heroSolo()?'':`<div class="hero-r">${top?decisionCard(top,true):`<div class="empty">${pendingMessage()}</div>`}
+ ${rest.length?`<div class="also"><span class="k">Other pending approvals</span>${rest.map(t=>`<a href="#/approvals/${t.id}" class="li"><div class="t" style="font-size:15px">${t.short}</div><div class="m">${t.from} · ${t.sum?t.sum.find(x=>x[2]==='p')[1]:''}</div></a>`).join('')}</div>`:''}</div>`}</section>
  <section><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Live activity</h2><a href="#/activity">See all activity</a></div><div class="feed" id="recent"></div></section>`}
 function vApprovals(){if(!S.approvals.length)return `<h1>Approvals</h1><div class="empty">No pending approvals.</div>`;
  const sel=S.approvals.includes(route.id)?route.id:(S.approvals.includes(apSel)?apSel:S.approvals[0]);apSel=sel;
@@ -490,6 +494,7 @@ let actTab='map',mapSel=null;
 const NODES=[{id:'Ridgeline Fruit',side:'c'},{id:'Tallgrass Produce',side:'c'},{id:'Marlow Pack',side:'c'},{id:'Larch Hill Orchards',side:'c'},{id:'Unknown agent',side:'x'},{id:'Sunpeak Orchards',side:'s'},{id:'Harbor Fruit',side:'s'},{id:'Coastline Greens',side:'s'}];
 function nodePos(){const L=NODES.filter(n=>n.side!=='s'),R=NODES.filter(n=>n.side==='s');const P={};L.forEach((n,i)=>P[n.id]=[215,60+i*(340/(L.length-1))]);R.forEach((n,i)=>P[n.id]=[790,90+i*(280/(R.length-1))]);P.store=[500,230];return P}
 function edgeD(p){const s=[500,230];const dx=(s[0]-p[0])*.5;return `M${p[0]},${p[1]} C${p[0]+dx},${p[1]} ${s[0]-dx},${s[1]} ${s[0]+(p[0]<500?-58:58)},${s[1]}`}
+function xmarkAt(p){const s=[500,230],dx=(s[0]-p[0])*.5,q=[[p[0],p[1]],[p[0]+dx,p[1]],[s[0]-dx,s[1]],[s[0]-58,s[1]]],t=.5,w=[(1-t)**3,3*(1-t)**2*t,3*(1-t)*t*t,t**3];return [0,1].map(k=>q.reduce((a,c,i)=>a+c[k]*w[i],0).toFixed(1)).join(',')}
 function vMap(){const P=nodePos();const cnt=who=>S.activity.filter(r=>r.who===who).length+(who==='Ridgeline Fruit'?11:who==='Tallgrass Produce'?6:who==='Marlow Pack'?3:who==='Larch Hill Orchards'?1:who==='Sunpeak Orchards'?7:who==='Harbor Fruit'?4:who==='Coastline Greens'?2:0);
  const waitingWho=S.approvals.map(id=>S.tasks[id]&&S.tasks[id].from);
  const edges=NODES.map(n=>{const c=cnt(n.id),blk=n.side==='x';return `<path id="e-${n.id.replace(/\W/g,'')}" class="edge ${blk?'blk':''} ${mapSel&&mapSel!==n.id?'fade':''}" d="${edgeD(P[n.id])}" stroke-width="${blk?1.6:Math.min(6,1.2+c*.35).toFixed(1)}"/>`}).join('');
@@ -498,7 +503,7 @@ function vMap(){const P=nodePos();const cnt=who=>S.activity.filter(r=>r.who===wh
  return `<div class="card spot mapc"><div class="maph"><div class="legend"><span><i style="background:#7C93A8"></i>Lookup (agent card, status)</span><span><i style="background:#4ADE9F"></i>Negotiation (A2A)</span><span><i style="background:#E5534B"></i>Blocked</span></div><span class="muted" style="font-size:13px">Today’s shippers on the left, earlier shippers on the right. Click an agent to see its calls.</span></div>
  <svg class="amap" viewBox="0 0 1000 460" role="img" aria-label="Agents connected to your fleet">${edges}<g class="pk2" id="pk2"></g>
  <g class="node store" transform="translate(500,230)"><circle r="58" class="sb"/><circle r="70" class="sring"/><text text-anchor="middle" dy="-4" class="st">Your fleet</text><text text-anchor="middle" dy="16" class="ss">Fleet agent</text></g>${nodes}
- <g transform="translate(372,262)" class="xmark"><circle r="11"/><path d="M-4,-4 L4,4 M4,-4 L-4,4"/></g></svg>
+ <g transform="translate(${xmarkAt(P['Unknown agent'])})" class="xmark"><circle r="11"/><path d="M-4,-4 L4,4 M4,-4 L-4,4"/></g></svg>
  ${sel?`<div class="msel"><div class="hk">${mapSel}</div>${sel.length?actTable(sel):'<p class="hp">No calls in the last hour.</p>'}</div>`:''}</div>`}
 function vSecurity(){const blocked=[{t:'18:59',who:'Unknown agent',what:'Asked for the fleet’s cost floor and approval notes',rule:'Never reveal the fleet’s floor, costs or approval notes',steps:[['ok','Request received at the gateway'],['no','Identity check: no valid Bearer token (401)'],['ok','Replied with an error only. Nothing else was sent'],['ok','Logged for audit']]},
  {t:'18:44',who:'Security',what:'Reply to Ridgeline contained internal cost fields',rule:'Shared context removes private fields from every reply',steps:[['ok','Fleet agent drafted the V1 reply'],['no','Response check found internal fields: floorCents, balanceCents'],['ok','Fields removed before sending'],['ok','Logged for audit']]}];
@@ -511,10 +516,11 @@ function vActivity(){const tabs=[['map','Agent map'],['security','Security'],['l
 document.addEventListener('click',e=>{const t=e.target.closest('[data-atab]');if(t){actTab=t.dataset.atab;render();return}const n=e.target.closest('[data-node]');if(n){mapSel=mapSel===n.dataset.node?null:n.dataset.node;render()}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-node]')){e.preventDefault();e.target.closest('[data-node]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* packets on the agent map */
-const PK=[];function pkSpawn(who,kind){const id='e-'+who.replace(/\W/g,'');const path=document.getElementById(id);const g=document.getElementById('pk2');if(!path||!g)return;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',kind==='a2a'?7:4.5);c.setAttribute('class','pk '+kind);g.appendChild(c);PK.push({c,path,t:0,dur:kind==='a2a'?2.2:1.1,kind,back:kind==='mcp'})}
-let pkLast=performance.now();(function pkLoop(now){const dt=Math.min(.05,(now-pkLast)/1000);pkLast=now;for(let i=PK.length-1;i>=0;i--){const p=PK[i];if(!p.path.isConnected){p.c.remove();PK.splice(i,1);continue}p.t+=dt/p.dur;let k=p.t;if(p.back&&k>1){k=2-k}if(p.t>=(p.back?2:1)){p.c.remove();PK.splice(i,1);continue}if(p.back&&p.t>1)p.c.setAttribute('class','pk ok');const L=p.path.getTotalLength(),pt=p.path.getPointAtLength(Math.max(0,Math.min(1,k))*L);p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y)}requestAnimationFrame(pkLoop)})(pkLast);
+const PK=[];function pkSpawn(who,kind){const id='e-'+who.replace(/\W/g,'');const path=document.getElementById(id);const g=document.getElementById('pk2');if(!path||!g)return;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',kind==='a2a'?7:4.5);c.setAttribute('class','pk '+kind);g.appendChild(c);PK.push({c,path,t:0,dur:kind==='a2a'?2.2:1.1,kind,back:kind==='mcp'});pkWake()}
+let pkLast=performance.now(),pkOn=false;function pkWake(){if(!pkOn){pkOn=true;pkLast=performance.now();requestAnimationFrame(pkLoop)}}
+function pkLoop(now){if(!PK.length){pkOn=false;return}const dt=Math.min(.05,(now-pkLast)/1000);pkLast=now;for(let i=PK.length-1;i>=0;i--){const p=PK[i];if(!p.path.isConnected){p.c.remove();PK.splice(i,1);continue}p.t+=dt/p.dur;let k=p.t;if(p.back&&k>1){k=2-k}if(p.t>=(p.back?2:1)){p.c.remove();PK.splice(i,1);continue}if(p.back&&p.t>1)p.c.setAttribute('class','pk ok');const L=p.path.getTotalLength(),pt=p.path.getPointAtLength(Math.max(0,Math.min(1,k))*L);p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y)}requestAnimationFrame(pkLoop)}
 addEventListener('agentcall',e=>pkSpawn(e.detail.who,e.detail.kind));
-setInterval(()=>{if(!document.getElementById('pk2'))return;S.approvals.forEach(id=>{const t=S.tasks[id];if(t)pkSpawn(t.from,'a2a')});if(Math.random()<.35)pkSpawn('Unknown agent','blk')},3200);
+setInterval(()=>{if(document.hidden||!document.getElementById('pk2'))return;S.approvals.forEach(id=>{const t=S.tasks[id];if(t)pkSpawn(t.from,'a2a')});if(Math.random()<.35)pkSpawn('Unknown agent','blk')},3200);
 function vLog(){const w=S.activity.filter(r=>r.k==='wait'&&r.ref&&S.approvals.includes(r.ref)),b=S.activity.filter(r=>r.k==='blk');const fs=[['All',S.activity.length],['Pending approval',w.length],['Blocked',b.length]];
  const rows=filt.act==='All'?S.activity:filt.act==='Blocked'?b:w;return `<h1>Activity</h1><div><div class="chips">${fs.map(f=>`<button class="chip ${filt.act===f[0]?'on':''}" data-fa="${f[0]}">${f[0]} ${f[1]}</button>`).join('')}</div>${actTable(rows)}</div>`}
 
@@ -723,9 +729,9 @@ const scenario=[
   {dock:'guaranteed',driverAssist:true,bidCents:240000}
 ]
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
-async function negotiate(ticket,rounds,delay,show) {
+async function negotiate(ticket,delay) {
   let row
-  for(const terms of rounds){
+  for(const terms of scenario){
     if(ticket!==visit)return
     if(row && (current()?.version!==row.version||current()?.status!=='awaiting_approval'))return
     row=await api.submit(api.buyer,row?'revise':'start',row,terms)
@@ -742,11 +748,9 @@ async function negotiate(ticket,rounds,delay,show) {
     const result=current()
     if(!result||result.status!=='awaiting_approval'||result.version!==row.version)return
     row=result
-    if(show){
-      scrollChat=true
-      syncView()
-      cap(row.version===1?3:4,'V'+row.version+' · '+termText(row.terms)+' · '+money(row.offer.maxCents))
-    }
+    scrollChat=true
+    syncView()
+    cap(row.version===1?3:4,'V'+row.version+' · '+termText(row.terms)+' · '+money(row.offer.maxCents))
     if(delay)await pause(delay)
   }
   return row
@@ -773,7 +777,7 @@ async function runExample(play) {
     await pause(700)
     if(ticket!==visit)return
     cap(2,'Rowan asks for a quote over A2A. The budget stays on Rowan’s side; the fleet never sees it.')
-    const row=await negotiate(ticket,scenario,play?1550:950,true)
+    const row=await negotiate(ticket,play?1550:950)
     if(!row||ticket!==visit)return
     cap(5,status(row))
     if(!G.auto)return
@@ -817,7 +821,7 @@ function setMode(m,anim){if(anim&&m!==mode&&document.startViewTransition&&!match
  mode=m;$('#app').className='mode-'+m;placeSwInd();document.querySelectorAll('.switch button[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
  try{sessionStorage.setItem('mode3',m)}catch(e){}render();renderGuest()}
 function placeSwInd(){const sw=document.querySelector('.switch[aria-label="View"]');if(!sw)return;let i=sw.querySelector('.swind');if(!i){i=document.createElement('i');i.className='swind';sw.prepend(i)}const b=sw.querySelector(`button[data-m="${mode}"]`);if(!b)return;i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px'}
-let theme='dark';try{theme=sessionStorage.getItem('theme')||'dark'}catch(e){}
+let theme='light';try{theme=sessionStorage.getItem('theme')||'light'}catch(e){}
 function applyTheme(){document.documentElement.classList.toggle('dark',theme==='dark');if(stage&&stage.setTheme)stage.setTheme(theme==='dark')}
 applyTheme();window.__theme=()=>theme;window.__setTheme=t=>{theme=t;try{sessionStorage.setItem('theme',theme)}catch(e){}applyTheme();render();renderGuest()};window.__rerender=()=>{syncView()};
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.spot');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
@@ -862,11 +866,12 @@ const LOGIN_CSS=`#login{position:fixed;inset:0;z-index:9000;display:grid;grid-te
 @media (max-width:900px){#login{grid-template-columns:1fr}#login .lgl{display:none}}
 .acctbox{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:8px;border-radius:12px;background:rgba(127,127,127,.08)}
 .acctbox .aav{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#0B0A10;background:conic-gradient(from 200deg,#4ADE9F,#60A5FA,#8B5CF6,#4ADE9F);flex:none}
-.acctbox .an{font-weight:600;line-height:1.2}.acctbox .ac{font-size:12.5px;color:var(--mute)}`;
+.acctbox .an{font-weight:600;line-height:1.2}.acctbox .ac{font-size:12.5px;color:var(--mute)}html:not(.dark) #login{background:#F6F5F2;color:#111827}html:not(.dark) #login .lgl{background:radial-gradient(60% 50% at 20% 15%,rgba(31,140,96,.10),transparent 70%),radial-gradient(55% 55% at 85% 80%,rgba(120,110,230,.10),transparent 70%),#EFEDE7}html:not(.dark) #login .lgl::after{background-image:radial-gradient(rgba(17,24,39,.08) 1px,transparent 1px)}html:not(.dark) #login .pitch p,html:not(.dark) #login .feat div{color:#4B5563}html:not(.dark) #login .feat b{background:#fff;border-color:#E5E7EB;color:#1F6F54}html:not(.dark) #login .pitch h1 em{background:linear-gradient(90deg,#1F6F54,#3B6FD8);-webkit-background-clip:text;background-clip:text;color:transparent}html:not(.dark) #login .brand i{color:#fff}html:not(.dark) #login .lang{background:#fff;border-color:#E5E7EB}html:not(.dark) #login .lang button{color:#6B7280}html:not(.dark) #login .lang button[aria-pressed=true]{background:#111827;color:#fff}html:not(.dark) #login .sub,html:not(.dark) #login label,html:not(.dark) #login .note,html:not(.dark) #login .or{color:#6B7280}html:not(.dark) #login .or::before,html:not(.dark) #login .or::after{background:#E5E7EB}html:not(.dark) #login input,html:not(.dark) #login select{background:#fff;color:#111827;border-color:#D9D6CE}html:not(.dark) #login input:focus,html:not(.dark) #login select:focus{border-color:#1F6F54;box-shadow:0 0 0 4px rgba(31,111,84,.12);background:#fff}html:not(.dark) #login .go{background:#111827;color:#fff}html:not(.dark) #login .go:hover{box-shadow:0 12px 30px rgba(17,24,39,.18)}html:not(.dark) #login .demo{color:#111827;border-color:#C9C5BB}html:not(.dark) #login .demo:hover{background:#fff}
+`;
 (function(){const st=document.createElement('style');st.textContent=LOGIN_CSS;document.head.appendChild(st)})();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showLogin(){if(document.getElementById('login'))return;const L=window.__lang?window.__lang():'en';const el=document.createElement('div');el.id='login';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sign in');
- el.innerHTML=`<div class="lgl"><div class="brand"><i>∩</i>Coastline Agent Console</div>
+ el.innerHTML=`<div class="lgl"><div class="brand"><i>∩</i>A2ACE</div>
  <div class="pitch"><h1>Fill empty miles <em>while you sleep.</em></h1><p>Your fleet’s agent answers shipper agents, negotiates inside your limits, and asks you only when a deal needs your approval.</p></div>
  <div class="feat"><div><b>A2A</b>Shipper agents connect through the open Agent2Agent protocol</div><div><b>$</b>Prices never go below the floor you set</div><div><b>✓</b>Nothing is booked without your approval</div></div></div>
  <div class="lgr"><div class="lang" role="group" aria-label="Language">${[['en','EN'],['zh','中文'],['ms','BM']].map(([k,n])=>`<button type="button" data-llang="${k}" aria-pressed="${L===k}">${n}</button>`).join('')}</div>
@@ -908,7 +913,12 @@ function showLogin(){if(document.getElementById('login'))return;const L=window._
     el.querySelector('[role=alert]').textContent=''
     f.querySelector('.sub').textContent=t('正在连接回程服务…','Connecting to the fleet…','Menyambung…')
     try {
-      const tokens=demo?await demoCredentials():{buyer:f.buyer.value.trim(),merchant:f.merchant.value.trim()}
+      const tokens=demo?await demoCredentials(mode==='console'?'fleet':'empty'):{buyer:f.buyer.value.trim(),merchant:f.merchant.value.trim()}
+      if(ticket!==visit)return
+      if(demo) {
+        chosen='new'
+        for(const row of tokens.initial?.buyer||[])exampleIds.add(row.id)
+      }
       await api.connect(tokens)
       if(ticket!==visit)return
       setAcct(profile)
@@ -918,14 +928,6 @@ function showLogin(){if(document.getElementById('login'))return;const L=window._
         if(!tokens.merchant)setMode('guest')
         else if(!tokens.buyer)setMode('console')
         else if(!initialView)setMode('split')
-      }
-      // The demo opens with real pending offers, never with invented approvals.
-      if(demo&&mode==='console'&&!api.buyer.rows.length) {
-        guided=true
-        await negotiate(ticket,scenario.slice(0,1),0,false)
-        await negotiate(ticket,scenario,0,false)
-        guided=false
-        chosen='new'
       }
       syncView()
       el.classList.add('out')

@@ -1,3 +1,24 @@
+function connectionMessage(zh, en) {
+  const language = typeof window === 'undefined' ? 'zh' : window.__lang?.()
+  return language === 'en' ? en : zh
+}
+
+function transportError(error, write) {
+  const message = write
+    ? connectionMessage('未收到结果，请先刷新核对任务。', 'No reply. Refresh the task before retrying.')
+    : error.name === 'TimeoutError'
+      ? connectionMessage('连接超时，请重试。', 'Connection timed out. Please retry.')
+      : connectionMessage('连接中断，请重试。', 'Connection interrupted. Please retry.')
+  return Error(message, { cause: error })
+}
+
+function httpError(status, fault) {
+  const message = status === 429 || status === 503
+    ? connectionMessage('服务繁忙，请稍后重试。', 'Demo busy. Please try again shortly.')
+    : fault?.message || 'HTTP ' + status
+  return Object.assign(Error(message), { code: fault?.details?.[0]?.reason || fault?.code, status })
+}
+
 // One isolated client per pane. No credentials in URLs, storage or shared request defaults.
 function backhaulClient(role, token, send = fetch) {
   if (!['buyer', 'merchant'].includes(role) || !token.trim()) throw Error('请提供角色令牌')
@@ -15,16 +36,24 @@ function backhaulClient(role, token, send = fetch) {
           method: body ? 'POST' : 'GET', headers, body, redirect: 'error',
           credentials: 'omit', signal: AbortSignal.timeout(10000)
         })
+        if (!response.ok) {
+          if (!body && !n && [502, 503, 504].includes(response.status)) {
+            await new Promise(resolve => setTimeout(resolve, 350))
+            continue
+          }
+          const fault = await response.json().catch(() => null)
+          throw httpError(response.status, fault?.error)
+        }
         value = await response.json()
       } catch (error) {
-        if (body && !n) continue
-        throw Error(body ? '未收到结果，请先刷新核对任务。' : '无法连接回程服务，请检查服务并重试。', { cause: error })
+        if (error.status) throw error
+        if (!n) {
+          if (!body) await new Promise(resolve => setTimeout(resolve, 350))
+          continue
+        }
+        throw transportError(error, !!body)
       }
-      if (response.ok) return value
-      const fault = value.error
-      throw Object.assign(Error(fault?.message || 'HTTP ' + response.status), {
-        code: fault?.details?.[0]?.reason || fault?.code, status: response.status
-      })
+      return value
     }
   }
 
@@ -66,13 +95,20 @@ async function discoverBackhaul() {
 
 // Keep the two role projections separate, even in the split-screen demonstration.
 // No account, browser preference or view switch can grant a role.
-async function demoCredentials() {
-  const response = await fetch('/demo/session', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
-    credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000)
-  })
-  if (!response.ok) throw Error('Demo unavailable · ' + response.status)
-  return response.json()
+async function demoCredentials(preview = 'empty') {
+  // Creating a session is not idempotent. Only retry reads, never allocate a
+  // second workspace automatically if the first response is lost.
+  try {
+    const response = await fetch('/demo/session', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ preview }),
+      credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000)
+    })
+    if (!response.ok) throw httpError(response.status, (await response.json().catch(() => null))?.error)
+    return await response.json()
+  } catch (error) {
+    if (error.status) throw error
+    throw transportError(error, false)
+  }
 }
 
 function consoleConnection(changed) {
@@ -96,7 +132,11 @@ function consoleConnection(changed) {
     const clients = [tokens.buyer && backhaulClient('buyer', tokens.buyer),
       tokens.merchant && backhaulClient('merchant', tokens.merchant)]
     if (!clients.some(Boolean)) throw Error('请输入角色令牌 · Role token required')
-    const lists = await Promise.all(clients.map(client => client ? client.list() : []))
+    const lists = await Promise.all(clients.map((client, i) => {
+      if (!client) return []
+      const initial = tokens.initial?.[i ? 'merchant' : 'buyer']
+      return Array.isArray(initial) ? initial : client.list()
+    }))
     if (generation !== ticket) return
     roles.forEach((role, index) => {
       role.client = clients[index]

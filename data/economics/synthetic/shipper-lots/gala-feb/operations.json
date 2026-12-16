@@ -1,0 +1,53 @@
+{
+  "synthetic": true,
+  "owner": "shipper",
+  "scenarioId": "gala-feb",
+  "lotId": "gala-feb-lot",
+  "shipmentId": "gala-feb",
+  "version": "1",
+  "observedAt": "2024-02-01T07:30:00-08:00",
+  "validFrom": "2024-02-01T07:00:00-08:00",
+  "validUntil": "2024-02-01T10:00:00-08:00",
+  "source": "synthetic/warehouse-and-finance/gala-feb",
+  "kind": "operations",
+  "release": true,
+  "releaseCartons": 900,
+  "releaseFrom": "2024-02-01T12:30:00-08:00",
+  "releaseUntil": "2024-02-01T14:00:00-08:00",
+  "temperatureF": 31,
+  "acceptUntil": "2024-02-03T10:00:00-08:00",
+  "reserved": true,
+  "guaranteed": true,
+  "dockCostUsd": {
+    "reserved": "0",
+    "guaranteed": "40"
+  },
+  "fees": [
+    {
+      "service": "sorting",
+      "scope": "outbound grade sorting",
+      "unit": "shipment",
+      "usd": "240"
+    },
+    {
+      "service": "reinspection",
+      "scope": "final lot quality recheck",
+      "unit": "shipment",
+      "usd": "160"
+    }
+  ],
+  "nonRefundableUsd": "24907.50",
+  "profitMode": "hard",
+  "options": [
+    {
+      "id": "synthetic-local-resale",
+      "observedAt": "2024-02-01T07:20:00-08:00",
+      "expiresAt": "2024-02-01T09:00:00-08:00",
+      "feasible": true,
+      "comparable": true,
+      "futureNetUsd": "25500",
+      "settleAt": "2024-02-29T17:00:00-08:00"
+    }
+  ],
+  "settleAt": "2024-02-29T17:00:00-08:00"
+}

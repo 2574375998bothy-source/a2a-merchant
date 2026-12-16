@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { evaluateShipment, loadBudgetEvidence, type Candidate } from './shipment-budget.ts'
 import { fields, type BackhaulTask, type OrderScenario } from '../../src/contracts.ts'
 import {
   count, dataRoot, decimal, flag, loadOrderScenario, quantity, scenarioSource, text, timestamp
@@ -65,7 +66,8 @@ export function loadShipperScenario(id: string, root = dataRoot) {
 }
 
 // A single inquiry only. No carrier credential, factory, database or simulated approval here.
-export async function requestQuote(order: OrderScenario, origin: string, buyerToken: string): Promise<BackhaulTask> {
+export async function requestQuote(order: OrderScenario, origin: string, buyerToken: string,
+                                   terms: Pick<Candidate, 'dock' | 'driverAssist'> = { dock: 'flexible', driverAssist: false }): Promise<BackhaulTask> {
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin) || !buyerToken.trim()) throw Error('需要本机服务与货主凭证')
   const headers = { Authorization: 'Bearer ' + buyerToken, 'A2A-Version': '1.0', 'Content-Type': 'application/json' }
   const signal = AbortSignal.timeout(65000)
@@ -80,7 +82,7 @@ export async function requestQuote(order: OrderScenario, origin: string, buyerTo
   }
   const initial = await request('/a2a/message:send', JSON.stringify({
     message: { role: 'ROLE_USER', messageId: randomUUID(),
-      parts: [{ data: { action: 'start', dock: 'flexible', driverAssist: false } }] },
+      parts: [{ data: { action: 'start', dock: terms.dock, driverAssist: terms.driverAssist } }] },
     configuration: { returnImmediately: true }
   }))
   let current = initial
@@ -95,7 +97,45 @@ export async function requestQuote(order: OrderScenario, origin: string, buyerTo
   return current
 }
 
-if (import.meta.main) {
+export async function runEconomicsV1(id: string, args: string[]) {
+  const scenario = loadShipperScenario(id)
+  const evidence = loadBudgetEvidence(scenario)
+  const terms: Candidate = { dock: 'reserved', driverAssist: false }
+  const seen = new Set<string>()
+  let origin: string | undefined
+  for (const arg of args) {
+    if (!origin && /^http:\/\/127\.0\.0\.1:\d+$/.test(arg)) {
+      origin = arg
+      continue
+    }
+    const match = /^--(dock|driverAssist|assistCents|waitCapCents|baseCents)=(.+)$/.exec(arg)
+    if (!match || seen.has(match[1])) throw Error('V1 参数无效或重复')
+    const [, key, value] = match
+    seen.add(key)
+    if (key === 'dock' && (value === 'reserved' || value === 'guaranteed' || value === 'flexible')) terms.dock = value
+    else if (key === 'driverAssist' && /^(true|false)$/.test(value)) terms.driverAssist = value === 'true'
+    else if ((key === 'assistCents' || key === 'waitCapCents' || key === 'baseCents') && /^\d+$/.test(value)) {
+      terms[key] = count(Number(value))
+    } else throw Error('V1 条款或金额无效')
+  }
+  if (!origin) return evaluateShipment(scenario, evidence, terms)
+  if (terms.baseCents !== undefined || terms.assistCents !== undefined || terms.waitCapCents !== undefined) {
+    throw Error('本机询价不能混用试算金额')
+  }
+  const pending = evaluateShipment(scenario, evidence, terms)
+  const task = await requestQuote(scenario.order, origin, process.env.A2A_BUYER_TOKEN ?? '', terms)
+  if (task.terms.dock !== terms.dock || task.terms.driverAssist !== terms.driverAssist ||
+      task.terms.bidCents !== undefined) throw Error('返回的公开条款不符')
+  if (!task.offer) return { ...pending, quoteStatus: task.status }
+  if (Date.parse(timestamp(task.expiresAt)) <= Date.now()) throw Error('报价已过期')
+  return { ...evaluateShipment(scenario, evidence, terms, task.offer), quoteStatus: task.status }
+}
+
+if (import.meta.main && process.argv.slice(3).includes('--economics-v1')) {
+  const args = process.argv.slice(3)
+  args.splice(args.indexOf('--economics-v1'), 1)
+  console.log(JSON.stringify(await runEconomicsV1(process.argv[2], args), null, 2))
+} else if (import.meta.main) {
   const { order, limitCents } = loadShipperScenario(process.argv[2])
   const quote = process.argv[3] ? await requestQuote(order, process.argv[3], process.env.A2A_BUYER_TOKEN ?? '') : undefined
   console.log(JSON.stringify({ scenarioId: order.scenarioId, asOf: order.market.asOf, runId: order.runId,

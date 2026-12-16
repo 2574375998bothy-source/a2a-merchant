@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "owner": "shipper",
+  "scenarioId": "gala-feb",
+  "lotId": "gala-feb-lot",
+  "shipmentId": "gala-feb",
+  "version": "1",
+  "observedAt": "2024-02-01T07:30:00-08:00",
+  "validFrom": "2024-02-01T07:00:00-08:00",
+  "validUntil": "2024-02-01T10:00:00-08:00",
+  "source": "synthetic/confirmation/gala-feb",
+  "kind": "confirmation",
+  "subject": "sim-shipper-delegate",
+  "purpose": "confirm-shipment",
+  "policyId": "gala-feb-buy",
+  "mayConfirm": false
+}

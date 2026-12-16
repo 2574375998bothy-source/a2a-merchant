@@ -1,0 +1,43 @@
+{
+  "synthetic": true,
+  "owner": "shipper",
+  "scenarioId": "gala-jan",
+  "lotId": "gala-jan-lot",
+  "shipmentId": "gala-jan",
+  "version": "1",
+  "observedAt": "2024-01-25T07:30:00-08:00",
+  "validFrom": "2024-01-25T07:00:00-08:00",
+  "validUntil": "2024-01-25T10:00:00-08:00",
+  "source": "synthetic/warehouse-and-finance/gala-jan",
+  "kind": "operations",
+  "release": true,
+  "releaseCartons": 1000,
+  "releaseFrom": "2024-01-25T12:30:00-08:00",
+  "releaseUntil": "2024-01-25T14:00:00-08:00",
+  "temperatureF": 31,
+  "acceptUntil": "2024-01-27T10:00:00-08:00",
+  "reserved": true,
+  "guaranteed": true,
+  "dockCostUsd": {
+    "reserved": "0",
+    "guaranteed": "35"
+  },
+  "fees": [
+    {
+      "service": "sorting",
+      "scope": "outbound grade sorting",
+      "unit": "shipment",
+      "usd": "300"
+    },
+    {
+      "service": "reinspection",
+      "scope": "final lot quality recheck",
+      "unit": "shipment",
+      "usd": "200"
+    }
+  ],
+  "nonRefundableUsd": "27675",
+  "profitMode": "hard",
+  "options": [],
+  "settleAt": "2024-02-23T17:00:00-08:00"
+}

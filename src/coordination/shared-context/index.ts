@@ -9,7 +9,8 @@ import { validateTask } from '../../security-governance/response-validation/inde
 export { buildBackhaulHistory } from './backhaul.ts'
 
 export function backhaulView(actor: Actor, record: BackhaulRecord, events: Omit<AuditEntry, 'previous'>[],
-                             booking: BackhaulTask['booking'], history: BackhaulRound[] = []): BackhaulTask {
+                             booking: BackhaulTask['booking'], history: BackhaulRound[] = [],
+                             readOnly = false): BackhaulTask {
   const { proposal, ...state } = record
   const { terms, expiresAt, plan } = proposal
   const merchant = actor.role === 'merchant'
@@ -23,7 +24,7 @@ export function backhaulView(actor: Actor, record: BackhaulRecord, events: Omit<
     ...(merchant && !pending ? { internal: plan.internal } : {}),
     events: events.map(({ type, label, actor, at, version, note }) =>
       ({ type, label, actor, at, version, ...(merchant && note ? { note } : {}) })),
-    availableActions: availableActions(actor, record.status, offer?.maxCents)
+    availableActions: readOnly ? [] : availableActions(actor, record.status, offer?.maxCents)
   }
 }
 

@@ -1,0 +1,60 @@
+id,scope,actor,preconditions,action,expected,is_current,test_path,test_name,pending_reason
+R01,现行回程,货主,01 双端各有本方文件和公共订单,requestQuote 询价并轮询,两单都可见同班次待审报价。2 月本地限额低于报价仍可询价，响应无预算或底价,是,test/backhaul-scenario.test.ts,buyer and carrier start with only their own files and agree on the public run over HTTP,
+R02,现行回程,货主,询价多带预算或出价为小数美分,start,INVALID_INPUT，不能靠附加私有字段改写授权,是,test/backhaul.test.ts,"roles, invalid terms and approval authority are checked before changes",
+R03,现行回程,车队,班次被占或调度未核实,评估候选,unavailable，无当前候选及替代建议可送审,是,src/execution/capability-engine/backhaul.test.ts,no alternative can bypass a taken run or unverified dispatch conditions,
+R04,现行回程,车队,异步规划尚未发布,读取并尝试 approve,无 offer，INVALID_STATE。发布后才可审本版,是,test/backhaul-planning.test.ts,decisions run outside the transaction and remember only public rounds of the same task,
+R05,现行回程,货主,建议要求另一档月台,批准当前报价后按建议完整 revise,原批准对应顶层 offer。新版本仍需批准才可确认,是,test/backhaul-agent.test.ts,"A2A exposes a conditional suggestion, only an explicit revision changes the quoted terms",
+R06,现行回程,车队,模拟选择器超时或输出无效,等待回退,回退到规则，仍待审批。失败详情不交货主,是,test/backhaul-planning.test.ts,"timeouts retry before fallback, malformed model output falls back immediately",
+R07,现行回程,车队,同价但出价被换或原候选标识缺失,approve,REQUOTE_REQUIRED，不新增批准事件,是,test/backhaul-agent.test.ts,"approval rejects replaced identities, missing identities and changes to a bid even at the same rate",
+R08,现行回程,车队,待审版需修改,request-revision 后货主改约,needs_revision，买方列表无备注，可另起新版本。旧版新审批请求失败,是,test/backhaul-console.test.ts,"console clients replay lost writes, filter buyer history, recover and reject stale actions",
+R09,现行回程,车队,待审报价到期前 1 毫秒仍可审批，会话有效,到期瞬间 approve 后货主 revise,INVALID_STATE，无批准或预订，新版待审,是,test/backhaul-authorization-regression.test.ts,the approval window closes at the quote deadline while the room still permits revision,
+R10,现行回程,双方,旧演示预约无协助 2450+0+100 获批，改保证含协助 2400+75+75,重放旧批准，再确认旧版和未批准新版，最后拒批新版,同为 255000 美分。旧回执只读新版，确认分别 STALE_VERSION 和 INVALID_STATE，拒批后预订表为空,是,test/backhaul-authorization-regression.test.ts,an equal maximum does not carry approval across a dock and assistance change,
+R11,现行回程,货主,待审任务，买方无审批角色,买方调用 /review，再由车队拒批并带私密备注,买方 FORBIDDEN。拒批后详情、列表、重放均为 declined，无预订、私有测算或备注，不能修订,是,test/backhaul-authorization-regression.test.ts,"a rejected review stays private across buyer HTTP detail, list and replay",
+R12,现行回程,货主,车队已拒批,confirm,INVALID_STATE，不能转为确认,是,test/backhaul.test.ts,"roles, invalid terms and approval authority are checked before changes",
+R13,现行回程,货主,当前报价已批，报价事件或批准事件候选与本版不符,confirm,分别报 REQUOTE_REQUIRED 或 MISSING_APPROVAL，零预订,是,test/backhaul-agent.test.ts,a confirmation requires the exact current candidate on both quote and approval events,
+R14,现行回程,货主,旧演示保证含协助，已批，maxCents=255000,以买方 Actor.maxTotal=254999 和 255000 美分确认,前者隐藏确认并报 AMOUNT_LIMIT，无预订。后者可确认。本项未接 U,是,test/backhaul-authorization-regression.test.ts,buyer maxTotal gates both the confirm action and the write at the all-in cent boundary,
+R15,现行回程,车队与货主,旧例总额 295000 美分，审批人 maxTotal=294999,超限批准，另由未设上限的车队角色批准，再于到期时确认,超限批准失败，获批后到期仍不能确认。改约重批后可订并重开库查询,是,test/backhaul.test.ts,reopening a dedicated DB preserves the exact booking and expired quotes cannot be accepted,
+R16,现行回程,货主,同一任务先后改约至 V4，V2 已批,对旧版发新审批与确认请求，V4 获批后同号重试确认,旧版 STALE_VERSION。仅订 V4，同号重放返回原预订 ID,是,test/backhaul.test.ts,"real HTTP repricing invalidates V2 approval, protects costs and books only V4",
+R17,现行回程,货主,已确认完成，原报价期限已过,同版本换新请求号再次 confirm,仍返回同一预订，预订表和确认事件各一条,是,test/backhaul-authorization-regression.test.ts,a fresh confirmation request after completion and expiry returns the sole booking,
+R18,现行回程,车队,同一班次两任务均已批准,两笔并发 confirm,仅一笔成功，另一笔 RUN_TAKEN。批准未占车,是,test/backhaul.test.ts,"concurrent approvals do not reserve capacity, one transaction wins the run",
+R19,现行回程,车队,已批准未预订，保留同一内存库重建管理器，调度核验失效,货主 confirm,REQUOTE_REQUIRED，无预订、确认事件或成功回执,是,test/backhaul-authorization-regression.test.ts,a restarted manager rechecks dispatch evidence before booking an approved quote,
+R20,现行回程,车队,旧版规划处理中，货主已修订,旧评估迟到,不能覆盖当前版本，无旧版 planning_finished,是,test/backhaul-planning.test.ts,a late decision cannot overwrite a revise command,
+R21,现行回程,车队,恢复待规划任务时仅附条件候选价格变化,重建管理器后继续规划,planning_failed，不发布旧建议或报价，可修订或取消,是,test/backhaul-planning.test.ts,a recovered job cannot silently replace the price policy frozen at enqueue,
+R22,现行回程,双方,01 合成订单及两端输入不变,改变或移走事后价格再走审批与确认,本轮候选、建议与金额保持一致，预订同一场景班次及版本,是,test/backhaul-scenario.test.ts,"online budgets, candidate, advice, approval and booking are invariant to changed or absent future prices",
+R23,现行回程,双方,演示访客分属不同内存库,跨角色读列表或跨访问审批,跨角色 403，不能读取或批准另一访问的任务,是,test/backhaul-public.test.ts,public demo validates origin and separates both roles and inventory per visit,
+R24,现行回程,车队,已有旧库审批，历史快照和事件均无候选标识,迁移后重放批准再确认,兼容旧记录，同号重放仍一张预订，事件未补造候选 ID,是,test/backhaul.test.ts,schema 2 backhaul approvals without candidate identities survive migration,
+R25,现行回程,车队,审批备注可省略，长度按去空白前计算,reviewNote 校验,500 字符允许，超长或非字符串报 INVALID_INPUT,是,src/execution/human-approver/index.test.ts,review notes are optional and bounded before trimming,
+R26,现行回程,货主,01 同情境经营与政策文件,shipperLimitCents 核额,按货主净额与获批预算取小，最后向下到美分,是,clients/shipper/index.test.ts,"shipper alone uses exact amounts, floors after final aggregation and respects the approved cap",
+R27,现行回程,车队,角色上限已指定且任务待批,查询可用动作并调用 assertAction,等额可批，超限只能退改或拒批，强批报 AMOUNT_LIMIT,是,src/security-governance/policy-enforcement/index.test.ts,displayed options and command checks agree at the approval limit,
+D01,已复现缺陷,货主,回程非终态，会话满 24 小时,查询并发起新 cancel,只读，无可用动作，不写取消或新增事件,否,,,见 authorization-matrix.md 的 D01 复现。当前仍显示 revise 和 cancel，取消写入成功，待协同层修复
+M01,3B 离线,双方,3B 两档基准，未给试值,分别对同版企业区间和自主区间求交,预约差 25 美元。保证企业区间为 2400 至 2420 美元，默认自主区间无交集,是,data/economics/test_economic_model.py,test_hand_cases,
+M02,3B 离线,双方,3B 保证档，U=2500 美元,货主试 F=2400 与 2420.01，车队试 F=2399.99,货主前者需审批、后者禁止，车队试值低于经济线。未选首价，禁付,是,data/economics/test_economic_model.py,test_trial_not_a_strategy,
+M03,3B 离线,双方,3B 保证档，缺 confirmLimitUsd 或 mayQuote,分别重算授权,企业价差仍为 20 美元，自主区间未知,是,data/economics/test_economic_model.py,test_missing_authority,
+M04,3B 离线,货主,3B 保证档，F=2400，B=2500，U=9999 美元,核预算及授权,经济可行，企业禁止，超额授权也不能放行,是,data/economics/test_economic_model.py,test_approval_is_insufficient_for_excessive_spend,
+M05,3B 离线,双方,3B 履约检查缺失或明确失败,分别核库存与司机,库存未知先补资料。库存或司机明确不合格则不可行,是,data/economics/test_economic_model.py,test_missing_vs_impossible_and_expiry,
+M06,3B 离线,车队,3B 启用硬底价却缺金额，随后补为 2420 美元并启用折扣但缺依据,分层算下限,先只有经济线，后可算企业线但自主线仍未知,是,data/economics/test_economic_model.py,test_hard_and_auto_missing_are_different,
+M07,3B 离线,双方,3B 保证档，先明确 mayConfirm=false，再令 mayQuote=false,核自主权与必需审批方,自主交集标记 not_authorized，企业范围不变，两者均无自主权时双侧需审批,是,data/economics/test_economic_model.py,test_authority_vs_economics,
+M08,3B 离线,车队,3B 保证档，F=2400 美元,检查离线 public 的金额,基础费 240000、最高 255000 美分，不含替代贡献及内部边界,是,data/economics/test_economic_model.py,test_public_money_has_only_contract_cents,
+S01,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，mayConfirm=true，U=2549.99,核本版自主确认,自主基础费上限 2399.99。差一美分，不自动确认，可交本方有权人审批，不生成预订,否,,,3B 可算 approval_required，02 需给有效确认授权，04 缺货主审批流程
+S02,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，mayConfirm=true，U=2550,核本版自主确认,自主基础费上限 2400，仅本侧额度等号通过。仍须全部硬检查、当前报价及车队批准通过后方能确认,否,,,3B 可算 permitted，旧 Actor.maxTotal 与 U 无映射
+S03,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，mayConfirm=true，U 未知,核本版自主确认,待补当前额度，不自动确认，不推断必定需要审批,否,,,3B 为 unknown，02 需定义缺证返回，04 尚无写前复核
+S04,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，U=2550 的授权已失效，报价仍有效,在 validUntil 时复核并尝试确认,旧额度不可用，补有效证据后重新判定，无确认及预订,否,,,3B 仅能模拟整份私有证据到期，缺独立动作授权有效期及在线复核
+S05,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，U=2550 曾有效，执行前明确撤销,用原批准或旧授权重试未完成的确认,阻止用已撤销授权执行，重新取证。无新有效授权不确认，不自动转批,否,,,3B 无撤销记录，02 和 04 需确定撤销来源、生效时点和作用范围
+S06,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，U=2550，mayConfirm 未知,核确认权,待补动作权限，额度不能补出许可，不推定必审,否,,,3B 为 unknown，02 尚无运行时动作许可输入
+S07,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，U=2550，mayConfirm=false，企业允许本方人工决定,请求自主确认,禁止自主确认，仅本方有对应范围的审批人可决定，获批后仍要复验,否,,,3B 仅标 approval_required，04 缺货主审批主体和批准证明
+S08,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，U=2550，B=2549.99,尝试人工放行,经济可行但预算硬冲突，拒绝当前方案。改约重算，审批不能放行,否,,,3B 为 forbidden，02 需提供逐版企业预算及政策有效性
+S09,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，U=2550，温控明确不满足,确认或请求例外,拒绝当前方案，人工不能豁免履约冲突，无预订,否,,,3B 为 infeasible，02 需提供当前履约证据
+S10,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，U=2550，必要预算未知,确认,仅保留已知经济边界，待补预算，不自动确认,否,,,3B 能区分未知预算，02 需明确线上缺值语义
+S11,04 待接入,货主,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，U=2549.99，货主有权人已拒批,重试确认,拒绝当前方案，不向车队发送确认或内部意见，不生成预订,否,,,04 缺独立货主审批和拒批记录，不能套用车队 reject
+S12,04 待接入,货主,货主人工已批，最高支出仍为 2550 美元但月台、协助或等候条款改变,尝试沿用货主旧批准,旧批准失效，新版重算并重新判断是否需批。车队仍按每版审批,否,,,R10 只覆盖旧车队审批，04 缺货主按版本和条款绑定的批准证据
+S13,04 待接入,货主,审批中报价到期或换版，旧决定迟到,提交旧货主决定,不恢复已过期或被替换的报价，不确认，重新核当前版,否,,,R09 和 R16 只覆盖车队旧入口，04 缺货主审批时效和版本检查
+C01,04 待接入,车队,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，mayQuote=true，预订权限未知,尝试从报价直接预订,报价许可只覆盖报价，不自动预订。待补预订权限，仍需本版车队批准和货主确认,否,,,03 需明确预订权限来源，04 缺独立授权校验
+C02,04 待接入,车队,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，mayQuote 未知,请求自主报价,补动作证据，不自动发布，不推断必审,否,,,3B 为 unknown，03 缺在线报价许可来源
+C03,04 待接入,车队,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，mayQuote=false，企业允许人工报价,请求自主报价,禁止自主报价，交有权报价人判断，不产生预订,否,,,3B 仅算 approval_required，04 尚无报价授权与预订批准的独立记录
+C04,04 待接入,车队,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，mayQuote=true，启用硬底价 2400.01,请求批准 2400,拒绝该试值，不能靠人工降低硬底价。可另报合规价格或改约,否,,,3B 为 forbidden，03 需区分硬价与可批折扣
+C05,04 待接入,车队,3B 保证档 F=2400、A=75、W=75、最高支出 2550 美元，mayQuote=true，企业线 2400，批准参照价 2400.01，本档授权折扣 0，折扣开关开启,请求自主报价,仅越自主线一美分，交有权人决定。审批前不作为已授权报价,否,,,3B 为 approval_required，03 需确认折扣基准和审批范围
+C06,04 待接入,车队,货主已取得当版确认权，车队批准后重启，预订权限已过期或被撤销,恢复后执行首次预订,复核权限范围与新旧版本，不凭历史报价许可或旧批准占车,否,,,R19 只复核调度，03 和 04 缺可验证的预订授权及撤销记录
+C07,04 待接入,车队,司机工时或温控明确不满足本版要求,尝试人工批准并预订,拒绝当前方案，不能由人工豁免。可更换条件后新询价,否,,,01 仅有部分标志及时间检查，03 需给完整履约判断与证据有效期
+X01,04 待接入,双方,3B 保证档企业基础费区间 2400 至 2420 美元，尚无双方有效决定,仅凭交集尝试成交,不能选定成交价、代批、确认或预订，私有区间不进入协议,否,,,3B 只有离线比较，04 须在各侧独立核权
+X02,04 待接入,双方,货主有确认额度或付款限额 S22.auto，车队已批准，模拟预订已完成,请求未授权付款或收款,保持禁付，不生成资金指令。付款限额和付款审批角色也不能用于确认,否,,,当前无付款入口，3B 禁付。04 需验证新授权链仍与付款隔离，不能增加付款动作
+X03,04 待接入,双方,双方存在私有底线、替代净利润、审批理由和证据,对外发询价、建议、报价、拒绝、历史或回执,只发本版允许的公开条件、结果和通用理由。所有响应不含私有值、审批意见和凭据,否,,,R01 和 R11 仅覆盖当前字段，待 02 和 03 固定私有字段后补双向泄露检查

@@ -86,18 +86,19 @@ export class BackhaulManager {
 
   #record(actor: Actor, id: string, now: number) {
     const record = this.#memory.task(actor, id)
+    const roomState = this.#rooms.state(record.roomId, now)
     if (!['completed', 'cancelled', 'declined'].includes(record.status) &&
-        (!(Date.parse(record.proposal.expiresAt) > now) || this.#rooms.state(record.roomId, now) !== 'active')) {
+        (roomState !== 'active' || !(Date.parse(record.proposal.expiresAt) > now))) {
       record.status = 'expired'
-      record.reason = '报价失效，请重新询价'
+      record.reason = roomState === 'active' ? '报价失效，请重新询价' : '会话已结束，历史记录仅供查阅。'
     }
-    return record
+    return { record, roomState }
   }
 
   #read(actor: Actor, id: string, now: number): BackhaulTask {
-    const record = this.#record(actor, id, now)
+    const { record, roomState } = this.#record(actor, id, now)
     return backhaulView(actor, record, this.#memory.events(actor, record), this.#bookings.find(id),
-      this.#history(actor, id, record.version))
+      this.#history(actor, id, record.version), roomState !== 'active')
   }
 
   get(actor: Actor, id: string) {
@@ -131,7 +132,7 @@ export class BackhaulManager {
     const result = this.#memory.write(actor, action, requestId, { id, contextId, version, terms, note }, now => {
       const at = new Date(now).toISOString()
       const taskId = id ?? randomUUID()
-      const current = id === undefined ? undefined : this.#record(actor, id, now)
+      const { record: current, roomState } = id === undefined ? {} : this.#record(actor, id, now)
       if (current && action !== 'start') {
         if (contextId !== undefined && current.roomId !== contextId) {
           throw new Fault(400, 'INVALID_INPUT', '会话与任务不符')
@@ -139,6 +140,10 @@ export class BackhaulManager {
         if (current.version !== version) throw new Fault(409, 'STALE_VERSION', '请核对最新报价')
         if (current.status === 'completed' && action === 'confirm') return taskId
         assertAction(actor, current.status, action, current.proposal.plan.offer?.maxCents)
+        // An expired quote still allows revision and cancellation, but only in an active room.
+        if (roomState !== 'active') {
+          throw new Fault(410, roomState === 'closed' ? 'ROOM_CLOSED' : 'ROOM_EXPIRED', '会话已结束，请新建会话')
+        }
       }
       if (terms) {
         const existing = current?.roomId ?? contextId

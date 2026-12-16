@@ -74,3 +74,7 @@ node --test "src/coordination/task-manager/*.test.ts"
 ```
 
 跨模块验证覆盖[协议接力](../../../test/coordination-http.test.ts)、[会话关闭及回滚](../../../test/coordination-room.test.ts)和[跨连接重启恢复](../../../test/coordination-recovery.test.ts)。调度上限为 MVP 初值，后续按实际等待时间、失败率和外部调用成本调优。
+
+## 回程 V1
+
+车队 V1 在提交报价、规划复核、审批和确认时核验档案。确认另核专用身份、完整报价摘要、有效期、本版审批和预订权。普通货主视图保留修订和取消。见[运行与复核说明](../../economics/authorization-v1.md)。

@@ -180,7 +180,19 @@ export class MemoryLogs<P extends Proposal | BackhaulProposal = Proposal> {
     return event?.candidate_id === candidateId
   }
 
-  hasApproval(id: string, version: number, candidateId: string | null): boolean {
+  bindFleetApproval(id: string, version: number, scope: string) {
+    this.#db.prepare('INSERT INTO backhaul_approvals VALUES (?, ?, ?)').run(id, version, scope)
+  }
+
+  hasApproval(id: string, version: number, candidateId: string | null,
+              proof?: { reviewer: string; scope: string }): boolean {
+    if (proof) {
+      return !!this.#db.prepare(`
+        SELECT 1 FROM events e JOIN backhaul_approvals a ON a.task_id=e.task_id AND a.version=e.version
+        WHERE e.task_id=? AND e.version=? AND e.type='approve' AND e.candidate_id=?
+          AND e.principal=? AND a.scope=? AND e.task_status='awaiting_confirmation'
+      `).get(id, version, candidateId, proof.reviewer, proof.scope)
+    }
     return !!this.#db.prepare(`
       SELECT 1 FROM events WHERE task_id=? AND version=? AND type='approve' AND candidate_id IS ?
     `).get(id, version, candidateId)

@@ -43,7 +43,7 @@ export type BackhaulCandidate = {
 export type BackhaulAssessment = {
   plan: BackhaulProposal['plan']
   candidates: BackhaulCandidate[]
-  blockedBy?: 'run_taken' | 'unverified'
+  blockedBy?: 'run_taken' | 'unverified' | 'infeasible'
 }
 
 const docks = ['flexible', 'reserved', 'guaranteed'] as const
@@ -76,11 +76,12 @@ export function backhaulPlan(data: BackhaulPricing, fleet: FleetPricing, terms: 
     const dock = data.scenario.docks[terms.dock]
     const result = available ? priceCarrierRun(fleet.v1, terms, {
       lowCents: data.lowCents, centerCents: data.centerCents, discount: dock.discount, assistCents: data.assistCents
-    }, alternative) : { reason: '该班次已有预订' }
+    }, alternative) : { reason: '该班次已有预订', blocker: 'blocked' as const }
     if (result.reason !== undefined) {
       // The legacy contract requires numeric internals even for unavailable plans.
       // Omit uncomputed amounts instead of recording zeros as verified costs.
-      return { status: 'unavailable', reason: result.reason, internal: {} as BackhaulProposal['plan']['internal'] }
+      return { status: 'unavailable', reason: result.reason, blocker: result.blocker,
+        internal: {} as BackhaulProposal['plan']['internal'] }
     }
     return quoted(data, result.internal, result.baseCents, result.assistCents, dock.cap)
   }
@@ -140,7 +141,10 @@ export function assessBackhaul(data: BackhaulPricing, fleet: FleetPricing, terms
   // Reassessment reads a persisted snapshot, independently of request validation.
   if (!isBackhaulTerms(terms)) requote()
   const plan = backhaulPlan(data, fleet, terms, available)
-  if (!plan.offer) return { plan, candidates: [], blockedBy: available ? 'unverified' : 'run_taken' }
+  if (!plan.offer) {
+    const blockedBy = !available ? 'run_taken' : plan.blocker === 'blocked' ? 'infeasible' : 'unverified'
+    return { plan, candidates: [], blockedBy }
+  }
 
   // Only the current terms can enter approval. A lower rate for a stronger dock
   // commitment is an invitation for the buyer to submit a new version.

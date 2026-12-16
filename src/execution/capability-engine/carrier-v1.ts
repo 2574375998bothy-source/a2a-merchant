@@ -48,18 +48,22 @@ export function priceCarrierRun(input: CarrierV1, terms: BackhaulTerms, rates: R
   const { run, costs, policy } = input
   const readiness = checkRunReadiness(run.facts, { ...run.terms, ...terms }, run.plan, run.decisionAt)
   if (readiness.status !== 'feasible') {
-    return { reason: readiness.status === 'unknown' ? '当前方案履约资料待核' : '当前方案不可履约' }
+    return readiness.status === 'unknown'
+      ? { reason: '当前方案履约资料待核', blocker: 'needs_evidence' as const }
+      : { reason: '当前方案不可履约', blocker: 'blocked' as const }
   }
   const dock = input.docks[terms.dock]
-  if (!dock) return { reason: '当前月台成本资料待核' }
+  if (!dock) return { reason: '当前月台成本资料待核', blocker: 'needs_evidence' as const }
   const laborIncluded = terms.driverAssist && dock.assistAccounting === 'in_costs'
   const loadedNonFuelUsd = laborIncluded ? dock.assistedNonFuelUsd : dock.loadedNonFuelUsd
   const evidence = collectCostEvidence({ ...costs, ...dock, loadedNonFuelUsd,
     allocatedOnlyUsd: input.allocatedOnlyUsd }, terms.driverAssist)
   // E, D and C_out are derived below, never accepted as additional inputs alongside their components.
   if (dock.waitBurdenUsd === undefined || [evidence.reference, evidence.empty, evidence.loaded, evidence.cycle].some(group => group.missing.length) ||
-      evidence.ledger.missing.includes('allocatedOnlyUsd')) return { reason: '车队成本或空返基准待核' }
-  if (!policy.mayQuote) return { reason: '当前报价权限待核' }
+      evidence.ledger.missing.includes('allocatedOnlyUsd')) {
+    return { reason: '车队成本或空返基准待核', blocker: 'needs_evidence' as const }
+  }
+  if (policy.mayQuote !== true) return { reason: '当前报价权限待核', blocker: 'needs_authority' as const }
 
   function fuel(emptyMiles: string, loadedMiles: string, hours: string) {
     return decimal(emptyMiles).div(costs.emptyMpg).plus(decimal(loadedMiles).div(costs.loadedMpg))

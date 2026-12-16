@@ -24,3 +24,7 @@ node --test "src/security-governance/authn-authz/*.test.ts"
 ```
 
 **待讨论**　如何验证具体用户、客户端、代理和委托关系，以及授权的签发、期限和撤销。
+
+## 回程 V1
+
+启用授权时新增独立的确认凭证，映射到同一买家归属并标为 confirmationOnly。普通买家令牌不能执行 V1 确认。车队审核仍使用独立商家凭证。见[运行与复核说明](../../economics/authorization-v1.md)。

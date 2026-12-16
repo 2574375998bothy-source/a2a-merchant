@@ -19,6 +19,7 @@ export function backhaulView(actor: Actor, record: BackhaulRecord, events: Omit<
   const advice = !pending && record.status === plan.status ? plan.advice : undefined
   return {
     ...state, terms, expiresAt, offer, booking,
+    ...(record.status === 'unavailable' && plan.blocker && { blocker: plan.blocker }),
     ...(history.length > 0 && { history }),
     ...(advice && { advice }),
     ...(merchant && !pending ? { internal: plan.internal } : {}),

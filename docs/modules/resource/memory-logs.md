@@ -40,3 +40,7 @@ node --test "src/resource/memory-logs/*.test.ts"
 ```
 
 **待讨论**　历史保留期限、回执清理和 schema 升级如何兼顾审计与旧客户端重试。
+
+## 回程 V1
+
+回程库按需补建 backhaul_approvals 表。V1 在同一写事务保存车队审核范围，hasApproval 额外关联本版批准人、候选和完整作用范围。旧路径仍按已有事件校验。见[运行与复核说明](../../economics/authorization-v1.md)。

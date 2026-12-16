@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import {
-  Fault, fields, identifier, type Actor, type BackhaulProposal, type BackhaulTask, type BackhaulTerms
+  backhaulQuoteDigest, Fault, fields, identifier, type Actor, type BackhaulProposal, type BackhaulTask, type BackhaulTerms
 } from '../../contracts.ts'
 import {
   assessBackhaul, backhaulRun, isBackhaulTerms, validateBackhaulQuote, type FleetPricing, type BackhaulPricing
@@ -11,7 +11,7 @@ import type { BackhaulBookings } from '../../resource/protected-business-resourc
 import type { MemoryLogs } from '../../resource/memory-logs/index.ts'
 import { auditEntry } from '../../security-governance/audit/index.ts'
 import { assertRole } from '../../security-governance/authn-authz/index.ts'
-import { assertAction } from '../../security-governance/policy-enforcement/index.ts'
+import { assertAction, fleetPermission, type FleetAuthority } from '../../security-governance/policy-enforcement/index.ts'
 import { SessionRoom } from '../session-room/index.ts'
 import { backhaulView, buildBackhaulHistory } from '../shared-context/index.ts'
 import { backhaulPlanner, candidateIds, type BackhaulPlanningOptions } from './backhaul-planner.ts'
@@ -31,6 +31,8 @@ const labels = {
   approve: '批准本版回程报价', reject: '拒绝本次运输', 'request-revision': '请修改条件', cancel: '取消询价'
 }
 
+type V1Controls = { authority?: () => FleetAuthority | undefined; unchanged: () => boolean }
+
 export class BackhaulManager {
   readonly #memory: MemoryLogs<BackhaulProposal>
   readonly #rooms: SessionRoom
@@ -38,10 +40,13 @@ export class BackhaulManager {
   readonly #data: BackhaulPricing
   readonly #fleet: FleetPricing
   readonly #agent: BackhaulAgent
+  readonly #controls?: V1Controls
   readonly #planner?: ReturnType<typeof backhaulPlanner>
 
   constructor(memory: MemoryLogs<BackhaulProposal>, bookings: BackhaulBookings,
-              data: BackhaulPricing, fleet: FleetPricing, agent: BackhaulAgent = 'mock', planning?: BackhaulPlanningOptions) {
+              data: BackhaulPricing, fleet: FleetPricing, agent: BackhaulAgent = 'mock', planning?: BackhaulPlanningOptions,
+              controls?: V1Controls) {
+    this.#controls = controls
     this.#memory = memory
     this.#rooms = new SessionRoom(memory)
     this.#bookings = bookings
@@ -59,6 +64,9 @@ export class BackhaulManager {
   stop() { this.#planner?.stop() }
 
   #assess(terms: BackhaulTerms, expiresAt: string) {
+    if (this.#controls && !this.#controls.unchanged()) {
+      throw new Fault(409, 'REQUOTE_REQUIRED', '请重新核对班次资料')
+    }
     const runId = this.#data.scenario?.runId ?? backhaulRun
     return assessBackhaul(this.#data, this.#fleet, terms, this.#bookings.available(runId), expiresAt)
   }
@@ -97,8 +105,25 @@ export class BackhaulManager {
 
   #read(actor: Actor, id: string, now: number): BackhaulTask {
     const { record, roomState } = this.#record(actor, id, now)
-    return backhaulView(actor, record, this.#memory.events(actor, record), this.#bookings.find(id),
+    const task = backhaulView(actor, record, this.#memory.events(actor, record), this.#bookings.find(id),
       this.#history(actor, id, record.version), roomState !== 'active')
+    if ('v1' in this.#fleet) {
+      const policy = this.#controls?.authority?.()
+      task.availableActions = task.availableActions.filter(action => {
+        if (action !== 'approve' && action !== 'confirm') return !actor.confirmationOnly
+        if (!task.offer || !fleetPermission(policy, actor, action, task.offer.runId, now)) return false
+        if (action === 'approve') return true
+        const candidate = record.proposal.plan.selection?.candidateId
+        return !!candidate && !!policy && this.#memory.hasApproval(id, record.version, candidate,
+          this.#proof(policy, candidate, backhaulQuoteDigest(task)))
+      })
+    }
+    return task
+  }
+
+  #proof(policy: FleetAuthority, candidateId: string, digest: string) {
+    const scope = JSON.stringify({ source: 'human', purpose: 'approve-quote', candidateId, digest, policy })
+    return { reviewer: policy.reviewer, scope }
   }
 
   get(actor: Actor, id: string) {
@@ -119,7 +144,14 @@ export class BackhaulManager {
     }
     const isReview = action === 'approve' || action === 'reject' || action === 'request-revision'
     assertRole(actor, isReview ? 'merchant' : 'buyer')
+    const v1 = 'v1' in this.#fleet
+    const confirmation = v1 && action === 'confirm'
+    if (confirmation !== (actor.confirmationOnly === true)) {
+      throw new Fault(403, 'FORBIDDEN', '当前凭证不能执行此操作')
+    }
     const allowed = ['requestId', 'action']
+    if (confirmation) allowed.push('quoteDigest', 'validUntil')
+    const binding = confirmation ? { quoteDigest: data.quoteDigest, validUntil: data.validUntil } : undefined
     if (action !== 'start') allowed.push('version')
     if (action === 'start' || action === 'revise') allowed.push('dock', 'driverAssist', 'bidCents')
     if (isReview) allowed.push('note')
@@ -129,7 +161,7 @@ export class BackhaulManager {
     const version = action === 'start' ? 0 : change(data).version
     const terms = action === 'start' || action === 'revise' ? termsOf(data) : undefined
     const note = isReview ? reviewNote(data.note) : undefined
-    const result = this.#memory.write(actor, action, requestId, { id, contextId, version, terms, note }, now => {
+    const result = this.#memory.write(actor, action, requestId, { id, contextId, version, terms, note, binding }, now => {
       const at = new Date(now).toISOString()
       const taskId = id ?? randomUUID()
       const { record: current, roomState } = id === undefined ? {} : this.#record(actor, id, now)
@@ -158,18 +190,33 @@ export class BackhaulManager {
           throw new Fault(409, 'RUN_TAKEN', '该回程班次不可用')
         }
         const { proposal } = current
-        const fresh = assessBackhaul(this.#data, this.#fleet, proposal.terms, true, proposal.expiresAt)
+        const fresh = this.#assess(proposal.terms, proposal.expiresAt)
         const candidateId = validateBackhaulQuote(proposal, fresh)
         if (!this.#memory.matchesSelection(taskId, version, candidateId)) {
           throw new Fault(409, 'REQUOTE_REQUIRED', '本版报价与原候选不符，请重新询价')
         }
+        let proof
+        if (v1) {
+          const policy = this.#controls?.authority?.()
+          if (!policy || !candidateId || !fleetPermission(policy, actor, action, offer.runId, now)) {
+            throw new Fault(403, 'AUTHORITY_REQUIRED', '请重新核验操作授权')
+          }
+          const digest = backhaulQuoteDigest({ ...current, ...proposal, offer })
+          if (action === 'confirm' && (contextId !== current.roomId || binding?.quoteDigest !== digest ||
+              typeof binding.validUntil !== 'number' || !Number.isSafeInteger(binding.validUntil) ||
+              !(now < binding.validUntil && binding.validUntil <= Date.parse(proposal.expiresAt)))) {
+            throw new Fault(409, 'STALE_AUTHORIZATION', '请重新核对授权和本版报价')
+          }
+          proof = this.#proof(policy, candidateId, digest)
+        }
         if (action === 'confirm') {
-          if (!this.#memory.hasApproval(taskId, version, candidateId)) {
+          if (!this.#memory.hasApproval(taskId, version, candidateId, proof)) {
             throw new Fault(409, 'MISSING_APPROVAL', '当前版本未批准')
           }
           this.#bookings.book(taskId, version, offer.runId, at)
           this.#memory.transition(taskId, 'completed', '模拟预订完成，最终费用按等候记录结算。', at)
         } else {
+          if (proof) this.#memory.bindFleetApproval(taskId, version, proof.scope)
           this.#memory.transition(taskId, 'awaiting_confirmation', '本版已批准，等待货主确认。', at)
         }
       } else {

@@ -80,6 +80,14 @@ export function openDatabase(filename: string, profile: 'legacy' | 'backhaul' = 
     transaction(db, () => {
       const version = db.prepare('PRAGMA user_version').get()!.user_version
       checkProfile(version)
+      // Additive V1 evidence. Older events alone never authorize a V1 booking.
+      if (profile === 'backhaul') db.exec(`
+        CREATE TABLE IF NOT EXISTS backhaul_approvals (
+          task_id TEXT NOT NULL, version INTEGER NOT NULL, scope TEXT NOT NULL,
+          PRIMARY KEY(task_id, version),
+          FOREIGN KEY(task_id, version) REFERENCES proposals(task_id, version)
+        ) STRICT;
+      `)
       if (version === 3) return
       if (version !== 0 && version !== 1 && version !== 2) throw new Error('不支持此版本的数据库')
       if (version === 0) {

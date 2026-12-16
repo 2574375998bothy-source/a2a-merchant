@@ -30,3 +30,7 @@ node --test "src/security-governance/policy-enforcement/*.test.ts"
 ```
 
 **待讨论**　额度如何按商家、业务对象和委托范围生效，等待审批期间发生授权变化时如何复核。
+
+## 回程 V1
+
+车队 V1 使用 fleetPermission 分别核实本版人工审核权和模拟预订权。报价权不能替代二者。角色动作和写操作都检查授权，缺失或到期不得放行。见[运行与复核说明](../../economics/authorization-v1.md)。

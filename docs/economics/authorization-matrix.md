@@ -1,6 +1,10 @@
-# 04A · 回程授权矩阵与回归索引
+# 回程授权矩阵与回归索引
 
-**每版报价都须车队批准，批准不占车。只有货主对获批的当前版本确认，车队服务才在本地写预订。** 现行入口没有货主企业审批、独立的车队预订授权或付款动作。会话过期后仍能取消的只读缺陷见 D01。
+**每版报价都须车队批准，批准不占车。只有货主对获批的当前版本确认，车队服务才在本地写预订。** [04B 运行与权限](authorization-v1.md)提供 V1 货主本机复核、独立确认凭证与车队预订授权。未启用授权政策时 V1 可询价，不能预订。旧演示沿用原流程。付款始终禁用。D01 已在 `d86bada` 修复。
+
+## 04A 历史核查范围
+
+下列 R、M、S、C、X 条目保留调查时的入口与输入范围。04B 的当前行为和验证以[双端回归](../../test/backhaul-authorization-v1.test.ts)与[货主边界测试](../../clients/shipper/confirmation.test.ts)为准。
 
 核查基线为 `2fe7b3f2141ef5ad2cce6e4d45c4d4d5870f6eec`。范围包括[旧演示](../backhaul.md)、[01 合成场景](../scenarios.md)和[3B 离线模型](economic-model.md)。均限本机模拟。下表用 [CSV 用例编号](authorization-cases.csv)定位证据，每条现有测试均列文件和测试名。
 
@@ -10,9 +14,9 @@
 | 补测 R | 本轮在[跨模块回归](../../test/backhaul-authorization-regression.test.ts)新增的现行保护。有些用例同时覆盖多行 |
 | 离线 M | 3B 的 Python 计算已测，未接入在线流程 |
 | 04 待实现 S、C、X | 货主、车队、双方后续验收项。具体输入和预期只列在 CSV |
-| 缺陷 D | 已按现有约定复现，未通过，单列处理 |
+| 修复 D | D01 已通过会话只读回归 |
 
-`is_current` 只对 CSV 中的 `scope` 生效。离线测试通过不能证明线上授权已生效。D01 保留应有行为和实际差异。两张决策表中的“可改”均要求会话仍有效，改约必须提交完整新条款。
+`is_current` 只对 CSV 中的 `scope` 生效。离线测试通过不能证明线上授权已生效。D01 已按修复后的实现更新。两张决策表中的“可改”均要求会话仍有效，改约必须提交完整新条款。
 
 ## 从外部入口到预订
 
@@ -36,7 +40,7 @@
 | 货主首次确认 `confirm` | 仅 `awaiting_confirmation`。已知最高总额，若有本角色 `maxTotal` 则不能超出 | 归属、会话、当前版本、未到期、车队批准、现有运力与完整候选。任一冲突阻断 | 买方确认。当前没有货主内部审批入口 | 可提示版本过时、状态不符、额度不足、需重询或班次不可用。成功后终结，失败按当前状态改约或退出 | 已测 R12、R13、R15，补测 R14、R19，`assertAction`、`execute` |
 | 货主重复确认 | 已成功，同号同参重放或同版本新请求号。无新金额承诺 | 同号异参冲突。新号须同归属和版本，完成态直接返回 | 只读已有结果，不触发二次批准或预订 | 返回原预订，终态不可修订 | 已测 R16、R24，补测 R17，`MemoryLogs.write`、`execute` |
 | 货主取消 `cancel` | 有效会话未终结，无金额检查 | 身份、归属、当前版本和允许状态，撤回旧规划 | 买方，无审批 | 取消询价，终态不可改，另开新任务 | 已测 R08，`execute`。会话到期另见 D01 |
-| 货主在会话到期后操作 | 会话满 24 小时，金额无关 | 只读约束与当前取消分支不一致 | 不应有新写权限 | 应隐藏所有动作，只读历史，新询价另建会话 | 缺陷 D01，`#record`、`backhaulView`、`execute` |
+| 货主在会话到期后操作 | 会话满 24 小时，金额无关 | 会话到期或关闭后只读 | 不应有新写权限 | 应隐藏所有动作，只读历史，新询价另建会话 | 已修复 D01，`#record`、`backhaulView`、`execute` |
 | 货主企业核准、自主确认与人工决定 | 3B 逐版查经济线、预算 B、`mayConfirm` 与确认额度 U | 需有效履约、经营及授权证据。硬冲突不可豁免，未知待补 | 货主本方有权人待定，车队无权代批 | 本侧保留依据，仅公开改约、待核或退出。变更后重算 | 离线 M01–M05、M07，04 待实现 S01–S13，`shipper`、`decide` |
 | 货主付款 | 询价、批准、确认或预订均不触发付款 | `S22.auto` 和付款审批角色只属于付款。模拟禁付 | 无支付执行人或协议动作 | 不发支付命令，改约也不产生支付权 | 离线 M02，04 隔离回归待补 X02，`authorization`、`execute` |
 
@@ -94,13 +98,13 @@
 - **03 车队**　以 `loadCarrierScenario` 的订单、经营和政策以及 `assessBackhaul` 的可用性检查为起点。待确定司机工时、车辆释放、温控与衔接核验、等候及协助成本归属、其他运单净贡献、硬价和折扣开关、参照价与分档额度，以及 `mayQuote` 和独立预订权限的来源。旧核价仍按市场低端、增量成本加机会成本和增量目标、整趟要求取高，再套月台折扣。3B 用增量目标与替代贡献取高，两套数字不可混用。
 - **04 双方分别保存**　需要确定动作范围、授权主体与审批人、业务对象、政策版本、有效期、撤销状态和生效时点怎样关联任务、版本、候选及金额。复用 `assertAction`、`reviewNote`、`MemoryLogs.write`、`matchesSelection`、`hasApproval` 和 `BackhaulBookings.book` 的现行职责。现有 `approve` 事件只证明车队对当版报价作过决定，缺少上述新授权材料。以上均为待定输入，不新增协议字段。
 
-## D01 · 会话已过期仍能取消（未通过）
+## D01 · 会话过期后只读（已修复）
 
-[ADR 013](../decisions/v0.2.md#adr-013)与[权限手册](../modules/security-governance/policy-enforcement.md)要求会话到期后只读。基线实测，回程任务到第 24 小时时仍显示 `revise`、`cancel`。批准和确认报 `INVALID_STATE`，改约报 `ROOM_EXPIRED`，但新取消请求成功，将状态从 `expired` 改成 `cancelled` 并追加事件。影响是任务记录可被改写，未产生预订。仅报价过期且会话有效时允许修订，见 R09。
+[ADR 013](../decisions/v0.2.md#adr-013)与[权限手册](../modules/security-governance/policy-enforcement.md)要求会话到期后只读。在修复前的调查基线中，回程任务到第 24 小时时仍显示 `revise`、`cancel`。批准和确认报 `INVALID_STATE`，改约报 `ROOM_EXPIRED`，但新取消请求成功，将状态从 `expired` 改成 `cancelled` 并追加事件。影响是任务记录可被改写，未产生预订。仅报价过期且会话有效时允许修订，见 R09。
 
-原因是 `BackhaulManager.#record` 把两种到期合并为 `expired`，`backhaulView` 仍按报价过期列出动作。`execute` 的改约路径调用 `SessionRoom.resume`，取消路径没有再次检查会话。建议后续在 `#read` 单独处理只读视图，并在 `MemoryLogs.write` 的新写分支阻止失效会话变更，保留原成功回执重放和已完成结果读取。涉及生产代码，本轮只保留复现。
+修复提交 `d86bada` 已将会话只读标志传给 `backhaulView`，并在 `MemoryLogs.write` 内拒绝已关闭或已过期会话的新写操作。成功回执重放和已完成结果仍可读。[会话测试](../../test/backhaul-room.test.ts)覆盖两种取消入口、关闭、到期和重试。
 
-在工作树根目录用 PowerShell 和 Node 24.x 运行下段。断言保留只读要求，当前会失败，未计入通过项。
+下段 PowerShell 复现保留原只读断言，修复后应通过。
 
 ```powershell
 @"
@@ -133,4 +137,4 @@ try {
 
 - 已有 [HTTP 生命周期](../../test/backhaul.test.ts)、[建议和候选](../../test/backhaul-agent.test.ts)、[异步恢复](../../test/backhaul-planning.test.ts)、[控制台](../../test/backhaul-console.test.ts)、[公网隔离](../../test/backhaul-public.test.ts)、[场景](../../test/backhaul-scenario.test.ts)分别覆盖改价失效、事件绑定、迟到结果、角色视图、跨访问隔离和单侧数据。旧测试已验证同请求号确认重放及拒批后确认失败。
 - [本轮新增](../../test/backhaul-authorization-regression.test.ts)只补 R09、R10、R11、R14、R17、R19。独立内存库和受控时钟，实际调用管理器或本机 HTTP。测试结束关闭实例，无真实派车或付款。
-- [模型测试](../../data/economics/test_economic_model.py)覆盖 M01–M08。CSV 的 `test_name` 使用 Node 报告的用例名或 Python 方法名。D01 及待接入项留空测试列，原因见 `pending_reason`。
+- [模型测试](../../data/economics/test_economic_model.py)覆盖 M01–M08。CSV 的 `test_name` 使用 Node 报告的用例名或 Python 方法名。原调查中待接入项留空测试列，原因见 `pending_reason`。

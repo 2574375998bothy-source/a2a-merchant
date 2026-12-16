@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 export class Fault extends Error {
   readonly status: number
   readonly code: string
@@ -13,6 +15,7 @@ export type Actor = {
   id: string
   role: 'buyer' | 'merchant'
   maxTotal?: number
+  confirmationOnly?: true
 }
 
 export type Demand = { quantity: number; budget: number; maxDays: number }
@@ -199,6 +202,7 @@ export type BackhaulProposal = {
     status: 'planning' | 'awaiting_approval' | 'needs_revision' | 'unavailable'
     reason: string
     offer?: BackhaulOffer
+    blocker?: 'blocked' | 'needs_evidence' | 'needs_authority'
     selection?: Selection
     advice?: BackhaulAdvice
     internal: {
@@ -211,12 +215,21 @@ export type BackhaulProposal = {
 export type BackhaulRecord = Omit<RecordState, 'proposal' | 'orderId'> & { proposal: BackhaulProposal }
 export type BackhaulTask = Omit<BackhaulRecord, 'proposal'> & {
   terms: BackhaulTerms; expiresAt: string; offer?: BackhaulOffer
+  blocker?: BackhaulProposal['plan']['blocker']
   advice?: BackhaulAdvice
   history?: BackhaulRound[]
   internal?: BackhaulProposal['plan']['internal']
   booking?: { id: string; version: number; runId: string }
   events: Omit<TaskEvent, 'previousTerms'>[]
   availableActions: Action[]
+}
+
+// Both endpoints hash the exact public snapshot. No private inputs or candidate identifiers.
+export function backhaulQuoteDigest(task: Pick<BackhaulTask, 'id' | 'roomId' | 'version' | 'terms' | 'offer' | 'expiresAt'>) {
+  const { id, roomId, version, terms, offer, expiresAt } = task
+  return createHash('sha256').update(JSON.stringify({
+    purpose: 'confirm-shipment', taskId: id, contextId: roomId, version, terms, offer, expiresAt
+  })).digest('hex')
 }
 
 export function fields(input: unknown): Record<string, unknown> {

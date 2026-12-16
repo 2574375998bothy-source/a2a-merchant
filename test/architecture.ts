@@ -93,7 +93,8 @@ test('external shipper uses only public inputs, and online roles cannot import o
         continue
       }
       if (fileName.startsWith('node:')) {
-        assert.ok(['node:fs', 'node:crypto', 'node:url'].includes(fileName), file)
+        const localServer = file === 'clients/shipper/authorization.ts' && fileName === 'node:http'
+        assert.ok(localServer || ['node:fs', 'node:crypto', 'node:url'].includes(fileName), file)
         continue
       }
       const target = posix.join(posix.dirname(file), fileName)

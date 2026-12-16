@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { evaluateShipment, loadBudgetEvidence, type Candidate } from './shipment-budget.ts'
-import { fields, type BackhaulTask, type OrderScenario } from '../../src/contracts.ts'
+import { Fault, fields, type BackhaulTask, type OrderScenario } from '../../src/contracts.ts'
 import {
   count, dataRoot, decimal, flag, loadOrderScenario, quantity, scenarioSource, text, timestamp
 } from '../../src/resource/open-resources/index.ts'
@@ -65,21 +65,30 @@ export function loadShipperScenario(id: string, root = dataRoot) {
   return { order, operations: ops, authorization: rules, limitCents: shipperLimitCents(ops, rules) }
 }
 
-// A single inquiry only. No carrier credential, factory, database or simulated approval here.
-export async function requestQuote(order: OrderScenario, origin: string, buyerToken: string,
-                                   terms: Pick<Candidate, 'dock' | 'driverAssist'> = { dock: 'flexible', driverAssist: false }): Promise<BackhaulTask> {
+export function shipperRequest(origin: string, buyerToken: string) {
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin) || !buyerToken.trim()) throw Error('需要本机服务与货主凭证')
   const headers = { Authorization: 'Bearer ' + buyerToken, 'A2A-Version': '1.0', 'Content-Type': 'application/json' }
   const signal = AbortSignal.timeout(65000)
-  async function request(path: string, body?: string) {
+  return async function request(path: string, body?: string) {
     const response = await fetch(origin + path, { method: body ? 'POST' : 'GET', body, headers, signal, redirect: 'error' })
-    if (!response.ok) throw Error('询价请求未成功 · ' + response.status)
+    if (!response.ok) {
+      const failure = await response.json().catch(() => undefined)
+      const reason = failure?.error?.details?.[0]?.reason
+      throw new Fault(response.status, typeof reason === 'string' ? reason : 'REQUEST_FAILED',
+        '询价请求未成功 · ' + response.status)
+    }
     const result = await response.json()
     const task = body ? result.task : result
     const data: BackhaulTask = task.artifacts[0].parts[0].data
     if (task.id !== data.id || task.contextId !== data.roomId) throw Error('任务标识不符')
     return data
   }
+}
+
+// A single inquiry only. No carrier credential, factory, database or simulated approval here.
+export async function requestQuote(order: OrderScenario, origin: string, buyerToken: string,
+                                   terms: Pick<Candidate, 'dock' | 'driverAssist'> = { dock: 'flexible', driverAssist: false }): Promise<BackhaulTask> {
+  const request = shipperRequest(origin, buyerToken)
   const initial = await request('/a2a/message:send', JSON.stringify({
     message: { role: 'ROLE_USER', messageId: randomUUID(),
       parts: [{ data: { action: 'start', dock: terms.dock, driverAssist: terms.driverAssist } }] },

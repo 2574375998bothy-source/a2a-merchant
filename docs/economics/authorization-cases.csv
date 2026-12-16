@@ -26,7 +26,7 @@ R24,现行回程,车队,已有旧库审批，历史快照和事件均无候选�
 R25,现行回程,车队,审批备注可省略，长度按去空白前计算,reviewNote 校验,500 字符允许，超长或非字符串报 INVALID_INPUT,是,src/execution/human-approver/index.test.ts,review notes are optional and bounded before trimming,
 R26,现行回程,货主,01 同情境经营与政策文件,shipperLimitCents 核额,按货主净额与获批预算取小，最后向下到美分,是,clients/shipper/index.test.ts,"shipper alone uses exact amounts, floors after final aggregation and respects the approved cap",
 R27,现行回程,车队,角色上限已指定且任务待批,查询可用动作并调用 assertAction,等额可批，超限只能退改或拒批，强批报 AMOUNT_LIMIT,是,src/security-governance/policy-enforcement/index.test.ts,displayed options and command checks agree at the approval limit,
-D01,已复现缺陷,货主,回程非终态，会话满 24 小时,查询并发起新 cancel,只读，无可用动作，不写取消或新增事件,否,,,见 authorization-matrix.md 的 D01 复现。当前仍显示 revise 和 cancel，取消写入成功，待协同层修复
+D01,已修复 d86bada,货主,回程非终态，会话满 24 小时,查询并发起新 cancel,只读，无可用动作，不写取消或新增事件,是,test/backhaul-room.test.ts,D01: at the room deadline a rejected cancellation leaves the task and audit trail intact,
 M01,3B 离线,双方,3B 两档基准，未给试值,分别对同版企业区间和自主区间求交,预约差 25 美元。保证企业区间为 2400 至 2420 美元，默认自主区间无交集,是,data/economics/test_economic_model.py,test_hand_cases,
 M02,3B 离线,双方,3B 保证档，U=2500 美元,货主试 F=2400 与 2420.01，车队试 F=2399.99,货主前者需审批、后者禁止，车队试值低于经济线。未选首价，禁付,是,data/economics/test_economic_model.py,test_trial_not_a_strategy,
 M03,3B 离线,双方,3B 保证档，缺 confirmLimitUsd 或 mayQuote,分别重算授权,企业价差仍为 20 美元，自主区间未知,是,data/economics/test_economic_model.py,test_missing_authority,

@@ -33,6 +33,8 @@
 | 重试后看到的状态变了 | [请求回执](resource/memory-logs.md) | [当前任务视图](coordination/shared-context.md) |
 | 确认后需要查证是否成交 | [订单记录](resource/protected-business-resources.md) | [审核和执行事件](security-governance/audit.md) |
 
+[回程 V1 的确认与恢复](../economics/authorization-v1.md)由货主本机服务、任务管理、身份与权限检查及本地审批记录共同完成。见 [ADR 022](../decisions/v0.2.md#adr-022)。
+
 ## 验证范围
 
 模块页的命令从仓库根目录运行。涉及多个模块时，按行为补跑[协议接力](../../test/http.test.ts)、[业务生命周期](../../test/service.test.ts)或[并发与回滚](../../test/persistence.test.ts)。首次运行完整检查前先执行 `npm ci`，之后运行 `npm run check`。模块间只通过公开入口引用，允许的依赖以 [test/architecture.ts](../../test/architecture.ts) 为准。

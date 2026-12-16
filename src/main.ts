@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util'
+import { simulatedFleetAuthority, type FleetAuthority } from './security-governance/policy-enforcement/index.ts'
 import { mkdirSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
@@ -38,7 +40,7 @@ export function createBackhaul(db: DatabaseSync, options: BackhaulOptions = {}, 
 }
 
 export function createScenarioBackhaul(db: DatabaseSync, id: string, root = dataRoot, clock = Date.now,
-                                       options: { economicsV1?: boolean } = {}) {
+                                       options: { economicsV1?: boolean; fleetAuthority?: () => FleetAuthority | undefined } = {}) {
   const scenario = loadCarrierScenario(id, root)
   const { order, operations, authorization } = scenario
   const { market, runId, cartons } = order
@@ -62,7 +64,18 @@ export function createScenarioBackhaul(db: DatabaseSync, id: string, root = data
   const logs = new MemoryLogs<BackhaulProposal>(db, clock), bookings = new BackhaulBookings(db)
   if (options.economicsV1) {
     const v1 = loadCarrierEconomics(scenario, root)
-    return new BackhaulManager(logs, bookings, { ...card, economicsV1: true }, { v1 }, 'mock', {})
+    // Historical facts are fixed at decisionAt. A changed archive needs a fresh
+    // scenario, never an implicit switch to different evidence during a review.
+    function unchanged() {
+      try {
+        const latest = loadCarrierScenario(id, root)
+        return isDeepStrictEqual(latest, scenario) && isDeepStrictEqual(loadCarrierEconomics(latest, root), v1)
+      } catch {
+        return false
+      }
+    }
+    return new BackhaulManager(logs, bookings, { ...card, economicsV1: true }, { v1 }, 'mock', {},
+      { authority: options.fleetAuthority, unchanged })
   }
   return new BackhaulManager(logs, bookings, {
     ...card, returnMiles: freight.miles,
@@ -106,9 +119,18 @@ if (import.meta.main && process.argv[2] === 'public-demo') {
   const agent = process.argv.includes('--rules') ? 'rules' : 'mock'
   const planning = process.argv.includes('--async-planning') ? {} : undefined
   const economicsV1 = scenario && process.argv.includes('--economics-v1')
-  const manager = scenario ? createScenarioBackhaul(db, process.argv[3], dataRoot, Date.now, { economicsV1 })
+  const enableReview = process.argv.includes('--authorization-v1')
+  if (enableReview && !economicsV1) throw Error('授权模式需要 scenario 和 --economics-v1')
+  const authority = enableReview
+    ? simulatedFleetAuthority(loadCarrierScenario(process.argv[3]).order.runId, Date.now()) : undefined
+  const manager = scenario ? createScenarioBackhaul(db, process.argv[3], dataRoot, Date.now,
+    { economicsV1, fleetAuthority: () => authority })
     : createBackhaul(db, { agent, planning })
-  const server = backhaulGateway(manager, { buyer, merchant })
+  const confirmer = enableReview ? process.env.A2A_CONFIRM_TOKEN : undefined
+  if (enableReview && (!confirmer || !process.env.A2A_BUYER_TOKEN || !process.env.A2A_MERCHANT_TOKEN)) {
+    throw Error('请分别设置本机询价、车队审核和受信确认凭证')
+  }
+  const server = backhaulGateway(manager, { buyer, merchant, confirmer })
   server.listen(Number(process.env.BACKHAUL_PORT ?? 4312), '127.0.0.1', () => {
     const address = server.address()
     if (address && typeof address !== 'string') console.log('回程运输控制台 · http://127.0.0.1:' + address.port,

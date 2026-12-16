@@ -45,3 +45,7 @@ node --test test/backhaul-agent.test.ts
 ```
 
 回程场景的[模块测试](../../../src/execution/merchant-agent/backhaul.test.ts)覆盖策略、输入隔离和异常回退。[跨模块测试](../../../test/backhaul-agent.test.ts)覆盖建议、权限、重放与审批绑定。
+
+## 显式协商模式
+
+[05](../../economics/negotiation-v1.md) 使用 `negotiationProvider`。单步函数 `fleetStep` 仅接收已核价候选与公开历史，返回动作、内部候选标识和本方理由。规划器仍在写回时复核，只有已验证的建议能进入公开视图。车队私有 `internal.decision` 记录来源 `negotiation` 和理由。报价、审核及预订权限彼此独立。

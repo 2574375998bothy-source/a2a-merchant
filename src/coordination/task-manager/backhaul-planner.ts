@@ -112,7 +112,7 @@ export function backhaulPlanner(store: MemoryLogs<BackhaulProposal>, rooms: Sess
       return
     }
     const plan = resolveBackhaul(live, result.ok ? { raw: result.value }
-      : { failure: result.reason === 'timeout' ? 'timeout' : 'provider_error' })
+      : { failure: result.reason === 'timeout' ? 'timeout' : 'provider_error' }, agent)
     publish(job, at, proposal, plan)
   }
 

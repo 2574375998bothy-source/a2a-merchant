@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { Fault, type BackhaulTask } from '../../src/contracts.ts'
 import { loadShipperScenario, requestQuote, shipperRequest } from './index.ts'
+import { openNegotiation, shipperStep, termsKey, type Limits } from './negotiation.ts'
 import { loadBudgetEvidence } from './shipment-budget.ts'
 import { assessConfirmation, simulatedConfirmation, type ConfirmationPolicy, type Decision } from './confirmation.ts'
 
@@ -13,6 +14,8 @@ type Settings = {
   confirmer: string
   authority: () => ConfirmationPolicy | undefined
   clock?: () => number
+  root?: URL
+  negotiation?: Limits
 }
 
 // This process owns the confirmation credential. Neither its peer nor any
@@ -21,6 +24,9 @@ export function shipperService(settings: Settings) {
   const { scenarioId, origin, buyer, reviewer, confirmer, authority, clock = Date.now } = settings
   const keys = [buyer, reviewer, confirmer]
   if (keys.some(key => !key?.trim()) || new Set(keys).size !== keys.length) throw Error('货主端需要三枚独立凭证')
+  const { root, negotiation } = settings
+  if (negotiation) openNegotiation(clock(), negotiation)
+  const sessions = new Map<string, ReturnType<typeof openNegotiation>>()
   const decisions = new Map<string, Decision>()
   const submitting = new Set<string>()
   const path = (id: string) => '/a2a/tasks/' + encodeURIComponent(id)
@@ -30,8 +36,13 @@ export function shipperService(settings: Settings) {
     return task
   }
   function evaluate(task: BackhaulTask) {
-    const scenario = loadShipperScenario(scenarioId)
-    return assessConfirmation(task, scenario, loadBudgetEvidence(scenario), authority(), clock(), decisions.get(task.id))
+    const scenario = loadShipperScenario(scenarioId, root)
+    return assessConfirmation(task, scenario, loadBudgetEvidence(scenario, root), authority(), clock(), decisions.get(task.id))
+  }
+  function decide(session: ReturnType<typeof openNegotiation>, task?: BackhaulTask) {
+    const scenario = loadShipperScenario(scenarioId, root)
+    return shipperStep({ scenario, evidence: loadBudgetEvidence(scenario, root), session, task, policy: authority(),
+      prior: task && decisions.get(task.id), now: clock() })
   }
   function reviewKey(id: string, scope: string) {
     return '"' + scope + '-' + (decisions.get(id)?.revision ?? 0) + '"'
@@ -47,13 +58,13 @@ export function shipperService(settings: Settings) {
       actions: task.availableActions.filter(action => action === 'revise' || action === 'cancel')
     }
   }
-  async function send(task: BackhaulTask, token: string, data: object) {
+  async function send(task: BackhaulTask | undefined, token: string, data: object) {
     const response = await shipperRequest(origin, token)('/a2a/message:send', JSON.stringify({
-      message: { role: 'ROLE_USER', messageId: randomUUID(), taskId: task.id, contextId: task.roomId,
-        parts: [{ data: { version: task.version, ...data } }] },
+      message: { role: 'ROLE_USER', messageId: randomUUID(), taskId: task?.id, contextId: task?.roomId,
+        parts: [{ data: { version: task?.version, ...data } }] },
       configuration: { returnImmediately: true }
     }))
-    if (response.id !== task.id || response.roomId !== task.roomId) throw Error('会话不符')
+    if (task && (response.id !== task.id || response.roomId !== task.roomId)) throw Error('会话不符')
     return response
   }
 
@@ -67,18 +78,47 @@ export function shipperService(settings: Settings) {
     if (!human && req.headers.authorization !== 'Bearer ' + buyer) return reply(401)
     try {
       if (req.method === 'POST' && req.url === '/start' && !human) {
-        const { order } = loadShipperScenario(scenarioId)
+        if (negotiation) {
+          const session = openNegotiation(clock(), negotiation)
+          const choice = decide(session)
+          if (choice.action !== 'start' || !choice.terms) {
+            return reply(200, { step: { action: 'stop', reason: choice.reason, rounds: 0 } })
+          }
+          const initial = await send(undefined, buyer, { action: 'start', ...choice.terms })
+          session.sent.add(termsKey(choice.terms))
+          sessions.set(initial.id, session)
+          return reply(200, { ...report(initial, false), step: { action: 'start', reason: choice.reason, rounds: 1 } })
+        }
+        const { order } = loadShipperScenario(scenarioId, root)
         return reply(200, report(await requestQuote(order, origin, buyer), false))
       }
-      const route = /^\/tasks\/([a-f0-9-]{36})(?:\/(reserve|cancel|approve|reject|revoke|resume))?$/.exec(req.url ?? '')
+      const route = /^\/tasks\/([a-f0-9-]{36})(?:\/(reserve|cancel|approve|reject|revoke|resume|step|assist))?$/.exec(req.url ?? '')
       if (!route) return reply(404)
       const [, id, action] = route
       if (!action && req.method === 'GET') return reply(200, report(await latest(id), human))
       if (!action || req.method !== 'POST') return reply(405)
       if (human !== ['approve', 'reject', 'revoke'].includes(action)) return reply(403)
+      if (!negotiation && (action === 'step' || action === 'assist')) return reply(404)
+      if (negotiation && action === 'reserve') return reply(409, { state: 'use_step' })
+      const session = sessions.get(id)
+      if (negotiation && !session) return reply(409, { state: 'unknown_session' })
+      const advance = action === 'step' || action === 'resume' || action === 'assist'
       let task = await latest(id)
-      if (action === 'resume' && evaluate(task).state === 'ready') task = await latest(id, true)
       if (submitting.has(id)) return reply(409, { state: 'submitting' })
+      if (session && advance) {
+        if (action === 'assist') session.assistanceRequired = true
+        for (const past of task.history ?? []) session.sent.add(termsKey(past.terms))
+        session.sent.add(termsKey(task.terms))
+      }
+      // A confirmed offer may still need a revision after an external event.
+      // Use the restricted identity only for the last read before confirmation.
+      let choice = session && advance ? decide(session, task) : undefined
+      if (choice?.reason === 'needs_fleet_authority' ||
+          (!session && action === 'resume' && evaluate(task).state === 'ready')) {
+        task = await latest(id, true)
+        if (submitting.has(id)) return reply(409, { state: 'submitting' })
+        if (session) choice = decide(session, task)
+      }
       if (action === 'cancel') return reply(200, report(await send(task, buyer, { action }), false))
       if (action === 'reserve') {
         const option = task.advice?.suggestion
@@ -91,6 +131,23 @@ export function shipperService(settings: Settings) {
         return reply(200, report(revised, false))
       }
 
+      // Only the shipper's local response contains its private stop reason.
+      let step: { action: string; reason: string; rounds: number } | undefined
+      if (session && choice) {
+        step = { action: choice.action, reason: choice.reason, rounds: session.sent.size }
+        if (choice.action === 'revise' || choice.action === 'cancel') {
+          submitting.add(id)
+          try {
+            const next = await send(task, buyer, { action: choice.action, ...choice.terms })
+            if (choice.terms) session.sent.add(termsKey(choice.terms))
+            step.rounds = session.sent.size
+            return reply(200, { ...report(next, false), step })
+          } finally {
+            submitting.delete(id)
+          }
+        }
+        if (choice.action !== 'confirm') return reply(200, { ...report(task, false), step })
+      }
       // No await between this fresh decision and dispatch. Reviews cannot be
       // changed while a confirmation for the same task is in flight.
       const result = evaluate(task)
@@ -119,7 +176,7 @@ export function shipperService(settings: Settings) {
         const done = await send(task, confirmer, {
           action: 'confirm', quoteDigest: result.quoteDigest, validUntil: result.validUntil
         })
-        return reply(200, report(done, false))
+        return reply(200, { ...report(done, false), step })
       } finally {
         submitting.delete(id)
       }
@@ -137,7 +194,13 @@ if (import.meta.main) {
   const [, , scenarioId, origin] = process.argv
   const policy = process.argv.includes('--authorization-v1')
     ? simulatedConfirmation(loadShipperScenario(scenarioId), Date.now()) : undefined
+  const negotiate = process.argv.includes('--negotiation-v1')
+  if (negotiate && !policy) throw Error('协商模式需要 --authorization-v1')
   const server = shipperService({
+    negotiation: negotiate ? {
+      maxRounds: Number(process.env.NEGOTIATION_MAX_ROUNDS ?? 6),
+      timeoutMs: Number(process.env.NEGOTIATION_TIMEOUT_MS ?? 900000)
+    } : undefined,
     scenarioId, origin, buyer: process.env.A2A_BUYER_TOKEN ?? '',
     reviewer: process.env.A2A_SHIPPER_REVIEW_TOKEN ?? '', confirmer: process.env.A2A_CONFIRM_TOKEN ?? '',
     authority: () => policy

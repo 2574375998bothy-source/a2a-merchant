@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import type { BackhaulProposal, BackhaulTerms } from './contracts.ts'
 import type { FleetPolicy } from './execution/capability-engine/index.ts'
-import type { BackhaulAgent } from './execution/merchant-agent/index.ts'
+import { negotiationProvider, type BackhaulAgent } from './execution/merchant-agent/index.ts'
 import { backhaulData, dataRoot, decimal } from './resource/open-resources/index.ts'
 import { backhaulGateway, demoGateway, gateway } from './access/agent-gateway/index.ts'
 import { BackhaulManager, TaskManager, type BackhaulPlanningOptions, type PlanningOptions } from './coordination/task-manager/index.ts'
@@ -40,7 +40,9 @@ export function createBackhaul(db: DatabaseSync, options: BackhaulOptions = {}, 
 }
 
 export function createScenarioBackhaul(db: DatabaseSync, id: string, root = dataRoot, clock = Date.now,
-                                       options: { economicsV1?: boolean; fleetAuthority?: () => FleetAuthority | undefined } = {}) {
+                                       options: { economicsV1?: boolean; negotiationV1?: boolean;
+                                         fleetAuthority?: () => FleetAuthority | undefined } = {}) {
+  if (options.negotiationV1 && !options.economicsV1) throw Error('协商需要 V1 核价')
   const scenario = loadCarrierScenario(id, root)
   const { order, operations, authorization } = scenario
   const { market, runId, cartons } = order
@@ -74,7 +76,8 @@ export function createScenarioBackhaul(db: DatabaseSync, id: string, root = data
         return false
       }
     }
-    return new BackhaulManager(logs, bookings, { ...card, economicsV1: true }, { v1 }, 'mock', {},
+    const agent = options.negotiationV1 ? negotiationProvider : 'mock'
+    return new BackhaulManager(logs, bookings, { ...card, economicsV1: true }, { v1 }, agent, {},
       { authority: options.fleetAuthority, unchanged })
   }
   return new BackhaulManager(logs, bookings, {
@@ -120,11 +123,13 @@ if (import.meta.main && process.argv[2] === 'public-demo') {
   const planning = process.argv.includes('--async-planning') ? {} : undefined
   const economicsV1 = scenario && process.argv.includes('--economics-v1')
   const enableReview = process.argv.includes('--authorization-v1')
+  const negotiationV1 = process.argv.includes('--negotiation-v1')
+  if (negotiationV1 && !enableReview) throw Error('协商模式需要 --authorization-v1')
   if (enableReview && !economicsV1) throw Error('授权模式需要 scenario 和 --economics-v1')
   const authority = enableReview
     ? simulatedFleetAuthority(loadCarrierScenario(process.argv[3]).order.runId, Date.now()) : undefined
   const manager = scenario ? createScenarioBackhaul(db, process.argv[3], dataRoot, Date.now,
-    { economicsV1, fleetAuthority: () => authority })
+    { economicsV1, negotiationV1, fleetAuthority: () => authority })
     : createBackhaul(db, { agent, planning })
   const confirmer = enableReview ? process.env.A2A_CONFIRM_TOKEN : undefined
   if (enableReview && (!confirmer || !process.env.A2A_BUYER_TOKEN || !process.env.A2A_MERCHANT_TOKEN)) {

@@ -190,7 +190,8 @@ export type BackhaulAdvice = {
 }
 export type BackhaulDecision = {
   action: BackhaulAdvice['action']
-  source: 'rules' | 'mock' | 'fallback'
+  source: 'rules' | 'mock' | 'fallback' | 'negotiation'
+  reason?: string
   fallbackReason?: 'invalid_output' | 'provider_error' | 'timeout'
 }
 export type BackhaulProposal = {

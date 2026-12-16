@@ -1,5 +1,6 @@
 import type { BackhaulAdvice, BackhaulDecision, BackhaulProposal, BackhaulRound } from '../../contracts.ts'
 import type { BackhaulAssessment, BackhaulCandidate } from '../capability-engine/index.ts'
+import { fleetReasons, negotiationProvider } from './negotiation.ts'
 import { mockProvider, type BackhaulAgent, type BackhaulModelInput } from './provider.ts'
 
 type Action = Exclude<BackhaulAdvice['action'], 'escalate' | 'reject'>
@@ -73,10 +74,15 @@ function adviceFor({ action, candidate }: Choice): BackhaulAdvice {
 
 // Revalidate against freshly assessed candidates without invoking the provider a second time.
 export function resolveBackhaul(assessment: BackhaulAssessment,
-                                outcome: 'rules' | { raw: string } | { failure: Fallback }): BackhaulProposal['plan'] {
+                                outcome: 'rules' | { raw: string } | { failure: Fallback },
+                                agent?: BackhaulAgent): BackhaulProposal['plan'] {
   const { plan, candidates, blockedBy } = assessment
   function result(advice: BackhaulAdvice, source: BackhaulDecision['source'], fallbackReason?: Fallback) {
-    const decision = { action: advice.action, source, ...(fallbackReason && { fallbackReason }) }
+    const decision: BackhaulDecision = { action: advice.action, source, ...(fallbackReason && { fallbackReason }) }
+    if (agent === negotiationProvider && source === 'mock' && Object.hasOwn(fleetReasons, advice.action)) {
+      decision.source = 'negotiation'
+      decision.reason = fleetReasons[advice.action as keyof typeof fleetReasons]
+    }
     return { ...plan, advice, internal: { ...plan.internal, decision } }
   }
   if (blockedBy) {
@@ -112,5 +118,5 @@ export function proposeBackhaul(assessment: BackhaulAssessment, agent: BackhaulA
       failure: error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'provider_error'
     })
   }
-  return resolveBackhaul(assessment, { raw })
+  return resolveBackhaul(assessment, { raw }, agent)
 }
